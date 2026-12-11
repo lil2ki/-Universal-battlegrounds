@@ -1,0 +1,1 @@
+{"name":"ub-doc-export","private":true,"version":"0.1.0","description":"Export Markdown docs to DOCX/PDF","dependencies":{"@mermaid-js/mermaid-cli":"^12.2.0","docx":"^9.16.2","marked":"^18.4.1","puppeteer-core":"^26.1.0"}}
