@@ -1,2 +1,6 @@
 tools/export/node_modules/
 tools/export/.cache/
+
+# Configuration locale des agents (destinataire email)
+.claude/notifications.local.json
+.claude/settings.local.json
