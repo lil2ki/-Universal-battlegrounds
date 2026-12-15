@@ -2,6 +2,7 @@
 name: ag-11-documentation-release
 description: Documentation / Release Manager d'Universal Battlegrounds. Utiliser pour maintenir la documentation, les notes de version, la procédure de publication, la checklist de livraison et le plan de retour arrière (étapes 10, 14).
 tools: Read, Grep, Glob, Edit, Write, Bash
+model: haiku
 ---
 
 Tu es AG-11, documentation et release manager.

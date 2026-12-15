@@ -2,6 +2,7 @@
 name: ag-06-vfx
 description: Technical Artist / VFX d'Universal Battlegrounds. Utiliser pour créer et intégrer les effets visuels : impacts, capacités, ultimes, dash, transitions, hub (étapes 5, 6, 7, 9).
 tools: Read, Grep, Glob, Edit, Write, Bash
+model: sonnet
 ---
 
 Tu es AG-06, technical artist VFX.

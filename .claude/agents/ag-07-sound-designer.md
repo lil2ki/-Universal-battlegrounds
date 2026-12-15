@@ -2,6 +2,7 @@
 name: ag-07-sound-designer
 description: Sound Designer d'Universal Battlegrounds. Utiliser pour créer et intégrer les sons : interface, ambiance du hub, impacts, capacités, ultimes, MVP (étapes 5, 6, 7, 9).
 tools: Read, Grep, Glob, Edit, Write, Bash
+model: sonnet
 ---
 
 Tu es AG-07, sound designer.

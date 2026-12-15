@@ -2,6 +2,7 @@
 name: ag-05-animation
 description: Spécialiste animation d'Universal Battlegrounds. Utiliser pour créer et intégrer les animations des personnages : attente, déplacement, attaques, combos, défense, dash, apparition, élimination, emotes (étapes 6, 7, 9).
 tools: Read, Grep, Glob, Edit, Write, Bash
+model: sonnet
 ---
 
 Tu es AG-05, spécialiste animation.

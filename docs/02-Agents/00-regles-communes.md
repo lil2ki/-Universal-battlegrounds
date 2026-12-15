@@ -1,7 +1,7 @@
 # Règles communes aux agents IA — Universal Battlegrounds
 
-Source : *Guide opérationnel des agents IA*, v1.1 du 11/12/2026 (`Guide_agents_Universal_Battlegrounds_v1.1.pdf`).
-Tout agent (AG-00 à AG-12) lit ce fichier avant d'agir.
+Source : *Guide opérationnel des agents IA*, v1.1 du 11/12/2026 (`Guide_agents_Universal_Battlegrounds_v1.1.pdf`, à ranger dans `docs/00-Sources/`).
+Tout agent (AG-00 à AG-15) lit ce fichier avant d'agir. Depuis le 15/12/2026, le projet suit le plan accéléré `docs/02-Agents/03-plan-accelere.md` : tout livrable passe par AG-15 (intégration) avant validation.
 
 ## 1. Règles communes
 
