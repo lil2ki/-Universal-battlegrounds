@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "devise": "USD",
+  "budget_total": null,
+  "fixe_par": "Propriétaire (plan accéléré §7 : créer FAL_KEY et fixer un budget). Tant que budget_total est null, aucun asset fal payant n'est accepté par validate_assets.py.",
+  "plafond_par_asset": null,
+  "note": "La dépense réelle est la somme des cout_usd des entrées source = fal du manifeste ; elle est recalculée par validate_assets.py."
+}

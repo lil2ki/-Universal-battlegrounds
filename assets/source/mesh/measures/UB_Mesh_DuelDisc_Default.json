@@ -1,0 +1,21 @@
+{
+  "id": "UB_Mesh_DuelDisc_Default",
+  "description": "Disque 1v1 rayon 6 studs, hauteur 0,42, anneau et plateau en creux",
+  "triangles": 960,
+  "vertices": 482,
+  "dimensions_studs": [
+    12.0,
+    0.42,
+    12.0
+  ],
+  "fichier_fbx": "assets/export/mesh/UB_Mesh_DuelDisc_Default.fbx",
+  "conventions": {
+    "unit_system": "NONE",
+    "axis_forward": "Z",
+    "axis_up": "Y",
+    "apply_scale_options": "FBX_SCALE_UNITS",
+    "add_leaf_bones": false,
+    "bake_anim": false
+  },
+  "blender": "4.5.10 LTS"
+}

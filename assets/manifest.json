@@ -1,0 +1,196 @@
+{
+  "version": 1,
+  "description": "Registre unique des assets d'Universal Battlegrounds (plan accéléré §5.2, ENF-MNT-005). Validé par tools/check/validate_assets.py ; src/shared/Assets.luau est généré depuis ce fichier par tools/check/gen_assets.py.",
+  "schema": {
+    "id": "UB_<Type>_<Nom>_<Variante>, PascalCase, sans espace ni accent. Type parmi : Mesh, Texture, Image, Icon, UI, Vfx, Anim, Sfx, Music",
+    "type": "mesh | texture | image | vfx | animation | audio (doit correspondre au <Type> de l'id)",
+    "fichier": "chemin relatif sous assets/export/<type>/ (ou assets/source/), nom = id + extension ; null seulement si statut placeholder ou a_produire",
+    "source": "blender | fal | studio",
+    "agent": "AG-XX producteur",
+    "tache": "T-XXX d'origine",
+    "prompt_ou_script": "prompt fal.ai, script Blender ou procédure Studio (reproductibilité)",
+    "licence": "licence ou droit d'usage (CTR-PI, ENF-MNT-005)",
+    "statut": "placeholder | a_produire | produit | exporte | publie | rejete",
+    "roblox_asset_id": "entier positif une fois publié sur Roblox, sinon null",
+    "placeholder": "id d'une entrée statut placeholder du même type, obligatoire tant que roblox_asset_id est null",
+    "mesures": "mesh : triangles, dimensions_studs [x,y,z] ; texture/image/vfx : largeur, hauteur (px) ; audio/animation : duree_s. Obligatoires dès le statut produit",
+    "cout_usd": "obligatoire si source = fal (suivi assets/fal-budget.json)"
+  },
+  "assets": [
+    {
+      "id": "UB_Image_Placeholder_Default",
+      "type": "image",
+      "fichier": null,
+      "source": "studio",
+      "agent": "AG-03",
+      "tache": "T-005",
+      "prompt_ou_script": "Aucun contenu : image vide, l'interface reste utilisable sans visuel",
+      "licence": "Sans objet (aucun contenu)",
+      "statut": "placeholder",
+      "roblox_asset_id": null,
+      "placeholder": null,
+      "mesures": {}
+    },
+    {
+      "id": "UB_Mesh_Placeholder_Default",
+      "type": "mesh",
+      "fichier": null,
+      "source": "studio",
+      "agent": "AG-13",
+      "tache": "T-013",
+      "prompt_ou_script": "Aucun fichier : primitive Roblox (Part Block, Ball ou Cylinder selon l'asset, PH-M de alpha-assets.md)",
+      "licence": "Sans objet (primitive Roblox)",
+      "statut": "placeholder",
+      "roblox_asset_id": null,
+      "placeholder": null,
+      "mesures": {}
+    },
+    {
+      "id": "UB_Mesh_RubberBrawlerArm_Stretch",
+      "type": "mesh",
+      "fichier": "assets/export/mesh/UB_Mesh_RubberBrawlerArm_Stretch.fbx",
+      "source": "blender",
+      "agent": "AG-13",
+      "tache": "T-013",
+      "prompt_ou_script": "blender -b -P tools/blender/ub_mesh_rubberbrawlerarm_stretch.py",
+      "licence": "Création originale (script Blender, CTR-PI-01)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Mesh_Placeholder_Default",
+      "mesures": {
+        "triangles": 288,
+        "dimensions_studs": [
+          1.0,
+          1.0,
+          4.0
+        ]
+      }
+    },
+    {
+      "id": "UB_Mesh_RubberBrawlerFist_Default",
+      "type": "mesh",
+      "fichier": "assets/export/mesh/UB_Mesh_RubberBrawlerFist_Default.fbx",
+      "source": "blender",
+      "agent": "AG-13",
+      "tache": "T-013",
+      "prompt_ou_script": "blender -b -P tools/blender/ub_mesh_rubberbrawlerfist_default.py",
+      "licence": "Création originale (script Blender, CTR-PI-01)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Mesh_Placeholder_Default",
+      "mesures": {
+        "triangles": 568,
+        "dimensions_studs": [
+          1.2,
+          1.2,
+          1.589
+        ]
+      }
+    },
+    {
+      "id": "UB_Mesh_RubberBrawlerArm_Colossus",
+      "type": "mesh",
+      "fichier": "assets/export/mesh/UB_Mesh_RubberBrawlerArm_Colossus.fbx",
+      "source": "blender",
+      "agent": "AG-13",
+      "tache": "T-013",
+      "prompt_ou_script": "blender -b -P tools/blender/ub_mesh_rubberbrawlerarm_colossus.py",
+      "licence": "Création originale (script Blender, CTR-PI-01)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Mesh_Placeholder_Default",
+      "mesures": {
+        "triangles": 1728,
+        "dimensions_studs": [
+          6.0,
+          6.0,
+          7.98
+        ]
+      }
+    },
+    {
+      "id": "UB_Mesh_RubberBrawlerBeanie_Default",
+      "type": "mesh",
+      "fichier": "assets/export/mesh/UB_Mesh_RubberBrawlerBeanie_Default.fbx",
+      "source": "blender",
+      "agent": "AG-13",
+      "tache": "T-013",
+      "prompt_ou_script": "blender -b -P tools/blender/ub_mesh_rubberbrawlerbeanie_default.py",
+      "licence": "Création originale (script Blender, CTR-PI-01)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Mesh_Placeholder_Default",
+      "mesures": {
+        "triangles": 420,
+        "dimensions_studs": [
+          1.48,
+          1.09,
+          1.48
+        ]
+      }
+    },
+    {
+      "id": "UB_Mesh_CommonCrater_Default",
+      "type": "mesh",
+      "fichier": "assets/export/mesh/UB_Mesh_CommonCrater_Default.fbx",
+      "source": "blender",
+      "agent": "AG-13",
+      "tache": "T-013",
+      "prompt_ou_script": "blender -b -P tools/blender/ub_mesh_commoncrater_default.py",
+      "licence": "Création originale (script Blender, CTR-PI-01)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Mesh_Placeholder_Default",
+      "mesures": {
+        "triangles": 504,
+        "dimensions_studs": [
+          20.0,
+          1.95,
+          20.0
+        ]
+      }
+    },
+    {
+      "id": "UB_Mesh_TrainingDummy_Default",
+      "type": "mesh",
+      "fichier": "assets/export/mesh/UB_Mesh_TrainingDummy_Default.fbx",
+      "source": "blender",
+      "agent": "AG-13",
+      "tache": "T-013",
+      "prompt_ou_script": "blender -b -P tools/blender/ub_mesh_trainingdummy_default.py",
+      "licence": "Création originale (script Blender, CTR-PI-01)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Mesh_Placeholder_Default",
+      "mesures": {
+        "triangles": 656,
+        "dimensions_studs": [
+          3.8,
+          5.15,
+          3.2
+        ]
+      }
+    },
+    {
+      "id": "UB_Mesh_DuelDisc_Default",
+      "type": "mesh",
+      "fichier": "assets/export/mesh/UB_Mesh_DuelDisc_Default.fbx",
+      "source": "blender",
+      "agent": "AG-13",
+      "tache": "T-013",
+      "prompt_ou_script": "blender -b -P tools/blender/ub_mesh_dueldisc_default.py",
+      "licence": "Création originale (script Blender, CTR-PI-01)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Mesh_Placeholder_Default",
+      "mesures": {
+        "triangles": 960,
+        "dimensions_studs": [
+          12.0,
+          0.42,
+          12.0
+        ]
+      }
+    }
+  ]
+}

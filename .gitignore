@@ -4,3 +4,12 @@ tools/export/.cache/
 # Configuration locale des agents (destinataire email)
 .claude/notifications.local.json
 .claude/settings.local.json
+
+# Outillage local (T-005) : binaires de repli et sorties de build
+tools/bin/
+build/
+roblox.yml
+__pycache__/
+
+# Sauvegardes automatiques de Blender (T-013, AN-01)
+*.blend1

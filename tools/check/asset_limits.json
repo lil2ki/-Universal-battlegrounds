@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "note": "Limites du pipeline (plan accéléré §5.2 point 5). Valeurs projet, plus strictes que les limites de la plateforme Roblox, ajustables par AG-12 / AG-15 après mesure.",
+  "mesh_triangles_max": 10000,
+  "mesh_dimension_studs_max": 512,
+  "texture_px_max": 1024,
+  "sfx_duration_max_s": 10,
+  "music_duration_max_s": 300,
+  "animation_duration_max_s": 10,
+  "extensions": {
+    "mesh": [".fbx", ".obj"],
+    "texture": [".png", ".jpg"],
+    "image": [".png", ".jpg"],
+    "vfx": [".png", ".jpg"],
+    "animation": [".fbx", ".rbxm"],
+    "audio": [".ogg", ".mp3"]
+  }
+}

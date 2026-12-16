@@ -1,0 +1,21 @@
+{
+  "id": "UB_Mesh_RubberBrawlerArm_Stretch",
+  "description": "Segment de bras bandé étirable, section 1x1, longueur 4 studs sur Z, origine côté épaule",
+  "triangles": 288,
+  "vertices": 146,
+  "dimensions_studs": [
+    1.0,
+    1.0,
+    4.0
+  ],
+  "fichier_fbx": "assets/export/mesh/UB_Mesh_RubberBrawlerArm_Stretch.fbx",
+  "conventions": {
+    "unit_system": "NONE",
+    "axis_forward": "Z",
+    "axis_up": "Y",
+    "apply_scale_options": "FBX_SCALE_UNITS",
+    "add_leaf_bones": false,
+    "bake_anim": false
+  },
+  "blender": "4.5.10 LTS"
+}

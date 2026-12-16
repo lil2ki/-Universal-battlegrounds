@@ -1,0 +1,21 @@
+{
+  "id": "UB_Mesh_RubberBrawlerFist_Default",
+  "description": "Poing bandé détaché, rayon de paume 0,6 stud, coup vers +Z du fichier",
+  "triangles": 568,
+  "vertices": 294,
+  "dimensions_studs": [
+    1.2,
+    1.2,
+    1.589
+  ],
+  "fichier_fbx": "assets/export/mesh/UB_Mesh_RubberBrawlerFist_Default.fbx",
+  "conventions": {
+    "unit_system": "NONE",
+    "axis_forward": "Z",
+    "axis_up": "Y",
+    "apply_scale_options": "FBX_SCALE_UNITS",
+    "add_leaf_bones": false,
+    "bake_anim": false
+  },
+  "blender": "4.5.10 LTS"
+}

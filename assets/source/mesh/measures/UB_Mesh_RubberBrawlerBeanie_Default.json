@@ -1,0 +1,21 @@
+{
+  "id": "UB_Mesh_RubberBrawlerBeanie_Default",
+  "description": "Bonnet à revers et pompon, largeur 1,48 stud, hauteur ~1,1 stud",
+  "triangles": 420,
+  "vertices": 214,
+  "dimensions_studs": [
+    1.48,
+    1.09,
+    1.48
+  ],
+  "fichier_fbx": "assets/export/mesh/UB_Mesh_RubberBrawlerBeanie_Default.fbx",
+  "conventions": {
+    "unit_system": "NONE",
+    "axis_forward": "Z",
+    "axis_up": "Y",
+    "apply_scale_options": "FBX_SCALE_UNITS",
+    "add_leaf_bones": false,
+    "bake_anim": false
+  },
+  "blender": "4.5.10 LTS"
+}
