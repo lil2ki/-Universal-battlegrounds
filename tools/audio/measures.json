@@ -1,0 +1,289 @@
+{
+ "UB_Sfx_CommonBlock_Default": {
+  "boucle": false,
+  "duree_s": 0.25,
+  "pic_dbfs": -3.0,
+  "priorite": "P1",
+  "rms_dbfs": -19.17
+ },
+ "UB_Sfx_CommonGuardBreak_Default": {
+  "boucle": false,
+  "duree_s": 0.9,
+  "pic_dbfs": -3.0,
+  "priorite": "P1",
+  "rms_dbfs": -21.8
+ },
+ "UB_Sfx_CommonHit_Heavy": {
+  "boucle": false,
+  "duree_s": 0.5,
+  "pic_dbfs": -3.0,
+  "priorite": "P1",
+  "rms_dbfs": -16.19
+ },
+ "UB_Sfx_CommonHit_Light": {
+  "boucle": false,
+  "duree_s": 0.16,
+  "pic_dbfs": -3.0,
+  "priorite": "P1",
+  "rms_dbfs": -15.34
+ },
+ "UB_Sfx_CommonKO_Default": {
+  "boucle": false,
+  "duree_s": 1.4,
+  "pic_dbfs": -3.0,
+  "priorite": "P2",
+  "rms_dbfs": -16.61
+ },
+ "UB_Sfx_CommonParry_Default": {
+  "boucle": false,
+  "duree_s": 0.45,
+  "pic_dbfs": -3.0,
+  "priorite": "P1",
+  "rms_dbfs": -19.81
+ },
+ "UB_Sfx_CommonRelease_Default": {
+  "boucle": false,
+  "duree_s": 0.6,
+  "pic_dbfs": -3.0,
+  "priorite": "P1",
+  "rms_dbfs": -17.84
+ },
+ "UB_Sfx_CommonWallImpact_Default": {
+  "boucle": false,
+  "duree_s": 0.6,
+  "pic_dbfs": -3.0,
+  "priorite": "P2",
+  "rms_dbfs": -15.59
+ },
+ "UB_Sfx_CommonWhiff_Default": {
+  "boucle": false,
+  "duree_s": 0.22,
+  "pic_dbfs": -3.0,
+  "priorite": "P2",
+  "rms_dbfs": -17.56
+ },
+ "UB_Sfx_MatchCountdown_Fight": {
+  "boucle": false,
+  "duree_s": 0.6,
+  "pic_dbfs": -3.0,
+  "priorite": "P2",
+  "rms_dbfs": -15.93
+ },
+ "UB_Sfx_MatchCountdown_Tick": {
+  "boucle": false,
+  "duree_s": 0.1,
+  "pic_dbfs": -3.0,
+  "priorite": "P2",
+  "rms_dbfs": -14.66
+ },
+ "UB_Sfx_MatchRound_End": {
+  "boucle": false,
+  "duree_s": 1.3,
+  "pic_dbfs": -3.0,
+  "priorite": "P2",
+  "rms_dbfs": -16.88
+ },
+ "UB_Sfx_Placeholder_Blip": {
+  "boucle": false,
+  "duree_s": 0.12,
+  "pic_dbfs": -3.0,
+  "priorite": "P1",
+  "rms_dbfs": -12.69
+ },
+ "UB_Sfx_RubberBrawlerColossusFist_Impact": {
+  "boucle": false,
+  "duree_s": 1.8,
+  "pic_dbfs": -3.0,
+  "priorite": "P2",
+  "rms_dbfs": -18.21
+ },
+ "UB_Sfx_RubberBrawlerColossusFist_Inflate": {
+  "boucle": false,
+  "duree_s": 2.6,
+  "pic_dbfs": -3.0,
+  "priorite": "P1",
+  "rms_dbfs": -15.03
+ },
+ "UB_Sfx_RubberBrawlerDash_Twang": {
+  "boucle": false,
+  "duree_s": 0.35,
+  "pic_dbfs": -3.0,
+  "priorite": "P2",
+  "rms_dbfs": -14.09
+ },
+ "UB_Sfx_RubberBrawlerDeath_Default": {
+  "boucle": false,
+  "duree_s": 1.5,
+  "pic_dbfs": -3.0,
+  "priorite": "P2",
+  "rms_dbfs": -14.37
+ },
+ "UB_Sfx_RubberBrawlerElasticGrapple_Snap": {
+  "boucle": false,
+  "duree_s": 0.45,
+  "pic_dbfs": -3.0,
+  "priorite": "P2",
+  "rms_dbfs": -22.18
+ },
+ "UB_Sfx_RubberBrawlerElasticGrapple_Stretch": {
+  "boucle": false,
+  "duree_s": 1.0,
+  "pic_dbfs": -3.0,
+  "priorite": "P1",
+  "rms_dbfs": -15.45
+ },
+ "UB_Sfx_RubberBrawlerHeavy_Charge": {
+  "boucle": false,
+  "duree_s": 1.0,
+  "pic_dbfs": -3.0,
+  "priorite": "P1",
+  "rms_dbfs": -13.91
+ },
+ "UB_Sfx_RubberBrawlerM1_FinisherTwang": {
+  "boucle": false,
+  "duree_s": 0.5,
+  "pic_dbfs": -3.0,
+  "priorite": "P2",
+  "rms_dbfs": -15.71
+ },
+ "UB_Sfx_RubberBrawlerM1_Swing": {
+  "boucle": false,
+  "duree_s": 0.2,
+  "pic_dbfs": -3.0,
+  "priorite": "P2",
+  "rms_dbfs": -14.86
+ },
+ "UB_Sfx_RubberBrawlerMeteorSpring_Compress": {
+  "boucle": false,
+  "duree_s": 0.9,
+  "pic_dbfs": -3.0,
+  "priorite": "P1",
+  "rms_dbfs": -12.45
+ },
+ "UB_Sfx_RubberBrawlerMeteorSpring_Impact": {
+  "boucle": false,
+  "duree_s": 1.0,
+  "pic_dbfs": -3.0,
+  "priorite": "P2",
+  "rms_dbfs": -17.03
+ },
+ "UB_Sfx_RubberBrawlerSlingFist_Snap": {
+  "boucle": false,
+  "duree_s": 0.55,
+  "pic_dbfs": -3.0,
+  "priorite": "P2",
+  "rms_dbfs": -19.05
+ },
+ "UB_Sfx_RubberBrawlerSlingFist_Stretch": {
+  "boucle": false,
+  "duree_s": 0.7,
+  "pic_dbfs": -3.0,
+  "priorite": "P1",
+  "rms_dbfs": -15.66
+ },
+ "UB_Sfx_RubberBrawlerSpawn_Bounce": {
+  "boucle": false,
+  "duree_s": 1.4,
+  "pic_dbfs": -3.0,
+  "priorite": "P2",
+  "rms_dbfs": -21.8
+ },
+ "UB_Sfx_RubberBrawlerSpringBarrage_Loop": {
+  "boucle": true,
+  "duree_s": 1.6,
+  "pic_dbfs": -3.0,
+  "priorite": "P2",
+  "rms_dbfs": -17.69
+ },
+ "UB_Sfx_UltReady_Default": {
+  "boucle": false,
+  "duree_s": 1.1,
+  "pic_dbfs": -3.0,
+  "priorite": "P1",
+  "rms_dbfs": -16.79
+ },
+ "UB_Sfx_VoidSorcererDash_Zip": {
+  "boucle": false,
+  "duree_s": 0.4,
+  "pic_dbfs": -3.0,
+  "priorite": "P2",
+  "rms_dbfs": -14.1
+ },
+ "UB_Sfx_VoidSorcererDeath_Default": {
+  "boucle": false,
+  "duree_s": 1.5,
+  "pic_dbfs": -3.0,
+  "priorite": "P2",
+  "rms_dbfs": -18.47
+ },
+ "UB_Sfx_VoidSorcererFracture_Crackle": {
+  "boucle": false,
+  "duree_s": 1.0,
+  "pic_dbfs": -3.0,
+  "priorite": "P1",
+  "rms_dbfs": -18.46
+ },
+ "UB_Sfx_VoidSorcererFracture_Shatter": {
+  "boucle": false,
+  "duree_s": 1.2,
+  "pic_dbfs": -3.0,
+  "priorite": "P2",
+  "rms_dbfs": -21.39
+ },
+ "UB_Sfx_VoidSorcererHeavy_Charge": {
+  "boucle": false,
+  "duree_s": 1.0,
+  "pic_dbfs": -3.0,
+  "priorite": "P1",
+  "rms_dbfs": -13.94
+ },
+ "UB_Sfx_VoidSorcererImplosion_Charge": {
+  "boucle": false,
+  "duree_s": 2.8,
+  "pic_dbfs": -3.0,
+  "priorite": "P1",
+  "rms_dbfs": -13.72
+ },
+ "UB_Sfx_VoidSorcererImplosion_Release": {
+  "boucle": false,
+  "duree_s": 2.2,
+  "pic_dbfs": -3.0,
+  "priorite": "P2",
+  "rms_dbfs": -18.44
+ },
+ "UB_Sfx_VoidSorcererM1_Swing": {
+  "boucle": false,
+  "duree_s": 0.2,
+  "pic_dbfs": -3.0,
+  "priorite": "P2",
+  "rms_dbfs": -17.24
+ },
+ "UB_Sfx_VoidSorcererPullOrb_Hum": {
+  "boucle": true,
+  "duree_s": 4.0,
+  "pic_dbfs": -3.0,
+  "priorite": "P1",
+  "rms_dbfs": -10.62
+ },
+ "UB_Sfx_VoidSorcererRepulseWave_Blast": {
+  "boucle": false,
+  "duree_s": 0.9,
+  "pic_dbfs": -3.0,
+  "priorite": "P2",
+  "rms_dbfs": -17.85
+ },
+ "UB_Sfx_VoidSorcererSpawn_Rift": {
+  "boucle": false,
+  "duree_s": 1.5,
+  "pic_dbfs": -3.0,
+  "priorite": "P2",
+  "rms_dbfs": -17.23
+ },
+ "UB_Sfx_VoidSorcererVoidStep_Zip": {
+  "boucle": false,
+  "duree_s": 0.7,
+  "pic_dbfs": -3.0,
+  "priorite": "P1",
+  "rms_dbfs": -16.55
+ }
+}

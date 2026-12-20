@@ -1,0 +1,1569 @@
+{
+  "description": "Entrées de manifeste de T-014 à fusionner par AG-15 dans assets/manifest.json (ajouts seulement).",
+  "assets": [
+    {
+      "id": "UB_Anim_Placeholder_Default",
+      "type": "animation",
+      "fichier": null,
+      "source": "studio",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "Aucun contenu : pose R6 par défaut (PH-A), durée de l'action conservée par src/client/Animation/AnimationPlayer.luau",
+      "licence": "Sans objet (aucun contenu)",
+      "statut": "placeholder",
+      "roblox_asset_id": null,
+      "placeholder": null,
+      "mesures": {}
+    },
+    {
+      "id": "UB_Anim_CommonHitReact_Front",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_CommonHitReact_Front.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_CommonHitReact_Front (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 0.45,
+        "frames_60fps": 27,
+        "duree_fbx_relue_s": 0.45,
+        "boucle": false,
+        "priorite_roblox": "Action2",
+        "marqueurs_frames": [
+          [
+            0,
+            "Impact"
+          ],
+          [
+            27,
+            "RecoveryEnd"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "UB_Anim_CommonHitReact_Back",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_CommonHitReact_Back.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_CommonHitReact_Back (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 0.45,
+        "frames_60fps": 27,
+        "duree_fbx_relue_s": 0.45,
+        "boucle": false,
+        "priorite_roblox": "Action2",
+        "marqueurs_frames": [
+          [
+            0,
+            "Impact"
+          ],
+          [
+            27,
+            "RecoveryEnd"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "UB_Anim_CommonKnockback_Default",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_CommonKnockback_Default.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_CommonKnockback_Default (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 0.3,
+        "frames_60fps": 18,
+        "duree_fbx_relue_s": 0.3,
+        "boucle": true,
+        "priorite_roblox": "Action2",
+        "marqueurs_frames": []
+      }
+    },
+    {
+      "id": "UB_Anim_CommonWakeUp_Default",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_CommonWakeUp_Default.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_CommonWakeUp_Default (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 0.4,
+        "frames_60fps": 24,
+        "duree_fbx_relue_s": 0.4,
+        "boucle": false,
+        "priorite_roblox": "Action2",
+        "marqueurs_frames": [
+          [
+            0,
+            "Start"
+          ],
+          [
+            24,
+            "RecoveryEnd"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "UB_Anim_CommonGuardBreak_Default",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_CommonGuardBreak_Default.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_CommonGuardBreak_Default (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 1.5,
+        "frames_60fps": 90,
+        "duree_fbx_relue_s": 1.5,
+        "boucle": true,
+        "priorite_roblox": "Action2",
+        "marqueurs_frames": [
+          [
+            0,
+            "Impact"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "UB_Anim_CommonGrabbed_Default",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_CommonGrabbed_Default.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_CommonGrabbed_Default (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 0.5,
+        "frames_60fps": 30,
+        "duree_fbx_relue_s": 0.5,
+        "boucle": true,
+        "priorite_roblox": "Action3",
+        "marqueurs_frames": []
+      }
+    },
+    {
+      "id": "UB_Anim_MvpVictoryPose_Default",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_MvpVictoryPose_Default.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_MvpVictoryPose_Default (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 5.0,
+        "frames_60fps": 300,
+        "duree_fbx_relue_s": 5.0,
+        "boucle": false,
+        "priorite_roblox": "Action4",
+        "marqueurs_frames": [
+          [
+            30,
+            "PoseReached"
+          ],
+          [
+            300,
+            "End"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "UB_Anim_RubberBrawlerM1_Hit1",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_RubberBrawlerM1_Hit1.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_RubberBrawlerM1_Hit1 (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 0.35,
+        "frames_60fps": 21,
+        "duree_fbx_relue_s": 0.35,
+        "boucle": false,
+        "priorite_roblox": "Action",
+        "marqueurs_frames": [
+          [
+            6,
+            "Impact"
+          ],
+          [
+            12,
+            "ActiveEnd"
+          ],
+          [
+            21,
+            "RecoveryEnd"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "UB_Anim_RubberBrawlerM1_Hit2",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_RubberBrawlerM1_Hit2.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_RubberBrawlerM1_Hit2 (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 0.35,
+        "frames_60fps": 21,
+        "duree_fbx_relue_s": 0.35,
+        "boucle": false,
+        "priorite_roblox": "Action",
+        "marqueurs_frames": [
+          [
+            6,
+            "Impact"
+          ],
+          [
+            12,
+            "ActiveEnd"
+          ],
+          [
+            21,
+            "RecoveryEnd"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "UB_Anim_RubberBrawlerM1_Hit3",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_RubberBrawlerM1_Hit3.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_RubberBrawlerM1_Hit3 (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 0.35,
+        "frames_60fps": 21,
+        "duree_fbx_relue_s": 0.35,
+        "boucle": false,
+        "priorite_roblox": "Action",
+        "marqueurs_frames": [
+          [
+            6,
+            "Impact"
+          ],
+          [
+            12,
+            "ActiveEnd"
+          ],
+          [
+            21,
+            "RecoveryEnd"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "UB_Anim_RubberBrawlerM1_Hit4",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_RubberBrawlerM1_Hit4.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_RubberBrawlerM1_Hit4 (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 0.35,
+        "frames_60fps": 21,
+        "duree_fbx_relue_s": 0.35,
+        "boucle": false,
+        "priorite_roblox": "Action",
+        "marqueurs_frames": [
+          [
+            6,
+            "Impact"
+          ],
+          [
+            12,
+            "ActiveEnd"
+          ],
+          [
+            21,
+            "RecoveryEnd"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "UB_Anim_VoidSorcererM1_Hit1",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_VoidSorcererM1_Hit1.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_VoidSorcererM1_Hit1 (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 0.35,
+        "frames_60fps": 21,
+        "duree_fbx_relue_s": 0.35,
+        "boucle": false,
+        "priorite_roblox": "Action",
+        "marqueurs_frames": [
+          [
+            6,
+            "Impact"
+          ],
+          [
+            12,
+            "ActiveEnd"
+          ],
+          [
+            21,
+            "RecoveryEnd"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "UB_Anim_VoidSorcererM1_Hit2",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_VoidSorcererM1_Hit2.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_VoidSorcererM1_Hit2 (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 0.35,
+        "frames_60fps": 21,
+        "duree_fbx_relue_s": 0.35,
+        "boucle": false,
+        "priorite_roblox": "Action",
+        "marqueurs_frames": [
+          [
+            6,
+            "Impact"
+          ],
+          [
+            12,
+            "ActiveEnd"
+          ],
+          [
+            21,
+            "RecoveryEnd"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "UB_Anim_VoidSorcererM1_Hit3",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_VoidSorcererM1_Hit3.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_VoidSorcererM1_Hit3 (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 0.35,
+        "frames_60fps": 21,
+        "duree_fbx_relue_s": 0.35,
+        "boucle": false,
+        "priorite_roblox": "Action",
+        "marqueurs_frames": [
+          [
+            6,
+            "Impact"
+          ],
+          [
+            12,
+            "ActiveEnd"
+          ],
+          [
+            21,
+            "RecoveryEnd"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "UB_Anim_VoidSorcererM1_Hit4",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_VoidSorcererM1_Hit4.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_VoidSorcererM1_Hit4 (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 0.35,
+        "frames_60fps": 21,
+        "duree_fbx_relue_s": 0.35,
+        "boucle": false,
+        "priorite_roblox": "Action",
+        "marqueurs_frames": [
+          [
+            6,
+            "Impact"
+          ],
+          [
+            12,
+            "ActiveEnd"
+          ],
+          [
+            21,
+            "RecoveryEnd"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "UB_Anim_RubberBrawlerHeavy_Strike",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_RubberBrawlerHeavy_Strike.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_RubberBrawlerHeavy_Strike (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 1.0,
+        "frames_60fps": 60,
+        "duree_fbx_relue_s": 1.0,
+        "boucle": false,
+        "priorite_roblox": "Action",
+        "marqueurs_frames": [
+          [
+            27,
+            "Impact"
+          ],
+          [
+            36,
+            "ActiveEnd"
+          ],
+          [
+            60,
+            "RecoveryEnd"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "UB_Anim_VoidSorcererHeavy_Strike",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_VoidSorcererHeavy_Strike.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_VoidSorcererHeavy_Strike (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 1.0,
+        "frames_60fps": 60,
+        "duree_fbx_relue_s": 1.0,
+        "boucle": false,
+        "priorite_roblox": "Action",
+        "marqueurs_frames": [
+          [
+            27,
+            "Impact"
+          ],
+          [
+            36,
+            "ActiveEnd"
+          ],
+          [
+            60,
+            "RecoveryEnd"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "UB_Anim_RubberBrawlerGuard_Idle",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_RubberBrawlerGuard_Idle.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_RubberBrawlerGuard_Idle (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 1.0,
+        "frames_60fps": 60,
+        "duree_fbx_relue_s": 1.0,
+        "boucle": true,
+        "priorite_roblox": "Action",
+        "marqueurs_frames": []
+      }
+    },
+    {
+      "id": "UB_Anim_VoidSorcererGuard_Idle",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_VoidSorcererGuard_Idle.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_VoidSorcererGuard_Idle (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 1.0,
+        "frames_60fps": 60,
+        "duree_fbx_relue_s": 1.0,
+        "boucle": true,
+        "priorite_roblox": "Action",
+        "marqueurs_frames": []
+      }
+    },
+    {
+      "id": "UB_Anim_RubberBrawlerDash_Offensive",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_RubberBrawlerDash_Offensive.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_RubberBrawlerDash_Offensive (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 0.35,
+        "frames_60fps": 21,
+        "duree_fbx_relue_s": 0.35,
+        "boucle": false,
+        "priorite_roblox": "Movement",
+        "marqueurs_frames": [
+          [
+            6,
+            "Launch"
+          ],
+          [
+            21,
+            "RecoveryEnd"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "UB_Anim_RubberBrawlerDash_Defensive",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_RubberBrawlerDash_Defensive.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_RubberBrawlerDash_Defensive (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 0.3,
+        "frames_60fps": 18,
+        "duree_fbx_relue_s": 0.3,
+        "boucle": false,
+        "priorite_roblox": "Movement",
+        "marqueurs_frames": [
+          [
+            4,
+            "Launch"
+          ],
+          [
+            18,
+            "RecoveryEnd"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "UB_Anim_RubberBrawlerDash_Lateral",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_RubberBrawlerDash_Lateral.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_RubberBrawlerDash_Lateral (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 0.25,
+        "frames_60fps": 15,
+        "duree_fbx_relue_s": 0.25,
+        "boucle": false,
+        "priorite_roblox": "Movement",
+        "marqueurs_frames": [
+          [
+            5,
+            "Launch"
+          ],
+          [
+            15,
+            "RecoveryEnd"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "UB_Anim_VoidSorcererDash_Offensive",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_VoidSorcererDash_Offensive.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_VoidSorcererDash_Offensive (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 0.35,
+        "frames_60fps": 21,
+        "duree_fbx_relue_s": 0.35,
+        "boucle": false,
+        "priorite_roblox": "Movement",
+        "marqueurs_frames": [
+          [
+            6,
+            "Vanish"
+          ],
+          [
+            21,
+            "RecoveryEnd"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "UB_Anim_VoidSorcererDash_Defensive",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_VoidSorcererDash_Defensive.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_VoidSorcererDash_Defensive (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 0.3,
+        "frames_60fps": 18,
+        "duree_fbx_relue_s": 0.3,
+        "boucle": false,
+        "priorite_roblox": "Movement",
+        "marqueurs_frames": [
+          [
+            5,
+            "Vanish"
+          ],
+          [
+            18,
+            "RecoveryEnd"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "UB_Anim_VoidSorcererDash_Lateral",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_VoidSorcererDash_Lateral.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_VoidSorcererDash_Lateral (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 0.2167,
+        "frames_60fps": 13,
+        "duree_fbx_relue_s": 0.2167,
+        "boucle": false,
+        "priorite_roblox": "Movement",
+        "marqueurs_frames": [
+          [
+            5,
+            "Vanish"
+          ],
+          [
+            13,
+            "RecoveryEnd"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "UB_Anim_RubberBrawlerSlingFist_Cast",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_RubberBrawlerSlingFist_Cast.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_RubberBrawlerSlingFist_Cast (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 0.8,
+        "frames_60fps": 48,
+        "duree_fbx_relue_s": 0.8,
+        "boucle": false,
+        "priorite_roblox": "Action",
+        "marqueurs_frames": [
+          [
+            21,
+            "Impact"
+          ],
+          [
+            36,
+            "ActiveEnd"
+          ],
+          [
+            48,
+            "RecoveryEnd"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "UB_Anim_RubberBrawlerSpringBarrage_Start",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_RubberBrawlerSpringBarrage_Start.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_RubberBrawlerSpringBarrage_Start (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 0.35,
+        "frames_60fps": 21,
+        "duree_fbx_relue_s": 0.35,
+        "boucle": false,
+        "priorite_roblox": "Action",
+        "marqueurs_frames": [
+          [
+            21,
+            "LoopStart"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "UB_Anim_RubberBrawlerSpringBarrage_Loop",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_RubberBrawlerSpringBarrage_Loop.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_RubberBrawlerSpringBarrage_Loop (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 0.15,
+        "frames_60fps": 9,
+        "duree_fbx_relue_s": 0.15,
+        "boucle": true,
+        "priorite_roblox": "Action",
+        "marqueurs_frames": [
+          [
+            0,
+            "Hit"
+          ],
+          [
+            4,
+            "Hit"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "UB_Anim_RubberBrawlerSpringBarrage_End",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_RubberBrawlerSpringBarrage_End.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_RubberBrawlerSpringBarrage_End (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 0.15,
+        "frames_60fps": 9,
+        "duree_fbx_relue_s": 0.15,
+        "boucle": false,
+        "priorite_roblox": "Action",
+        "marqueurs_frames": [
+          [
+            9,
+            "RecoveryEnd"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "UB_Anim_RubberBrawlerElasticGrapple_Cast",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_RubberBrawlerElasticGrapple_Cast.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_RubberBrawlerElasticGrapple_Cast (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 0.4,
+        "frames_60fps": 24,
+        "duree_fbx_relue_s": 0.4,
+        "boucle": false,
+        "priorite_roblox": "Action",
+        "marqueurs_frames": [
+          [
+            24,
+            "Impact"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "UB_Anim_RubberBrawlerElasticGrapple_Pull",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_RubberBrawlerElasticGrapple_Pull.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_RubberBrawlerElasticGrapple_Pull (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 0.25,
+        "frames_60fps": 15,
+        "duree_fbx_relue_s": 0.25,
+        "boucle": false,
+        "priorite_roblox": "Action",
+        "marqueurs_frames": [
+          [
+            15,
+            "PullEnd"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "UB_Anim_RubberBrawlerElasticGrapple_Headbutt",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_RubberBrawlerElasticGrapple_Headbutt.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_RubberBrawlerElasticGrapple_Headbutt (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 0.2,
+        "frames_60fps": 12,
+        "duree_fbx_relue_s": 0.2,
+        "boucle": false,
+        "priorite_roblox": "Action",
+        "marqueurs_frames": [
+          [
+            6,
+            "Impact"
+          ],
+          [
+            12,
+            "RecoveryEnd"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "UB_Anim_RubberBrawlerMeteorSpring_Crouch",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_RubberBrawlerMeteorSpring_Crouch.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_RubberBrawlerMeteorSpring_Crouch (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 0.5,
+        "frames_60fps": 30,
+        "duree_fbx_relue_s": 0.5,
+        "boucle": false,
+        "priorite_roblox": "Action",
+        "marqueurs_frames": [
+          [
+            30,
+            "Launch"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "UB_Anim_RubberBrawlerMeteorSpring_Air",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_RubberBrawlerMeteorSpring_Air.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_RubberBrawlerMeteorSpring_Air (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 0.5,
+        "frames_60fps": 30,
+        "duree_fbx_relue_s": 0.5,
+        "boucle": false,
+        "priorite_roblox": "Action",
+        "marqueurs_frames": [
+          [
+            30,
+            "Land"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "UB_Anim_RubberBrawlerMeteorSpring_Land",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_RubberBrawlerMeteorSpring_Land.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_RubberBrawlerMeteorSpring_Land (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 0.3,
+        "frames_60fps": 18,
+        "duree_fbx_relue_s": 0.3,
+        "boucle": false,
+        "priorite_roblox": "Action",
+        "marqueurs_frames": [
+          [
+            0,
+            "Impact"
+          ],
+          [
+            18,
+            "RecoveryEnd"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "UB_Anim_RubberBrawlerColossusFist_Cast",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_RubberBrawlerColossusFist_Cast.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_RubberBrawlerColossusFist_Cast (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 0.6,
+        "frames_60fps": 36,
+        "duree_fbx_relue_s": 0.6,
+        "boucle": false,
+        "priorite_roblox": "Action",
+        "marqueurs_frames": [
+          [
+            36,
+            "Impact"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "UB_Anim_RubberBrawlerColossusFist_Whiff",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_RubberBrawlerColossusFist_Whiff.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_RubberBrawlerColossusFist_Whiff (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 1.0,
+        "frames_60fps": 60,
+        "duree_fbx_relue_s": 1.0,
+        "boucle": false,
+        "priorite_roblox": "Action",
+        "marqueurs_frames": [
+          [
+            6,
+            "Impact"
+          ],
+          [
+            60,
+            "RecoveryEnd"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "UB_Anim_RubberBrawlerColossusFist_Caster",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_RubberBrawlerColossusFist_Caster.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_RubberBrawlerColossusFist_Caster (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 2.5,
+        "frames_60fps": 150,
+        "duree_fbx_relue_s": 2.5,
+        "boucle": false,
+        "priorite_roblox": "Action3",
+        "marqueurs_frames": [
+          [
+            12,
+            "LaunchHit"
+          ],
+          [
+            24,
+            "FistForms"
+          ],
+          [
+            84,
+            "Slam"
+          ],
+          [
+            114,
+            "Impact"
+          ],
+          [
+            150,
+            "End"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "UB_Anim_RubberBrawlerColossusFist_Victim",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_RubberBrawlerColossusFist_Victim.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_RubberBrawlerColossusFist_Victim (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 2.5,
+        "frames_60fps": 150,
+        "duree_fbx_relue_s": 2.5,
+        "boucle": false,
+        "priorite_roblox": "Action4",
+        "marqueurs_frames": [
+          [
+            12,
+            "Launched"
+          ],
+          [
+            84,
+            "Slam"
+          ],
+          [
+            114,
+            "Impact"
+          ],
+          [
+            150,
+            "End"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "UB_Anim_RubberBrawlerColossusFist_Camera",
+      "type": "animation",
+      "fichier": null,
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "Trajectoire de caméra : non produite en Blender R6 ; repli = orbite lente scriptée côté client (alpha-assets.md)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "a_produire",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {}
+    },
+    {
+      "id": "UB_Anim_VoidSorcererPullOrb_Cast",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_VoidSorcererPullOrb_Cast.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_VoidSorcererPullOrb_Cast (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 0.6,
+        "frames_60fps": 36,
+        "duree_fbx_relue_s": 0.6,
+        "boucle": false,
+        "priorite_roblox": "Action",
+        "marqueurs_frames": [
+          [
+            21,
+            "Impact"
+          ],
+          [
+            36,
+            "RecoveryEnd"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "UB_Anim_VoidSorcererRepulseWave_Cast",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_VoidSorcererRepulseWave_Cast.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_VoidSorcererRepulseWave_Cast (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 0.6,
+        "frames_60fps": 36,
+        "duree_fbx_relue_s": 0.6,
+        "boucle": false,
+        "priorite_roblox": "Action",
+        "marqueurs_frames": [
+          [
+            18,
+            "Impact"
+          ],
+          [
+            24,
+            "ActiveEnd"
+          ],
+          [
+            36,
+            "RecoveryEnd"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "UB_Anim_VoidSorcererVoidStep_Cast",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_VoidSorcererVoidStep_Cast.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_VoidSorcererVoidStep_Cast (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 0.3,
+        "frames_60fps": 18,
+        "duree_fbx_relue_s": 0.3,
+        "boucle": false,
+        "priorite_roblox": "Action",
+        "marqueurs_frames": [
+          [
+            9,
+            "Vanish"
+          ],
+          [
+            18,
+            "RecoveryEnd"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "UB_Anim_VoidSorcererFracture_Cast",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_VoidSorcererFracture_Cast.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_VoidSorcererFracture_Cast (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 0.8,
+        "frames_60fps": 48,
+        "duree_fbx_relue_s": 0.8,
+        "boucle": false,
+        "priorite_roblox": "Action",
+        "marqueurs_frames": [
+          [
+            24,
+            "Impact"
+          ],
+          [
+            48,
+            "RecoveryEnd"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "UB_Anim_VoidSorcererImplosion_Cast",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_VoidSorcererImplosion_Cast.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_VoidSorcererImplosion_Cast (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 0.8,
+        "frames_60fps": 48,
+        "duree_fbx_relue_s": 0.8,
+        "boucle": false,
+        "priorite_roblox": "Action",
+        "marqueurs_frames": [
+          [
+            48,
+            "Impact"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "UB_Anim_VoidSorcererImplosion_Whiff",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_VoidSorcererImplosion_Whiff.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_VoidSorcererImplosion_Whiff (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 1.0,
+        "frames_60fps": 60,
+        "duree_fbx_relue_s": 1.0,
+        "boucle": false,
+        "priorite_roblox": "Action",
+        "marqueurs_frames": [
+          [
+            10,
+            "Impact"
+          ],
+          [
+            60,
+            "RecoveryEnd"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "UB_Anim_VoidSorcererImplosion_Caster",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_VoidSorcererImplosion_Caster.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_VoidSorcererImplosion_Caster (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 2.5,
+        "frames_60fps": 150,
+        "duree_fbx_relue_s": 2.5,
+        "boucle": false,
+        "priorite_roblox": "Action3",
+        "marqueurs_frames": [
+          [
+            0,
+            "Start"
+          ],
+          [
+            30,
+            "Fold"
+          ],
+          [
+            108,
+            "Release"
+          ],
+          [
+            150,
+            "End"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "UB_Anim_VoidSorcererImplosion_Victim",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_VoidSorcererImplosion_Victim.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_VoidSorcererImplosion_Victim (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 2.5,
+        "frames_60fps": 150,
+        "duree_fbx_relue_s": 2.5,
+        "boucle": false,
+        "priorite_roblox": "Action4",
+        "marqueurs_frames": [
+          [
+            30,
+            "Fold"
+          ],
+          [
+            108,
+            "Release"
+          ],
+          [
+            150,
+            "End"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "UB_Anim_VoidSorcererImplosion_Camera",
+      "type": "animation",
+      "fichier": null,
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "Trajectoire de caméra : non produite en Blender R6 ; repli = orbite lente scriptée côté client (alpha-assets.md)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "a_produire",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {}
+    },
+    {
+      "id": "UB_Anim_RubberBrawlerSpawn_Default",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_RubberBrawlerSpawn_Default.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_RubberBrawlerSpawn_Default (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 1.5,
+        "frames_60fps": 90,
+        "duree_fbx_relue_s": 1.5,
+        "boucle": false,
+        "priorite_roblox": "Action4",
+        "marqueurs_frames": [
+          [
+            90,
+            "End"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "UB_Anim_RubberBrawlerDeath_Default",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_RubberBrawlerDeath_Default.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_RubberBrawlerDeath_Default (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 1.5,
+        "frames_60fps": 90,
+        "duree_fbx_relue_s": 1.5,
+        "boucle": false,
+        "priorite_roblox": "Action4",
+        "marqueurs_frames": [
+          [
+            90,
+            "End"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "UB_Anim_VoidSorcererSpawn_Default",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_VoidSorcererSpawn_Default.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_VoidSorcererSpawn_Default (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 1.5,
+        "frames_60fps": 90,
+        "duree_fbx_relue_s": 1.5,
+        "boucle": false,
+        "priorite_roblox": "Action4",
+        "marqueurs_frames": [
+          [
+            90,
+            "End"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "UB_Anim_VoidSorcererDeath_Default",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_VoidSorcererDeath_Default.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_VoidSorcererDeath_Default (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 1.5,
+        "frames_60fps": 90,
+        "duree_fbx_relue_s": 1.5,
+        "boucle": false,
+        "priorite_roblox": "Action4",
+        "marqueurs_frames": [
+          [
+            90,
+            "End"
+          ]
+        ]
+      }
+    }
+  ]
+}

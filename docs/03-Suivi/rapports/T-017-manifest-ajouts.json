@@ -1,0 +1,1139 @@
+{
+  "version": 1,
+  "tache": "T-017",
+  "assets": [
+    {
+      "id": "UB_Icon_Placeholder_Default",
+      "type": "image",
+      "fichier": null,
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "Aucun fichier : repli PH-I (texte) ou carre gris ; visuel de reference non expose (cf. UB_Icon_Placeholder_Preview dans les apercus)",
+      "licence": "Sans objet (aucun contenu)",
+      "statut": "placeholder",
+      "roblox_asset_id": null,
+      "placeholder": null,
+      "mesures": {}
+    },
+    {
+      "id": "UB_Texture_Placeholder_Default",
+      "type": "texture",
+      "fichier": null,
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "Aucun fichier : couleurs du corps R6 par defaut (torse bleu marine, jambes kaki, bras couleur peau ; Void Sorcerer : anthracite, mains blanches)",
+      "licence": "Sans objet (couleurs du corps R6)",
+      "statut": "placeholder",
+      "roblox_asset_id": null,
+      "placeholder": null,
+      "mesures": {}
+    },
+    {
+      "id": "UB_Icon_Menu_Fighters",
+      "type": "image",
+      "fichier": "assets/export/image/UB_Icon_Menu_Fighters.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; glyphe blanc, deux silhouettes de combattants",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 256,
+        "hauteur": 256
+      }
+    },
+    {
+      "id": "UB_Icon_Menu_Cosmetics",
+      "type": "image",
+      "fichier": "assets/export/image/UB_Icon_Menu_Cosmetics.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; glyphe blanc, t-shirt a etoile",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 256,
+        "hauteur": 256
+      }
+    },
+    {
+      "id": "UB_Icon_Menu_Shop",
+      "type": "image",
+      "fichier": "assets/export/image/UB_Icon_Menu_Shop.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; glyphe blanc, sac de boutique",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 256,
+        "hauteur": 256
+      }
+    },
+    {
+      "id": "UB_Icon_Menu_Profile",
+      "type": "image",
+      "fichier": "assets/export/image/UB_Icon_Menu_Profile.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; glyphe blanc, buste",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 256,
+        "hauteur": 256
+      }
+    },
+    {
+      "id": "UB_Icon_Menu_Settings",
+      "type": "image",
+      "fichier": "assets/export/image/UB_Icon_Menu_Settings.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; glyphe blanc, engrenage",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 256,
+        "hauteur": 256
+      }
+    },
+    {
+      "id": "UB_Icon_Menu_Supporter",
+      "type": "image",
+      "fichier": "assets/export/image/UB_Icon_Menu_Supporter.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; glyphe blanc, coeur avec etoile",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 256,
+        "hauteur": 256
+      }
+    },
+    {
+      "id": "UB_Icon_Menu_Training",
+      "type": "image",
+      "fichier": "assets/export/image/UB_Icon_Menu_Training.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; glyphe blanc, mannequin d'entrainement",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 256,
+        "hauteur": 256
+      }
+    },
+    {
+      "id": "UB_Icon_Action_Attack",
+      "type": "image",
+      "fichier": "assets/export/image/UB_Icon_Action_Attack.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; glyphe blanc, poing",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 256,
+        "hauteur": 256
+      }
+    },
+    {
+      "id": "UB_Icon_Action_Heavy",
+      "type": "image",
+      "fichier": "assets/export/image/UB_Icon_Action_Heavy.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; glyphe blanc, poing avec eclat d'impact",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 256,
+        "hauteur": 256
+      }
+    },
+    {
+      "id": "UB_Icon_Action_Guard",
+      "type": "image",
+      "fichier": "assets/export/image/UB_Icon_Action_Guard.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; glyphe blanc, bouclier",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 256,
+        "hauteur": 256
+      }
+    },
+    {
+      "id": "UB_Icon_Action_Dash",
+      "type": "image",
+      "fichier": "assets/export/image/UB_Icon_Action_Dash.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; glyphe blanc, silhouette avec traînees",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 256,
+        "hauteur": 256
+      }
+    },
+    {
+      "id": "UB_Icon_Action_Jump",
+      "type": "image",
+      "fichier": "assets/export/image/UB_Icon_Action_Jump.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; glyphe blanc, fleche haut sur trait de sol",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 256,
+        "hauteur": 256
+      }
+    },
+    {
+      "id": "UB_Icon_Action_Run",
+      "type": "image",
+      "fichier": "assets/export/image/UB_Icon_Action_Run.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; glyphe blanc, silhouette qui court",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 256,
+        "hauteur": 256
+      }
+    },
+    {
+      "id": "UB_Icon_Action_Target",
+      "type": "image",
+      "fichier": "assets/export/image/UB_Icon_Action_Target.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; glyphe blanc, viseur en losange",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 256,
+        "hauteur": 256
+      }
+    },
+    {
+      "id": "UB_Icon_Action_Ultimate",
+      "type": "image",
+      "fichier": "assets/export/image/UB_Icon_Action_Ultimate.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; glyphe blanc, etoile eclatee",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 256,
+        "hauteur": 256
+      }
+    },
+    {
+      "id": "UB_Icon_Action_Close",
+      "type": "image",
+      "fichier": "assets/export/image/UB_Icon_Action_Close.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; glyphe blanc, croix",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 256,
+        "hauteur": 256
+      }
+    },
+    {
+      "id": "UB_Icon_Dash_Offensive",
+      "type": "image",
+      "fichier": "assets/export/image/UB_Icon_Dash_Offensive.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; glyphe blanc, chevron avant",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 64,
+        "hauteur": 64
+      }
+    },
+    {
+      "id": "UB_Icon_Dash_Defensive",
+      "type": "image",
+      "fichier": "assets/export/image/UB_Icon_Dash_Defensive.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; glyphe blanc, chevron arriere",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 64,
+        "hauteur": 64
+      }
+    },
+    {
+      "id": "UB_Icon_Dash_Lateral",
+      "type": "image",
+      "fichier": "assets/export/image/UB_Icon_Dash_Lateral.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; glyphe blanc, double fleche laterale",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 64,
+        "hauteur": 64
+      }
+    },
+    {
+      "id": "UB_Icon_Status_Warning",
+      "type": "image",
+      "fichier": "assets/export/image/UB_Icon_Status_Warning.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; glyphe blanc, triangle d'avertissement",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 128,
+        "hauteur": 128
+      }
+    },
+    {
+      "id": "UB_Icon_Status_Info",
+      "type": "image",
+      "fichier": "assets/export/image/UB_Icon_Status_Info.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; glyphe blanc, cercle i",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 128,
+        "hauteur": 128
+      }
+    },
+    {
+      "id": "UB_Icon_Status_Check",
+      "type": "image",
+      "fichier": "assets/export/image/UB_Icon_Status_Check.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; glyphe blanc, coche",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 128,
+        "hauteur": 128
+      }
+    },
+    {
+      "id": "UB_Icon_Status_Lock",
+      "type": "image",
+      "fichier": "assets/export/image/UB_Icon_Status_Lock.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; glyphe blanc, cadenas",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 128,
+        "hauteur": 128
+      }
+    },
+    {
+      "id": "UB_Icon_Status_Star",
+      "type": "image",
+      "fichier": "assets/export/image/UB_Icon_Status_Star.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; glyphe blanc, etoile pleine",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 64,
+        "hauteur": 64
+      }
+    },
+    {
+      "id": "UB_Icon_Status_Crown",
+      "type": "image",
+      "fichier": "assets/export/image/UB_Icon_Status_Crown.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; glyphe blanc, couronne",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 128,
+        "hauteur": 128
+      }
+    },
+    {
+      "id": "UB_Icon_Feed_KO",
+      "type": "image",
+      "fichier": "assets/export/image/UB_Icon_Feed_KO.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; glyphe blanc, deux lames croisees",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 64,
+        "hauteur": 64
+      }
+    },
+    {
+      "id": "UB_Icon_Currency_Shards",
+      "type": "image",
+      "fichier": "assets/export/image/UB_Icon_Currency_Shards.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; glyphe blanc, eclat de cristal",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 64,
+        "hauteur": 64
+      }
+    },
+    {
+      "id": "UB_Icon_Disc_Free",
+      "type": "image",
+      "fichier": "assets/export/image/UB_Icon_Disc_Free.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; glyphe blanc, fleche vers le bas dans un cercle",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 128,
+        "hauteur": 128
+      }
+    },
+    {
+      "id": "UB_Icon_Disc_Waiting",
+      "type": "image",
+      "fichier": "assets/export/image/UB_Icon_Disc_Waiting.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; glyphe blanc, sablier",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 128,
+        "hauteur": 128
+      }
+    },
+    {
+      "id": "UB_Icon_Disc_Countdown",
+      "type": "image",
+      "fichier": "assets/export/image/UB_Icon_Disc_Countdown.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; glyphe blanc, chronometre",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 128,
+        "hauteur": 128
+      }
+    },
+    {
+      "id": "UB_Icon_Disc_ArenaWait",
+      "type": "image",
+      "fichier": "assets/export/image/UB_Icon_Disc_ArenaWait.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; glyphe blanc, trois points",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 128,
+        "hauteur": 128
+      }
+    },
+    {
+      "id": "UB_Icon_Disc_Launch",
+      "type": "image",
+      "fichier": "assets/export/image/UB_Icon_Disc_Launch.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; glyphe blanc, eclair",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 128,
+        "hauteur": 128
+      }
+    },
+    {
+      "id": "UB_UI_LockOn_Diamond",
+      "type": "image",
+      "fichier": "assets/export/image/UB_UI_LockOn_Diamond.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; losange blanc de cible verrouillee (teinte par ImageColor3)",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 128,
+        "hauteur": 128
+      }
+    },
+    {
+      "id": "UB_UI_Spinner_Default",
+      "type": "image",
+      "fichier": "assets/export/image/UB_UI_Spinner_Default.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; arc blanc 270 degres",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 128,
+        "hauteur": 128
+      }
+    },
+    {
+      "id": "UB_UI_Cooldown_HalfMask",
+      "type": "image",
+      "fichier": "assets/export/image/UB_UI_Cooldown_HalfMask.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; demi-disque blanc (moitie gauche)",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 256,
+        "hauteur": 256
+      }
+    },
+    {
+      "id": "UB_UI_TouchButton_Base",
+      "type": "image",
+      "fichier": "assets/export/image/UB_UI_TouchButton_Base.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; disque blanc, contour 6 px, degrade radial",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 256,
+        "hauteur": 256
+      }
+    },
+    {
+      "id": "UB_UI_Glow_Ultimate",
+      "type": "image",
+      "fichier": "assets/export/image/UB_UI_Glow_Ultimate.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; halo radial blanc vers transparent",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 256,
+        "hauteur": 256
+      }
+    },
+    {
+      "id": "UB_UI_Focus_Ring",
+      "type": "image",
+      "fichier": "assets/export/image/UB_UI_Focus_Ring.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; anneau carre arrondi 9-slice SliceCenter (32,32,96,96)",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 128,
+        "hauteur": 128
+      }
+    },
+    {
+      "id": "UB_UI_Panel_Base",
+      "type": "image",
+      "fichier": "assets/export/image/UB_UI_Panel_Base.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; rectangle arrondi rayon 24 blanc, 9-slice SliceCenter (32,32,96,96)",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 128,
+        "hauteur": 128
+      }
+    },
+    {
+      "id": "UB_UI_RoundBar_Pip",
+      "type": "image",
+      "fichier": "assets/export/image/UB_UI_RoundBar_Pip.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; pastille blanche arrondie de la barre de rounds",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 64,
+        "hauteur": 64
+      }
+    },
+    {
+      "id": "UB_Icon_RubberBrawler_Ability1",
+      "type": "image",
+      "fichier": "assets/export/image/UB_Icon_RubberBrawler_Ability1.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; icone de capacite en couleur, fond integre, contenu dans le cercle inscrit a 85 %",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 256,
+        "hauteur": 256
+      }
+    },
+    {
+      "id": "UB_Icon_RubberBrawler_Ability2",
+      "type": "image",
+      "fichier": "assets/export/image/UB_Icon_RubberBrawler_Ability2.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; icone de capacite en couleur, fond integre, contenu dans le cercle inscrit a 85 %",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 256,
+        "hauteur": 256
+      }
+    },
+    {
+      "id": "UB_Icon_RubberBrawler_Ability3",
+      "type": "image",
+      "fichier": "assets/export/image/UB_Icon_RubberBrawler_Ability3.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; icone de capacite en couleur, fond integre, contenu dans le cercle inscrit a 85 %",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 256,
+        "hauteur": 256
+      }
+    },
+    {
+      "id": "UB_Icon_RubberBrawler_Ability4",
+      "type": "image",
+      "fichier": "assets/export/image/UB_Icon_RubberBrawler_Ability4.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; icone de capacite en couleur, fond integre, contenu dans le cercle inscrit a 85 %",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 256,
+        "hauteur": 256
+      }
+    },
+    {
+      "id": "UB_Icon_RubberBrawler_Ultimate",
+      "type": "image",
+      "fichier": "assets/export/image/UB_Icon_RubberBrawler_Ultimate.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; icone de capacite en couleur, fond integre, contenu dans le cercle inscrit a 85 %",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 256,
+        "hauteur": 256
+      }
+    },
+    {
+      "id": "UB_Icon_VoidSorcerer_Ability1",
+      "type": "image",
+      "fichier": "assets/export/image/UB_Icon_VoidSorcerer_Ability1.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; icone de capacite en couleur, fond integre, contenu dans le cercle inscrit a 85 %",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 256,
+        "hauteur": 256
+      }
+    },
+    {
+      "id": "UB_Icon_VoidSorcerer_Ability2",
+      "type": "image",
+      "fichier": "assets/export/image/UB_Icon_VoidSorcerer_Ability2.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; icone de capacite en couleur, fond integre, contenu dans le cercle inscrit a 85 %",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 256,
+        "hauteur": 256
+      }
+    },
+    {
+      "id": "UB_Icon_VoidSorcerer_Ability3",
+      "type": "image",
+      "fichier": "assets/export/image/UB_Icon_VoidSorcerer_Ability3.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; icone de capacite en couleur, fond integre, contenu dans le cercle inscrit a 85 %",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 256,
+        "hauteur": 256
+      }
+    },
+    {
+      "id": "UB_Icon_VoidSorcerer_Ability4",
+      "type": "image",
+      "fichier": "assets/export/image/UB_Icon_VoidSorcerer_Ability4.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; icone de capacite en couleur, fond integre, contenu dans le cercle inscrit a 85 %",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 256,
+        "hauteur": 256
+      }
+    },
+    {
+      "id": "UB_Icon_VoidSorcerer_Ultimate",
+      "type": "image",
+      "fichier": "assets/export/image/UB_Icon_VoidSorcerer_Ultimate.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; icone de capacite en couleur, fond integre, contenu dans le cercle inscrit a 85 %",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 256,
+        "hauteur": 256
+      }
+    },
+    {
+      "id": "UB_UI_Portrait_RubberBrawler",
+      "type": "image",
+      "fichier": "assets/export/image/UB_UI_Portrait_RubberBrawler.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; buste stylise, bonnet orange, debardeur marine, regard a droite, fond sombre degrade",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 512,
+        "hauteur": 512
+      }
+    },
+    {
+      "id": "UB_UI_Portrait_VoidSorcerer",
+      "type": "image",
+      "fichier": "assets/export/image/UB_UI_Portrait_VoidSorcerer.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; buste stylise, manteau anthracite a etoiles, yeux cyan, regard a droite",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 512,
+        "hauteur": 512
+      }
+    },
+    {
+      "id": "UB_UI_Portrait_ShadeLord",
+      "type": "image",
+      "fichier": "assets/export/image/UB_UI_Portrait_ShadeLord.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; silhouette noire sur fond sombre (bientot)",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 512,
+        "hauteur": 512
+      }
+    },
+    {
+      "id": "UB_UI_Supporter_Preview",
+      "type": "image",
+      "fichier": "assets/export/image/UB_UI_Supporter_Preview.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; avatar R6 generique, aura doree, bandeau de titre vierge (sans texte)",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 1024,
+        "hauteur": 512
+      }
+    },
+    {
+      "id": "UB_UI_Banner_Mvp",
+      "type": "image",
+      "fichier": "assets/export/image/UB_UI_Banner_Mvp.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; bandeau dore horizontal, centre vide",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 1024,
+        "hauteur": 256
+      }
+    },
+    {
+      "id": "UB_UI_Logo_Main",
+      "type": "image",
+      "fichier": "assets/export/image/UB_UI_Logo_Main.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; logo texte et embleme, transparent",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 1024,
+        "hauteur": 512
+      }
+    },
+    {
+      "id": "UB_UI_Loading_Background",
+      "type": "image",
+      "fichier": "assets/export/image/UB_UI_Loading_Background.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; cite-arene au coucher du soleil low-poly, zone centrale calme",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 1024,
+        "hauteur": 576
+      }
+    },
+    {
+      "id": "UB_Texture_RubberBrawlerShirt_Default",
+      "type": "texture",
+      "fichier": "assets/export/texture/UB_Texture_RubberBrawlerShirt_Default.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; texture de vetement R6, gabarit 585x559 (positions des faces a verifier dans Studio)",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Texture_Placeholder_Default",
+      "mesures": {
+        "largeur": 585,
+        "hauteur": 559
+      }
+    },
+    {
+      "id": "UB_Texture_RubberBrawlerPants_Default",
+      "type": "texture",
+      "fichier": "assets/export/texture/UB_Texture_RubberBrawlerPants_Default.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; texture de vetement R6, gabarit 585x559 (positions des faces a verifier dans Studio)",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Texture_Placeholder_Default",
+      "mesures": {
+        "largeur": 585,
+        "hauteur": 559
+      }
+    },
+    {
+      "id": "UB_Texture_VoidSorcererShirt_Default",
+      "type": "texture",
+      "fichier": "assets/export/texture/UB_Texture_VoidSorcererShirt_Default.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; texture de vetement R6, gabarit 585x559 (positions des faces a verifier dans Studio)",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Texture_Placeholder_Default",
+      "mesures": {
+        "largeur": 585,
+        "hauteur": 559
+      }
+    },
+    {
+      "id": "UB_Texture_VoidSorcererPants_Default",
+      "type": "texture",
+      "fichier": "assets/export/texture/UB_Texture_VoidSorcererPants_Default.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; texture de vetement R6, gabarit 585x559 (positions des faces a verifier dans Studio)",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Texture_Placeholder_Default",
+      "mesures": {
+        "largeur": 585,
+        "hauteur": 559
+      }
+    },
+    {
+      "id": "UB_Image_ConceptRubberBrawler_Main",
+      "type": "image",
+      "fichier": "assets/source/concept/UB_Image_ConceptRubberBrawler_Main.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; concept visuel de reference (jamais importe dans le jeu), prompt: dessin vectoriel D-12",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "produit",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Image_Placeholder_Default",
+      "mesures": {
+        "largeur": 1024,
+        "hauteur": 512
+      }
+    },
+    {
+      "id": "UB_Image_ConceptVoidSorcerer_Main",
+      "type": "image",
+      "fichier": "assets/source/concept/UB_Image_ConceptVoidSorcerer_Main.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; concept visuel de reference (jamais importe dans le jeu), prompt: dessin vectoriel D-12",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "produit",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Image_Placeholder_Default",
+      "mesures": {
+        "largeur": 1024,
+        "hauteur": 512
+      }
+    },
+    {
+      "id": "UB_Image_ConceptArena_Main",
+      "type": "image",
+      "fichier": "assets/source/concept/UB_Image_ConceptArena_Main.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; concept visuel de reference (jamais importe dans le jeu), prompt: dessin vectoriel D-12",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "produit",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Image_Placeholder_Default",
+      "mesures": {
+        "largeur": 1024,
+        "hauteur": 576
+      }
+    },
+    {
+      "id": "UB_Image_ConceptStyle_Palette",
+      "type": "image",
+      "fichier": "assets/source/concept/UB_Image_ConceptStyle_Palette.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; concept visuel de reference (jamais importe dans le jeu), prompt: dessin vectoriel D-12",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "produit",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Image_Placeholder_Default",
+      "mesures": {
+        "largeur": 1024,
+        "hauteur": 512
+      }
+    }
+  ]
+}

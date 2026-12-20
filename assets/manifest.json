@@ -191,6 +191,4153 @@
           12.0
         ]
       }
+    },
+    {
+      "id": "UB_Anim_Placeholder_Default",
+      "type": "animation",
+      "fichier": null,
+      "source": "studio",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "Aucun contenu : pose R6 par défaut (PH-A), durée de l'action conservée par src/client/Animation/AnimationPlayer.luau",
+      "licence": "Sans objet (aucun contenu)",
+      "statut": "placeholder",
+      "roblox_asset_id": null,
+      "placeholder": null,
+      "mesures": {}
+    },
+    {
+      "id": "UB_Anim_CommonHitReact_Front",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_CommonHitReact_Front.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_CommonHitReact_Front (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 0.45,
+        "frames_60fps": 27,
+        "duree_fbx_relue_s": 0.45,
+        "boucle": false,
+        "priorite_roblox": "Action2",
+        "marqueurs_frames": [
+          [
+            0,
+            "Impact"
+          ],
+          [
+            27,
+            "RecoveryEnd"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "UB_Anim_CommonHitReact_Back",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_CommonHitReact_Back.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_CommonHitReact_Back (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 0.45,
+        "frames_60fps": 27,
+        "duree_fbx_relue_s": 0.45,
+        "boucle": false,
+        "priorite_roblox": "Action2",
+        "marqueurs_frames": [
+          [
+            0,
+            "Impact"
+          ],
+          [
+            27,
+            "RecoveryEnd"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "UB_Anim_CommonKnockback_Default",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_CommonKnockback_Default.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_CommonKnockback_Default (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 0.3,
+        "frames_60fps": 18,
+        "duree_fbx_relue_s": 0.3,
+        "boucle": true,
+        "priorite_roblox": "Action2",
+        "marqueurs_frames": []
+      }
+    },
+    {
+      "id": "UB_Anim_CommonWakeUp_Default",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_CommonWakeUp_Default.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_CommonWakeUp_Default (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 0.4,
+        "frames_60fps": 24,
+        "duree_fbx_relue_s": 0.4,
+        "boucle": false,
+        "priorite_roblox": "Action2",
+        "marqueurs_frames": [
+          [
+            0,
+            "Start"
+          ],
+          [
+            24,
+            "RecoveryEnd"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "UB_Anim_CommonGuardBreak_Default",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_CommonGuardBreak_Default.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_CommonGuardBreak_Default (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 1.5,
+        "frames_60fps": 90,
+        "duree_fbx_relue_s": 1.5,
+        "boucle": true,
+        "priorite_roblox": "Action2",
+        "marqueurs_frames": [
+          [
+            0,
+            "Impact"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "UB_Anim_CommonGrabbed_Default",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_CommonGrabbed_Default.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_CommonGrabbed_Default (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 0.5,
+        "frames_60fps": 30,
+        "duree_fbx_relue_s": 0.5,
+        "boucle": true,
+        "priorite_roblox": "Action3",
+        "marqueurs_frames": []
+      }
+    },
+    {
+      "id": "UB_Anim_MvpVictoryPose_Default",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_MvpVictoryPose_Default.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_MvpVictoryPose_Default (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 5.0,
+        "frames_60fps": 300,
+        "duree_fbx_relue_s": 5.0,
+        "boucle": false,
+        "priorite_roblox": "Action4",
+        "marqueurs_frames": [
+          [
+            30,
+            "PoseReached"
+          ],
+          [
+            300,
+            "End"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "UB_Anim_RubberBrawlerM1_Hit1",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_RubberBrawlerM1_Hit1.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_RubberBrawlerM1_Hit1 (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 0.35,
+        "frames_60fps": 21,
+        "duree_fbx_relue_s": 0.35,
+        "boucle": false,
+        "priorite_roblox": "Action",
+        "marqueurs_frames": [
+          [
+            6,
+            "Impact"
+          ],
+          [
+            12,
+            "ActiveEnd"
+          ],
+          [
+            21,
+            "RecoveryEnd"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "UB_Anim_RubberBrawlerM1_Hit2",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_RubberBrawlerM1_Hit2.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_RubberBrawlerM1_Hit2 (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 0.35,
+        "frames_60fps": 21,
+        "duree_fbx_relue_s": 0.35,
+        "boucle": false,
+        "priorite_roblox": "Action",
+        "marqueurs_frames": [
+          [
+            6,
+            "Impact"
+          ],
+          [
+            12,
+            "ActiveEnd"
+          ],
+          [
+            21,
+            "RecoveryEnd"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "UB_Anim_RubberBrawlerM1_Hit3",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_RubberBrawlerM1_Hit3.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_RubberBrawlerM1_Hit3 (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 0.35,
+        "frames_60fps": 21,
+        "duree_fbx_relue_s": 0.35,
+        "boucle": false,
+        "priorite_roblox": "Action",
+        "marqueurs_frames": [
+          [
+            6,
+            "Impact"
+          ],
+          [
+            12,
+            "ActiveEnd"
+          ],
+          [
+            21,
+            "RecoveryEnd"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "UB_Anim_RubberBrawlerM1_Hit4",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_RubberBrawlerM1_Hit4.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_RubberBrawlerM1_Hit4 (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 0.35,
+        "frames_60fps": 21,
+        "duree_fbx_relue_s": 0.35,
+        "boucle": false,
+        "priorite_roblox": "Action",
+        "marqueurs_frames": [
+          [
+            6,
+            "Impact"
+          ],
+          [
+            12,
+            "ActiveEnd"
+          ],
+          [
+            21,
+            "RecoveryEnd"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "UB_Anim_VoidSorcererM1_Hit1",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_VoidSorcererM1_Hit1.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_VoidSorcererM1_Hit1 (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 0.35,
+        "frames_60fps": 21,
+        "duree_fbx_relue_s": 0.35,
+        "boucle": false,
+        "priorite_roblox": "Action",
+        "marqueurs_frames": [
+          [
+            6,
+            "Impact"
+          ],
+          [
+            12,
+            "ActiveEnd"
+          ],
+          [
+            21,
+            "RecoveryEnd"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "UB_Anim_VoidSorcererM1_Hit2",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_VoidSorcererM1_Hit2.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_VoidSorcererM1_Hit2 (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 0.35,
+        "frames_60fps": 21,
+        "duree_fbx_relue_s": 0.35,
+        "boucle": false,
+        "priorite_roblox": "Action",
+        "marqueurs_frames": [
+          [
+            6,
+            "Impact"
+          ],
+          [
+            12,
+            "ActiveEnd"
+          ],
+          [
+            21,
+            "RecoveryEnd"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "UB_Anim_VoidSorcererM1_Hit3",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_VoidSorcererM1_Hit3.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_VoidSorcererM1_Hit3 (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 0.35,
+        "frames_60fps": 21,
+        "duree_fbx_relue_s": 0.35,
+        "boucle": false,
+        "priorite_roblox": "Action",
+        "marqueurs_frames": [
+          [
+            6,
+            "Impact"
+          ],
+          [
+            12,
+            "ActiveEnd"
+          ],
+          [
+            21,
+            "RecoveryEnd"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "UB_Anim_VoidSorcererM1_Hit4",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_VoidSorcererM1_Hit4.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_VoidSorcererM1_Hit4 (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 0.35,
+        "frames_60fps": 21,
+        "duree_fbx_relue_s": 0.35,
+        "boucle": false,
+        "priorite_roblox": "Action",
+        "marqueurs_frames": [
+          [
+            6,
+            "Impact"
+          ],
+          [
+            12,
+            "ActiveEnd"
+          ],
+          [
+            21,
+            "RecoveryEnd"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "UB_Anim_RubberBrawlerHeavy_Strike",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_RubberBrawlerHeavy_Strike.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_RubberBrawlerHeavy_Strike (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 1.0,
+        "frames_60fps": 60,
+        "duree_fbx_relue_s": 1.0,
+        "boucle": false,
+        "priorite_roblox": "Action",
+        "marqueurs_frames": [
+          [
+            27,
+            "Impact"
+          ],
+          [
+            36,
+            "ActiveEnd"
+          ],
+          [
+            60,
+            "RecoveryEnd"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "UB_Anim_VoidSorcererHeavy_Strike",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_VoidSorcererHeavy_Strike.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_VoidSorcererHeavy_Strike (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 1.0,
+        "frames_60fps": 60,
+        "duree_fbx_relue_s": 1.0,
+        "boucle": false,
+        "priorite_roblox": "Action",
+        "marqueurs_frames": [
+          [
+            27,
+            "Impact"
+          ],
+          [
+            36,
+            "ActiveEnd"
+          ],
+          [
+            60,
+            "RecoveryEnd"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "UB_Anim_RubberBrawlerGuard_Idle",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_RubberBrawlerGuard_Idle.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_RubberBrawlerGuard_Idle (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 1.0,
+        "frames_60fps": 60,
+        "duree_fbx_relue_s": 1.0,
+        "boucle": true,
+        "priorite_roblox": "Action",
+        "marqueurs_frames": []
+      }
+    },
+    {
+      "id": "UB_Anim_VoidSorcererGuard_Idle",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_VoidSorcererGuard_Idle.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_VoidSorcererGuard_Idle (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 1.0,
+        "frames_60fps": 60,
+        "duree_fbx_relue_s": 1.0,
+        "boucle": true,
+        "priorite_roblox": "Action",
+        "marqueurs_frames": []
+      }
+    },
+    {
+      "id": "UB_Anim_RubberBrawlerDash_Offensive",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_RubberBrawlerDash_Offensive.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_RubberBrawlerDash_Offensive (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 0.35,
+        "frames_60fps": 21,
+        "duree_fbx_relue_s": 0.35,
+        "boucle": false,
+        "priorite_roblox": "Movement",
+        "marqueurs_frames": [
+          [
+            6,
+            "Launch"
+          ],
+          [
+            21,
+            "RecoveryEnd"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "UB_Anim_RubberBrawlerDash_Defensive",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_RubberBrawlerDash_Defensive.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_RubberBrawlerDash_Defensive (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 0.3,
+        "frames_60fps": 18,
+        "duree_fbx_relue_s": 0.3,
+        "boucle": false,
+        "priorite_roblox": "Movement",
+        "marqueurs_frames": [
+          [
+            4,
+            "Launch"
+          ],
+          [
+            18,
+            "RecoveryEnd"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "UB_Anim_RubberBrawlerDash_Lateral",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_RubberBrawlerDash_Lateral.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_RubberBrawlerDash_Lateral (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 0.25,
+        "frames_60fps": 15,
+        "duree_fbx_relue_s": 0.25,
+        "boucle": false,
+        "priorite_roblox": "Movement",
+        "marqueurs_frames": [
+          [
+            5,
+            "Launch"
+          ],
+          [
+            15,
+            "RecoveryEnd"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "UB_Anim_VoidSorcererDash_Offensive",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_VoidSorcererDash_Offensive.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_VoidSorcererDash_Offensive (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 0.35,
+        "frames_60fps": 21,
+        "duree_fbx_relue_s": 0.35,
+        "boucle": false,
+        "priorite_roblox": "Movement",
+        "marqueurs_frames": [
+          [
+            6,
+            "Vanish"
+          ],
+          [
+            21,
+            "RecoveryEnd"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "UB_Anim_VoidSorcererDash_Defensive",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_VoidSorcererDash_Defensive.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_VoidSorcererDash_Defensive (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 0.3,
+        "frames_60fps": 18,
+        "duree_fbx_relue_s": 0.3,
+        "boucle": false,
+        "priorite_roblox": "Movement",
+        "marqueurs_frames": [
+          [
+            5,
+            "Vanish"
+          ],
+          [
+            18,
+            "RecoveryEnd"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "UB_Anim_VoidSorcererDash_Lateral",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_VoidSorcererDash_Lateral.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_VoidSorcererDash_Lateral (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 0.2167,
+        "frames_60fps": 13,
+        "duree_fbx_relue_s": 0.2167,
+        "boucle": false,
+        "priorite_roblox": "Movement",
+        "marqueurs_frames": [
+          [
+            5,
+            "Vanish"
+          ],
+          [
+            13,
+            "RecoveryEnd"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "UB_Anim_RubberBrawlerSlingFist_Cast",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_RubberBrawlerSlingFist_Cast.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_RubberBrawlerSlingFist_Cast (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 0.8,
+        "frames_60fps": 48,
+        "duree_fbx_relue_s": 0.8,
+        "boucle": false,
+        "priorite_roblox": "Action",
+        "marqueurs_frames": [
+          [
+            21,
+            "Impact"
+          ],
+          [
+            36,
+            "ActiveEnd"
+          ],
+          [
+            48,
+            "RecoveryEnd"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "UB_Anim_RubberBrawlerSpringBarrage_Start",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_RubberBrawlerSpringBarrage_Start.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_RubberBrawlerSpringBarrage_Start (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 0.35,
+        "frames_60fps": 21,
+        "duree_fbx_relue_s": 0.35,
+        "boucle": false,
+        "priorite_roblox": "Action",
+        "marqueurs_frames": [
+          [
+            21,
+            "LoopStart"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "UB_Anim_RubberBrawlerSpringBarrage_Loop",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_RubberBrawlerSpringBarrage_Loop.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_RubberBrawlerSpringBarrage_Loop (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 0.15,
+        "frames_60fps": 9,
+        "duree_fbx_relue_s": 0.15,
+        "boucle": true,
+        "priorite_roblox": "Action",
+        "marqueurs_frames": [
+          [
+            0,
+            "Hit"
+          ],
+          [
+            4,
+            "Hit"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "UB_Anim_RubberBrawlerSpringBarrage_End",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_RubberBrawlerSpringBarrage_End.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_RubberBrawlerSpringBarrage_End (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 0.15,
+        "frames_60fps": 9,
+        "duree_fbx_relue_s": 0.15,
+        "boucle": false,
+        "priorite_roblox": "Action",
+        "marqueurs_frames": [
+          [
+            9,
+            "RecoveryEnd"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "UB_Anim_RubberBrawlerElasticGrapple_Cast",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_RubberBrawlerElasticGrapple_Cast.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_RubberBrawlerElasticGrapple_Cast (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 0.4,
+        "frames_60fps": 24,
+        "duree_fbx_relue_s": 0.4,
+        "boucle": false,
+        "priorite_roblox": "Action",
+        "marqueurs_frames": [
+          [
+            24,
+            "Impact"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "UB_Anim_RubberBrawlerElasticGrapple_Pull",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_RubberBrawlerElasticGrapple_Pull.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_RubberBrawlerElasticGrapple_Pull (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 0.25,
+        "frames_60fps": 15,
+        "duree_fbx_relue_s": 0.25,
+        "boucle": false,
+        "priorite_roblox": "Action",
+        "marqueurs_frames": [
+          [
+            15,
+            "PullEnd"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "UB_Anim_RubberBrawlerElasticGrapple_Headbutt",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_RubberBrawlerElasticGrapple_Headbutt.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_RubberBrawlerElasticGrapple_Headbutt (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 0.2,
+        "frames_60fps": 12,
+        "duree_fbx_relue_s": 0.2,
+        "boucle": false,
+        "priorite_roblox": "Action",
+        "marqueurs_frames": [
+          [
+            6,
+            "Impact"
+          ],
+          [
+            12,
+            "RecoveryEnd"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "UB_Anim_RubberBrawlerMeteorSpring_Crouch",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_RubberBrawlerMeteorSpring_Crouch.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_RubberBrawlerMeteorSpring_Crouch (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 0.5,
+        "frames_60fps": 30,
+        "duree_fbx_relue_s": 0.5,
+        "boucle": false,
+        "priorite_roblox": "Action",
+        "marqueurs_frames": [
+          [
+            30,
+            "Launch"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "UB_Anim_RubberBrawlerMeteorSpring_Air",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_RubberBrawlerMeteorSpring_Air.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_RubberBrawlerMeteorSpring_Air (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 0.5,
+        "frames_60fps": 30,
+        "duree_fbx_relue_s": 0.5,
+        "boucle": false,
+        "priorite_roblox": "Action",
+        "marqueurs_frames": [
+          [
+            30,
+            "Land"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "UB_Anim_RubberBrawlerMeteorSpring_Land",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_RubberBrawlerMeteorSpring_Land.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_RubberBrawlerMeteorSpring_Land (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 0.3,
+        "frames_60fps": 18,
+        "duree_fbx_relue_s": 0.3,
+        "boucle": false,
+        "priorite_roblox": "Action",
+        "marqueurs_frames": [
+          [
+            0,
+            "Impact"
+          ],
+          [
+            18,
+            "RecoveryEnd"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "UB_Anim_RubberBrawlerColossusFist_Cast",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_RubberBrawlerColossusFist_Cast.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_RubberBrawlerColossusFist_Cast (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 0.6,
+        "frames_60fps": 36,
+        "duree_fbx_relue_s": 0.6,
+        "boucle": false,
+        "priorite_roblox": "Action",
+        "marqueurs_frames": [
+          [
+            36,
+            "Impact"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "UB_Anim_RubberBrawlerColossusFist_Whiff",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_RubberBrawlerColossusFist_Whiff.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_RubberBrawlerColossusFist_Whiff (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 1.0,
+        "frames_60fps": 60,
+        "duree_fbx_relue_s": 1.0,
+        "boucle": false,
+        "priorite_roblox": "Action",
+        "marqueurs_frames": [
+          [
+            6,
+            "Impact"
+          ],
+          [
+            60,
+            "RecoveryEnd"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "UB_Anim_RubberBrawlerColossusFist_Caster",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_RubberBrawlerColossusFist_Caster.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_RubberBrawlerColossusFist_Caster (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 2.5,
+        "frames_60fps": 150,
+        "duree_fbx_relue_s": 2.5,
+        "boucle": false,
+        "priorite_roblox": "Action3",
+        "marqueurs_frames": [
+          [
+            12,
+            "LaunchHit"
+          ],
+          [
+            24,
+            "FistForms"
+          ],
+          [
+            84,
+            "Slam"
+          ],
+          [
+            114,
+            "Impact"
+          ],
+          [
+            150,
+            "End"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "UB_Anim_RubberBrawlerColossusFist_Victim",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_RubberBrawlerColossusFist_Victim.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_RubberBrawlerColossusFist_Victim (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 2.5,
+        "frames_60fps": 150,
+        "duree_fbx_relue_s": 2.5,
+        "boucle": false,
+        "priorite_roblox": "Action4",
+        "marqueurs_frames": [
+          [
+            12,
+            "Launched"
+          ],
+          [
+            84,
+            "Slam"
+          ],
+          [
+            114,
+            "Impact"
+          ],
+          [
+            150,
+            "End"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "UB_Anim_RubberBrawlerColossusFist_Camera",
+      "type": "animation",
+      "fichier": null,
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "Trajectoire de caméra : non produite en Blender R6 ; repli = orbite lente scriptée côté client (alpha-assets.md)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "a_produire",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {}
+    },
+    {
+      "id": "UB_Anim_VoidSorcererPullOrb_Cast",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_VoidSorcererPullOrb_Cast.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_VoidSorcererPullOrb_Cast (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 0.6,
+        "frames_60fps": 36,
+        "duree_fbx_relue_s": 0.6,
+        "boucle": false,
+        "priorite_roblox": "Action",
+        "marqueurs_frames": [
+          [
+            21,
+            "Impact"
+          ],
+          [
+            36,
+            "RecoveryEnd"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "UB_Anim_VoidSorcererRepulseWave_Cast",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_VoidSorcererRepulseWave_Cast.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_VoidSorcererRepulseWave_Cast (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 0.6,
+        "frames_60fps": 36,
+        "duree_fbx_relue_s": 0.6,
+        "boucle": false,
+        "priorite_roblox": "Action",
+        "marqueurs_frames": [
+          [
+            18,
+            "Impact"
+          ],
+          [
+            24,
+            "ActiveEnd"
+          ],
+          [
+            36,
+            "RecoveryEnd"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "UB_Anim_VoidSorcererVoidStep_Cast",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_VoidSorcererVoidStep_Cast.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_VoidSorcererVoidStep_Cast (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 0.3,
+        "frames_60fps": 18,
+        "duree_fbx_relue_s": 0.3,
+        "boucle": false,
+        "priorite_roblox": "Action",
+        "marqueurs_frames": [
+          [
+            9,
+            "Vanish"
+          ],
+          [
+            18,
+            "RecoveryEnd"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "UB_Anim_VoidSorcererFracture_Cast",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_VoidSorcererFracture_Cast.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_VoidSorcererFracture_Cast (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 0.8,
+        "frames_60fps": 48,
+        "duree_fbx_relue_s": 0.8,
+        "boucle": false,
+        "priorite_roblox": "Action",
+        "marqueurs_frames": [
+          [
+            24,
+            "Impact"
+          ],
+          [
+            48,
+            "RecoveryEnd"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "UB_Anim_VoidSorcererImplosion_Cast",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_VoidSorcererImplosion_Cast.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_VoidSorcererImplosion_Cast (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 0.8,
+        "frames_60fps": 48,
+        "duree_fbx_relue_s": 0.8,
+        "boucle": false,
+        "priorite_roblox": "Action",
+        "marqueurs_frames": [
+          [
+            48,
+            "Impact"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "UB_Anim_VoidSorcererImplosion_Whiff",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_VoidSorcererImplosion_Whiff.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_VoidSorcererImplosion_Whiff (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 1.0,
+        "frames_60fps": 60,
+        "duree_fbx_relue_s": 1.0,
+        "boucle": false,
+        "priorite_roblox": "Action",
+        "marqueurs_frames": [
+          [
+            10,
+            "Impact"
+          ],
+          [
+            60,
+            "RecoveryEnd"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "UB_Anim_VoidSorcererImplosion_Caster",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_VoidSorcererImplosion_Caster.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_VoidSorcererImplosion_Caster (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 2.5,
+        "frames_60fps": 150,
+        "duree_fbx_relue_s": 2.5,
+        "boucle": false,
+        "priorite_roblox": "Action3",
+        "marqueurs_frames": [
+          [
+            0,
+            "Start"
+          ],
+          [
+            30,
+            "Fold"
+          ],
+          [
+            108,
+            "Release"
+          ],
+          [
+            150,
+            "End"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "UB_Anim_VoidSorcererImplosion_Victim",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_VoidSorcererImplosion_Victim.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_VoidSorcererImplosion_Victim (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 2.5,
+        "frames_60fps": 150,
+        "duree_fbx_relue_s": 2.5,
+        "boucle": false,
+        "priorite_roblox": "Action4",
+        "marqueurs_frames": [
+          [
+            30,
+            "Fold"
+          ],
+          [
+            108,
+            "Release"
+          ],
+          [
+            150,
+            "End"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "UB_Anim_VoidSorcererImplosion_Camera",
+      "type": "animation",
+      "fichier": null,
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "Trajectoire de caméra : non produite en Blender R6 ; repli = orbite lente scriptée côté client (alpha-assets.md)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "a_produire",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {}
+    },
+    {
+      "id": "UB_Anim_RubberBrawlerSpawn_Default",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_RubberBrawlerSpawn_Default.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_RubberBrawlerSpawn_Default (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 1.5,
+        "frames_60fps": 90,
+        "duree_fbx_relue_s": 1.5,
+        "boucle": false,
+        "priorite_roblox": "Action4",
+        "marqueurs_frames": [
+          [
+            90,
+            "End"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "UB_Anim_RubberBrawlerDeath_Default",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_RubberBrawlerDeath_Default.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_RubberBrawlerDeath_Default (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 1.5,
+        "frames_60fps": 90,
+        "duree_fbx_relue_s": 1.5,
+        "boucle": false,
+        "priorite_roblox": "Action4",
+        "marqueurs_frames": [
+          [
+            90,
+            "End"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "UB_Anim_VoidSorcererSpawn_Default",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_VoidSorcererSpawn_Default.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_VoidSorcererSpawn_Default (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 1.5,
+        "frames_60fps": 90,
+        "duree_fbx_relue_s": 1.5,
+        "boucle": false,
+        "priorite_roblox": "Action4",
+        "marqueurs_frames": [
+          [
+            90,
+            "End"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "UB_Anim_VoidSorcererDeath_Default",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_VoidSorcererDeath_Default.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_VoidSorcererDeath_Default (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 1.5,
+        "frames_60fps": 90,
+        "duree_fbx_relue_s": 1.5,
+        "boucle": false,
+        "priorite_roblox": "Action4",
+        "marqueurs_frames": [
+          [
+            90,
+            "End"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "UB_Vfx_Placeholder_Default",
+      "type": "vfx",
+      "fichier": null,
+      "source": "studio",
+      "agent": "AG-06",
+      "tache": "T-015",
+      "prompt_ou_script": "Aucun fichier : Part Neon, transparence 0,5, forme et couleur du combattant (PH-V de alpha-assets.md §0), construite par src/client/Effects",
+      "licence": "Sans objet (primitive Roblox)",
+      "statut": "placeholder",
+      "roblox_asset_id": null,
+      "placeholder": null,
+      "mesures": {}
+    },
+    {
+      "id": "UB_Vfx_Particle_Soft",
+      "type": "vfx",
+      "fichier": "assets/export/vfx/UB_Vfx_Particle_Soft.png",
+      "source": "studio",
+      "agent": "AG-06",
+      "tache": "T-015",
+      "prompt_ou_script": "python tools/vfx/gen_textures.py (PIL, disque flou blanc 128x128, teinté par le ParticleEmitter)",
+      "licence": "Création originale (script PIL, CTR-PI-01)",
+      "statut": "produit",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Vfx_Placeholder_Default",
+      "mesures": {
+        "largeur": 128,
+        "hauteur": 128
+      }
+    },
+    {
+      "id": "UB_Vfx_CommonHitSpark_Light",
+      "type": "vfx",
+      "fichier": null,
+      "source": "studio",
+      "agent": "AG-06",
+      "tache": "T-015",
+      "prompt_ou_script": "Module de code src/client/Effects (famille Burst : éclat Neon qui grossit et s'efface + particules), réglages dans src/shared/Config/Effects.luau ; priorité P1",
+      "licence": "Création originale (code Luau, CTR-PI-01, CTR-ROB-01)",
+      "statut": "a_produire",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Vfx_Placeholder_Default"
+    },
+    {
+      "id": "UB_Vfx_CommonHitSpark_Heavy",
+      "type": "vfx",
+      "fichier": null,
+      "source": "studio",
+      "agent": "AG-06",
+      "tache": "T-015",
+      "prompt_ou_script": "Module de code src/client/Effects (famille Burst : éclat Neon qui grossit et s'efface + particules), réglages dans src/shared/Config/Effects.luau ; priorité P1",
+      "licence": "Création originale (code Luau, CTR-PI-01, CTR-ROB-01)",
+      "statut": "a_produire",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Vfx_Placeholder_Default"
+    },
+    {
+      "id": "UB_Vfx_CommonGuardSpark_Default",
+      "type": "vfx",
+      "fichier": null,
+      "source": "studio",
+      "agent": "AG-06",
+      "tache": "T-015",
+      "prompt_ou_script": "Module de code src/client/Effects (famille Burst : éclat Neon qui grossit et s'efface + particules), réglages dans src/shared/Config/Effects.luau ; priorité P1",
+      "licence": "Création originale (code Luau, CTR-PI-01, CTR-ROB-01)",
+      "statut": "a_produire",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Vfx_Placeholder_Default"
+    },
+    {
+      "id": "UB_Vfx_CommonGuardBreak_Default",
+      "type": "vfx",
+      "fichier": null,
+      "source": "studio",
+      "agent": "AG-06",
+      "tache": "T-015",
+      "prompt_ou_script": "Module de code src/client/Effects (famille Wave : onde Neon (sphère ou disque) qui grossit ou rétrécit), réglages dans src/shared/Config/Effects.luau ; priorité P1",
+      "licence": "Création originale (code Luau, CTR-PI-01, CTR-ROB-01)",
+      "statut": "a_produire",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Vfx_Placeholder_Default"
+    },
+    {
+      "id": "UB_Vfx_CommonParryFlash_Default",
+      "type": "vfx",
+      "fichier": null,
+      "source": "studio",
+      "agent": "AG-06",
+      "tache": "T-015",
+      "prompt_ou_script": "Module de code src/client/Effects (famille Burst : éclat Neon qui grossit et s'efface + particules), réglages dans src/shared/Config/Effects.luau ; priorité P1",
+      "licence": "Création originale (code Luau, CTR-PI-01, CTR-ROB-01)",
+      "statut": "a_produire",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Vfx_Placeholder_Default"
+    },
+    {
+      "id": "UB_Vfx_CommonReleaseWave_Default",
+      "type": "vfx",
+      "fichier": null,
+      "source": "studio",
+      "agent": "AG-06",
+      "tache": "T-015",
+      "prompt_ou_script": "Module de code src/client/Effects (famille Wave : onde Neon (sphère ou disque) qui grossit ou rétrécit), réglages dans src/shared/Config/Effects.luau ; priorité P1",
+      "licence": "Création originale (code Luau, CTR-PI-01, CTR-ROB-01)",
+      "statut": "a_produire",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Vfx_Placeholder_Default"
+    },
+    {
+      "id": "UB_Vfx_CommonCrater_Default",
+      "type": "vfx",
+      "fichier": null,
+      "source": "studio",
+      "agent": "AG-06",
+      "tache": "T-015",
+      "prompt_ou_script": "Module de code src/client/Effects (famille Zone : disque plat Neon de la zone), réglages dans src/shared/Config/Effects.luau ; priorité P2",
+      "licence": "Création originale (code Luau, CTR-PI-01, CTR-ROB-01)",
+      "statut": "a_produire",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Vfx_Placeholder_Default"
+    },
+    {
+      "id": "UB_Vfx_CommonDust_Impact",
+      "type": "vfx",
+      "fichier": null,
+      "source": "studio",
+      "agent": "AG-06",
+      "tache": "T-015",
+      "prompt_ou_script": "Module de code src/client/Effects (famille Burst : éclat Neon qui grossit et s'efface + particules), réglages dans src/shared/Config/Effects.luau ; priorité P2",
+      "licence": "Création originale (code Luau, CTR-PI-01, CTR-ROB-01)",
+      "statut": "a_produire",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Vfx_Placeholder_Default"
+    },
+    {
+      "id": "UB_Vfx_CommonInvuln_Shimmer",
+      "type": "vfx",
+      "fichier": null,
+      "source": "studio",
+      "agent": "AG-06",
+      "tache": "T-015",
+      "prompt_ou_script": "Module de code src/client/Effects (famille Highlight : Highlight de la cible), réglages dans src/shared/Config/Effects.luau ; priorité P2",
+      "licence": "Création originale (code Luau, CTR-PI-01, CTR-ROB-01)",
+      "statut": "a_produire",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Vfx_Placeholder_Default"
+    },
+    {
+      "id": "UB_Vfx_UltReady_Aura",
+      "type": "vfx",
+      "fichier": null,
+      "source": "studio",
+      "agent": "AG-06",
+      "tache": "T-015",
+      "prompt_ou_script": "Module de code src/client/Effects (famille Highlight : Highlight de la cible), réglages dans src/shared/Config/Effects.luau ; priorité P2",
+      "licence": "Création originale (code Luau, CTR-PI-01, CTR-ROB-01)",
+      "statut": "a_produire",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Vfx_Placeholder_Default"
+    },
+    {
+      "id": "UB_Vfx_MvpVictoryPose_Default",
+      "type": "vfx",
+      "fichier": null,
+      "source": "studio",
+      "agent": "AG-06",
+      "tache": "T-015",
+      "prompt_ou_script": "Module de code src/client/Effects (famille Burst : éclat Neon qui grossit et s'efface + particules), réglages dans src/shared/Config/Effects.luau ; priorité P2",
+      "licence": "Création originale (code Luau, CTR-PI-01, CTR-ROB-01)",
+      "statut": "a_produire",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Vfx_Placeholder_Default"
+    },
+    {
+      "id": "UB_Vfx_RubberBrawlerHeavy_Charge",
+      "type": "vfx",
+      "fichier": null,
+      "source": "studio",
+      "agent": "AG-06",
+      "tache": "T-015",
+      "prompt_ou_script": "Module de code src/client/Effects (famille Orb : sphère Neon + particules), réglages dans src/shared/Config/Effects.luau ; priorité P1",
+      "licence": "Création originale (code Luau, CTR-PI-01, CTR-ROB-01)",
+      "statut": "a_produire",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Vfx_Placeholder_Default"
+    },
+    {
+      "id": "UB_Vfx_RubberBrawlerM1_FinisherRing",
+      "type": "vfx",
+      "fichier": null,
+      "source": "studio",
+      "agent": "AG-06",
+      "tache": "T-015",
+      "prompt_ou_script": "Module de code src/client/Effects (famille Wave : onde Neon (sphère ou disque) qui grossit ou rétrécit), réglages dans src/shared/Config/Effects.luau ; priorité P2",
+      "licence": "Création originale (code Luau, CTR-PI-01, CTR-ROB-01)",
+      "statut": "a_produire",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Vfx_Placeholder_Default"
+    },
+    {
+      "id": "UB_Vfx_RubberBrawlerDash_Offensive",
+      "type": "vfx",
+      "fichier": null,
+      "source": "studio",
+      "agent": "AG-06",
+      "tache": "T-015",
+      "prompt_ou_script": "Module de code src/client/Effects (famille Trail : Trail entre deux Attachment), réglages dans src/shared/Config/Effects.luau ; priorité P2",
+      "licence": "Création originale (code Luau, CTR-PI-01, CTR-ROB-01)",
+      "statut": "a_produire",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Vfx_Placeholder_Default"
+    },
+    {
+      "id": "UB_Vfx_RubberBrawlerDash_Defensive",
+      "type": "vfx",
+      "fichier": null,
+      "source": "studio",
+      "agent": "AG-06",
+      "tache": "T-015",
+      "prompt_ou_script": "Module de code src/client/Effects (famille Trail : Trail entre deux Attachment), réglages dans src/shared/Config/Effects.luau ; priorité P2",
+      "licence": "Création originale (code Luau, CTR-PI-01, CTR-ROB-01)",
+      "statut": "a_produire",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Vfx_Placeholder_Default"
+    },
+    {
+      "id": "UB_Vfx_RubberBrawlerDash_Lateral",
+      "type": "vfx",
+      "fichier": null,
+      "source": "studio",
+      "agent": "AG-06",
+      "tache": "T-015",
+      "prompt_ou_script": "Module de code src/client/Effects (famille Trail : Trail entre deux Attachment), réglages dans src/shared/Config/Effects.luau ; priorité P2",
+      "licence": "Création originale (code Luau, CTR-PI-01, CTR-ROB-01)",
+      "statut": "a_produire",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Vfx_Placeholder_Default"
+    },
+    {
+      "id": "UB_Vfx_RubberBrawlerSlingFist_Trail",
+      "type": "vfx",
+      "fichier": null,
+      "source": "studio",
+      "agent": "AG-06",
+      "tache": "T-015",
+      "prompt_ou_script": "Module de code src/client/Effects (famille Trail : Trail entre deux Attachment), réglages dans src/shared/Config/Effects.luau ; priorité P2",
+      "licence": "Création originale (code Luau, CTR-PI-01, CTR-ROB-01)",
+      "statut": "a_produire",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Vfx_Placeholder_Default"
+    },
+    {
+      "id": "UB_Vfx_RubberBrawlerSpringBarrage_Pistons",
+      "type": "vfx",
+      "fichier": null,
+      "source": "studio",
+      "agent": "AG-06",
+      "tache": "T-015",
+      "prompt_ou_script": "Module de code src/client/Effects (famille Cone : cône plat en lamelles Neon + particules), réglages dans src/shared/Config/Effects.luau ; priorité P1",
+      "licence": "Création originale (code Luau, CTR-PI-01, CTR-ROB-01)",
+      "statut": "a_produire",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Vfx_Placeholder_Default"
+    },
+    {
+      "id": "UB_Vfx_RubberBrawlerElasticGrapple_Snap",
+      "type": "vfx",
+      "fichier": null,
+      "source": "studio",
+      "agent": "AG-06",
+      "tache": "T-015",
+      "prompt_ou_script": "Module de code src/client/Effects (famille Burst : éclat Neon qui grossit et s'efface + particules), réglages dans src/shared/Config/Effects.luau ; priorité P2",
+      "licence": "Création originale (code Luau, CTR-PI-01, CTR-ROB-01)",
+      "statut": "a_produire",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Vfx_Placeholder_Default"
+    },
+    {
+      "id": "UB_Vfx_RubberBrawlerMeteorSpring_Coil",
+      "type": "vfx",
+      "fichier": null,
+      "source": "studio",
+      "agent": "AG-06",
+      "tache": "T-015",
+      "prompt_ou_script": "Module de code src/client/Effects (famille Zone : disque plat Neon de la zone), réglages dans src/shared/Config/Effects.luau ; priorité P2",
+      "licence": "Création originale (code Luau, CTR-PI-01, CTR-ROB-01)",
+      "statut": "a_produire",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Vfx_Placeholder_Default"
+    },
+    {
+      "id": "UB_Vfx_RubberBrawlerMeteorSpring_Shockwave",
+      "type": "vfx",
+      "fichier": null,
+      "source": "studio",
+      "agent": "AG-06",
+      "tache": "T-015",
+      "prompt_ou_script": "Module de code src/client/Effects (famille Wave : onde Neon (sphère ou disque) qui grossit ou rétrécit), réglages dans src/shared/Config/Effects.luau ; priorité P1",
+      "licence": "Création originale (code Luau, CTR-PI-01, CTR-ROB-01)",
+      "statut": "a_produire",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Vfx_Placeholder_Default"
+    },
+    {
+      "id": "UB_Vfx_RubberBrawlerColossusFist_Aura",
+      "type": "vfx",
+      "fichier": null,
+      "source": "studio",
+      "agent": "AG-06",
+      "tache": "T-015",
+      "prompt_ou_script": "Module de code src/client/Effects (famille Cone : cône plat en lamelles Neon + particules), réglages dans src/shared/Config/Effects.luau ; priorité P1",
+      "licence": "Création originale (code Luau, CTR-PI-01, CTR-ROB-01)",
+      "statut": "a_produire",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Vfx_Placeholder_Default"
+    },
+    {
+      "id": "UB_Vfx_RubberBrawlerColossusFist_Shockwave",
+      "type": "vfx",
+      "fichier": null,
+      "source": "studio",
+      "agent": "AG-06",
+      "tache": "T-015",
+      "prompt_ou_script": "Module de code src/client/Effects (famille Wave : onde Neon (sphère ou disque) qui grossit ou rétrécit), réglages dans src/shared/Config/Effects.luau ; priorité P2",
+      "licence": "Création originale (code Luau, CTR-PI-01, CTR-ROB-01)",
+      "statut": "a_produire",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Vfx_Placeholder_Default"
+    },
+    {
+      "id": "UB_Vfx_RubberBrawlerSpawn_Bounce",
+      "type": "vfx",
+      "fichier": null,
+      "source": "studio",
+      "agent": "AG-06",
+      "tache": "T-015",
+      "prompt_ou_script": "Module de code src/client/Effects (famille Burst : éclat Neon qui grossit et s'efface + particules), réglages dans src/shared/Config/Effects.luau ; priorité P2",
+      "licence": "Création originale (code Luau, CTR-PI-01, CTR-ROB-01)",
+      "statut": "a_produire",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Vfx_Placeholder_Default"
+    },
+    {
+      "id": "UB_Vfx_VoidSorcererHeavy_Charge",
+      "type": "vfx",
+      "fichier": null,
+      "source": "studio",
+      "agent": "AG-06",
+      "tache": "T-015",
+      "prompt_ou_script": "Module de code src/client/Effects (famille Orb : sphère Neon + particules), réglages dans src/shared/Config/Effects.luau ; priorité P1",
+      "licence": "Création originale (code Luau, CTR-PI-01, CTR-ROB-01)",
+      "statut": "a_produire",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Vfx_Placeholder_Default"
+    },
+    {
+      "id": "UB_Vfx_VoidSorcererPullOrb_Projectile",
+      "type": "vfx",
+      "fichier": null,
+      "source": "studio",
+      "agent": "AG-06",
+      "tache": "T-015",
+      "prompt_ou_script": "Module de code src/client/Effects (famille Orb : sphère Neon + particules), réglages dans src/shared/Config/Effects.luau ; priorité P1",
+      "licence": "Création originale (code Luau, CTR-PI-01, CTR-ROB-01)",
+      "statut": "a_produire",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Vfx_Placeholder_Default"
+    },
+    {
+      "id": "UB_Vfx_VoidSorcererPullOrb_Zone",
+      "type": "vfx",
+      "fichier": null,
+      "source": "studio",
+      "agent": "AG-06",
+      "tache": "T-015",
+      "prompt_ou_script": "Module de code src/client/Effects (famille Zone : disque plat Neon de la zone), réglages dans src/shared/Config/Effects.luau ; priorité P1",
+      "licence": "Création originale (code Luau, CTR-PI-01, CTR-ROB-01)",
+      "statut": "a_produire",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Vfx_Placeholder_Default"
+    },
+    {
+      "id": "UB_Vfx_VoidSorcererRepulseWave_Wave",
+      "type": "vfx",
+      "fichier": null,
+      "source": "studio",
+      "agent": "AG-06",
+      "tache": "T-015",
+      "prompt_ou_script": "Module de code src/client/Effects (famille Wave : onde Neon (sphère ou disque) qui grossit ou rétrécit), réglages dans src/shared/Config/Effects.luau ; priorité P1",
+      "licence": "Création originale (code Luau, CTR-PI-01, CTR-ROB-01)",
+      "statut": "a_produire",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Vfx_Placeholder_Default"
+    },
+    {
+      "id": "UB_Vfx_VoidSorcererVoidStep_Vanish",
+      "type": "vfx",
+      "fichier": null,
+      "source": "studio",
+      "agent": "AG-06",
+      "tache": "T-015",
+      "prompt_ou_script": "Module de code src/client/Effects (famille Wave : onde Neon (sphère ou disque) qui grossit ou rétrécit), réglages dans src/shared/Config/Effects.luau ; priorité P1",
+      "licence": "Création originale (code Luau, CTR-PI-01, CTR-ROB-01)",
+      "statut": "a_produire",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Vfx_Placeholder_Default"
+    },
+    {
+      "id": "UB_Vfx_VoidSorcererVoidStep_Appear",
+      "type": "vfx",
+      "fichier": null,
+      "source": "studio",
+      "agent": "AG-06",
+      "tache": "T-015",
+      "prompt_ou_script": "Module de code src/client/Effects (famille Wave : onde Neon (sphère ou disque) qui grossit ou rétrécit), réglages dans src/shared/Config/Effects.luau ; priorité P1",
+      "licence": "Création originale (code Luau, CTR-PI-01, CTR-ROB-01)",
+      "statut": "a_produire",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Vfx_Placeholder_Default"
+    },
+    {
+      "id": "UB_Vfx_VoidSorcererVoidStep_Backstab",
+      "type": "vfx",
+      "fichier": null,
+      "source": "studio",
+      "agent": "AG-06",
+      "tache": "T-015",
+      "prompt_ou_script": "Module de code src/client/Effects (famille Highlight : Highlight de la cible), réglages dans src/shared/Config/Effects.luau ; priorité P2",
+      "licence": "Création originale (code Luau, CTR-PI-01, CTR-ROB-01)",
+      "statut": "a_produire",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Vfx_Placeholder_Default"
+    },
+    {
+      "id": "UB_Vfx_VoidSorcererFracture_Marking",
+      "type": "vfx",
+      "fichier": null,
+      "source": "studio",
+      "agent": "AG-06",
+      "tache": "T-015",
+      "prompt_ou_script": "Module de code src/client/Effects (famille Zone : disque plat Neon de la zone), réglages dans src/shared/Config/Effects.luau ; priorité P1",
+      "licence": "Création originale (code Luau, CTR-PI-01, CTR-ROB-01)",
+      "statut": "a_produire",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Vfx_Placeholder_Default"
+    },
+    {
+      "id": "UB_Vfx_VoidSorcererFracture_Rupture",
+      "type": "vfx",
+      "fichier": null,
+      "source": "studio",
+      "agent": "AG-06",
+      "tache": "T-015",
+      "prompt_ou_script": "Module de code src/client/Effects (famille Wave : onde Neon (sphère ou disque) qui grossit ou rétrécit), réglages dans src/shared/Config/Effects.luau ; priorité P2",
+      "licence": "Création originale (code Luau, CTR-PI-01, CTR-ROB-01)",
+      "statut": "a_produire",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Vfx_Placeholder_Default"
+    },
+    {
+      "id": "UB_Vfx_VoidSorcererImplosion_WarningCircle",
+      "type": "vfx",
+      "fichier": null,
+      "source": "studio",
+      "agent": "AG-06",
+      "tache": "T-015",
+      "prompt_ou_script": "Module de code src/client/Effects (famille Zone : disque plat Neon de la zone), réglages dans src/shared/Config/Effects.luau ; priorité P1",
+      "licence": "Création originale (code Luau, CTR-PI-01, CTR-ROB-01)",
+      "statut": "a_produire",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Vfx_Placeholder_Default"
+    },
+    {
+      "id": "UB_Vfx_VoidSorcererImplosion_Sphere",
+      "type": "vfx",
+      "fichier": null,
+      "source": "studio",
+      "agent": "AG-06",
+      "tache": "T-015",
+      "prompt_ou_script": "Module de code src/client/Effects (famille Orb : sphère Neon + particules), réglages dans src/shared/Config/Effects.luau ; priorité P1",
+      "licence": "Création originale (code Luau, CTR-PI-01, CTR-ROB-01)",
+      "statut": "a_produire",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Vfx_Placeholder_Default"
+    },
+    {
+      "id": "UB_Vfx_VoidSorcererImplosion_Fold",
+      "type": "vfx",
+      "fichier": null,
+      "source": "studio",
+      "agent": "AG-06",
+      "tache": "T-015",
+      "prompt_ou_script": "Module de code src/client/Effects (famille Orb : sphère Neon + particules), réglages dans src/shared/Config/Effects.luau ; priorité P2",
+      "licence": "Création originale (code Luau, CTR-PI-01, CTR-ROB-01)",
+      "statut": "a_produire",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Vfx_Placeholder_Default"
+    },
+    {
+      "id": "UB_Vfx_VoidSorcererImplosion_Release",
+      "type": "vfx",
+      "fichier": null,
+      "source": "studio",
+      "agent": "AG-06",
+      "tache": "T-015",
+      "prompt_ou_script": "Module de code src/client/Effects (famille Wave : onde Neon (sphère ou disque) qui grossit ou rétrécit), réglages dans src/shared/Config/Effects.luau ; priorité P2",
+      "licence": "Création originale (code Luau, CTR-PI-01, CTR-ROB-01)",
+      "statut": "a_produire",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Vfx_Placeholder_Default"
+    },
+    {
+      "id": "UB_Vfx_VoidSorcererM1_Ripple",
+      "type": "vfx",
+      "fichier": null,
+      "source": "studio",
+      "agent": "AG-06",
+      "tache": "T-015",
+      "prompt_ou_script": "Module de code src/client/Effects (famille Wave : onde Neon (sphère ou disque) qui grossit ou rétrécit), réglages dans src/shared/Config/Effects.luau ; priorité P2",
+      "licence": "Création originale (code Luau, CTR-PI-01, CTR-ROB-01)",
+      "statut": "a_produire",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Vfx_Placeholder_Default"
+    },
+    {
+      "id": "UB_Vfx_VoidSorcererGuard_Disc",
+      "type": "vfx",
+      "fichier": null,
+      "source": "studio",
+      "agent": "AG-06",
+      "tache": "T-015",
+      "prompt_ou_script": "Module de code src/client/Effects (famille Zone : disque plat Neon de la zone), réglages dans src/shared/Config/Effects.luau ; priorité P2",
+      "licence": "Création originale (code Luau, CTR-PI-01, CTR-ROB-01)",
+      "statut": "a_produire",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Vfx_Placeholder_Default"
+    },
+    {
+      "id": "UB_Vfx_VoidSorcererDash_Vanish",
+      "type": "vfx",
+      "fichier": null,
+      "source": "studio",
+      "agent": "AG-06",
+      "tache": "T-015",
+      "prompt_ou_script": "Module de code src/client/Effects (famille Wave : onde Neon (sphère ou disque) qui grossit ou rétrécit), réglages dans src/shared/Config/Effects.luau ; priorité P2",
+      "licence": "Création originale (code Luau, CTR-PI-01, CTR-ROB-01)",
+      "statut": "a_produire",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Vfx_Placeholder_Default"
+    },
+    {
+      "id": "UB_Vfx_VoidSorcererDash_Appear",
+      "type": "vfx",
+      "fichier": null,
+      "source": "studio",
+      "agent": "AG-06",
+      "tache": "T-015",
+      "prompt_ou_script": "Module de code src/client/Effects (famille Wave : onde Neon (sphère ou disque) qui grossit ou rétrécit), réglages dans src/shared/Config/Effects.luau ; priorité P2",
+      "licence": "Création originale (code Luau, CTR-PI-01, CTR-ROB-01)",
+      "statut": "a_produire",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Vfx_Placeholder_Default"
+    },
+    {
+      "id": "UB_Vfx_VoidSorcererDash_Ring",
+      "type": "vfx",
+      "fichier": null,
+      "source": "studio",
+      "agent": "AG-06",
+      "tache": "T-015",
+      "prompt_ou_script": "Module de code src/client/Effects (famille Wave : onde Neon (sphère ou disque) qui grossit ou rétrécit), réglages dans src/shared/Config/Effects.luau ; priorité P2",
+      "licence": "Création originale (code Luau, CTR-PI-01, CTR-ROB-01)",
+      "statut": "a_produire",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Vfx_Placeholder_Default"
+    },
+    {
+      "id": "UB_Vfx_VoidSorcererDash_Afterimage",
+      "type": "vfx",
+      "fichier": null,
+      "source": "studio",
+      "agent": "AG-06",
+      "tache": "T-015",
+      "prompt_ou_script": "Module de code src/client/Effects (famille Trail : Trail entre deux Attachment), réglages dans src/shared/Config/Effects.luau ; priorité P2",
+      "licence": "Création originale (code Luau, CTR-PI-01, CTR-ROB-01)",
+      "statut": "a_produire",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Vfx_Placeholder_Default"
+    },
+    {
+      "id": "UB_Vfx_VoidSorcererSpawn_Rift",
+      "type": "vfx",
+      "fichier": null,
+      "source": "studio",
+      "agent": "AG-06",
+      "tache": "T-015",
+      "prompt_ou_script": "Module de code src/client/Effects (famille Wave : onde Neon (sphère ou disque) qui grossit ou rétrécit), réglages dans src/shared/Config/Effects.luau ; priorité P2",
+      "licence": "Création originale (code Luau, CTR-PI-01, CTR-ROB-01)",
+      "statut": "a_produire",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Vfx_Placeholder_Default"
+    },
+    {
+      "id": "UB_Vfx_VoidSorcererDeath_Shatter",
+      "type": "vfx",
+      "fichier": null,
+      "source": "studio",
+      "agent": "AG-06",
+      "tache": "T-015",
+      "prompt_ou_script": "Module de code src/client/Effects (famille Burst : éclat Neon qui grossit et s'efface + particules), réglages dans src/shared/Config/Effects.luau ; priorité P2",
+      "licence": "Création originale (code Luau, CTR-PI-01, CTR-ROB-01)",
+      "statut": "a_produire",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Vfx_Placeholder_Default"
+    },
+    {
+      "id": "UB_Sfx_Placeholder_Silent",
+      "type": "audio",
+      "fichier": null,
+      "source": "studio",
+      "agent": "AG-07",
+      "tache": "T-016",
+      "prompt_ou_script": "Aucun contenu : silence (PH-S0 de alpha-assets.md), le lecteur ne crée aucun Sound",
+      "licence": "Sans objet (aucun contenu)",
+      "statut": "placeholder",
+      "roblox_asset_id": null,
+      "placeholder": null,
+      "mesures": {}
+    },
+    {
+      "id": "UB_Sfx_Placeholder_Blip",
+      "type": "audio",
+      "fichier": "assets/export/audio/UB_Sfx_Placeholder_Blip.ogg",
+      "source": "studio",
+      "agent": "AG-07",
+      "tache": "T-016",
+      "prompt_ou_script": "python tools/audio/synth.py --only UB_Sfx_Placeholder_Blip puis python tools/audio/export_ogg.py (graine = CRC32 de l'id)",
+      "licence": "Création originale (synthèse procédurale locale, tools/audio/synth.py ; CTR-PI-03, RG-AUD-04 ; aucune banque, aucune voix)",
+      "statut": "placeholder",
+      "roblox_asset_id": null,
+      "placeholder": null,
+      "mesures": {
+        "duree_s": 0.12,
+        "pic_dbfs": -3.28,
+        "rms_dbfs": -12.63,
+        "boucle": false,
+        "format": "ogg vorbis mono 44100 Hz"
+      }
+    },
+    {
+      "id": "UB_Sfx_CommonHit_Light",
+      "type": "audio",
+      "fichier": "assets/export/audio/UB_Sfx_CommonHit_Light.ogg",
+      "source": "studio",
+      "agent": "AG-07",
+      "tache": "T-016",
+      "prompt_ou_script": "python tools/audio/synth.py --only UB_Sfx_CommonHit_Light puis python tools/audio/export_ogg.py (graine = CRC32 de l'id)",
+      "licence": "Création originale (synthèse procédurale locale, tools/audio/synth.py ; CTR-PI-03, RG-AUD-04 ; aucune banque, aucune voix)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Sfx_Placeholder_Blip",
+      "mesures": {
+        "duree_s": 0.16,
+        "pic_dbfs": -3.1,
+        "rms_dbfs": -15.28,
+        "boucle": false,
+        "format": "ogg vorbis mono 44100 Hz"
+      }
+    },
+    {
+      "id": "UB_Sfx_CommonHit_Heavy",
+      "type": "audio",
+      "fichier": "assets/export/audio/UB_Sfx_CommonHit_Heavy.ogg",
+      "source": "studio",
+      "agent": "AG-07",
+      "tache": "T-016",
+      "prompt_ou_script": "python tools/audio/synth.py --only UB_Sfx_CommonHit_Heavy puis python tools/audio/export_ogg.py (graine = CRC32 de l'id)",
+      "licence": "Création originale (synthèse procédurale locale, tools/audio/synth.py ; CTR-PI-03, RG-AUD-04 ; aucune banque, aucune voix)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Sfx_Placeholder_Blip",
+      "mesures": {
+        "duree_s": 0.5,
+        "pic_dbfs": -2.93,
+        "rms_dbfs": -16.15,
+        "boucle": false,
+        "format": "ogg vorbis mono 44100 Hz"
+      }
+    },
+    {
+      "id": "UB_Sfx_CommonBlock_Default",
+      "type": "audio",
+      "fichier": "assets/export/audio/UB_Sfx_CommonBlock_Default.ogg",
+      "source": "studio",
+      "agent": "AG-07",
+      "tache": "T-016",
+      "prompt_ou_script": "python tools/audio/synth.py --only UB_Sfx_CommonBlock_Default puis python tools/audio/export_ogg.py (graine = CRC32 de l'id)",
+      "licence": "Création originale (synthèse procédurale locale, tools/audio/synth.py ; CTR-PI-03, RG-AUD-04 ; aucune banque, aucune voix)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Sfx_Placeholder_Blip",
+      "mesures": {
+        "duree_s": 0.25,
+        "pic_dbfs": -3.08,
+        "rms_dbfs": -19.18,
+        "boucle": false,
+        "format": "ogg vorbis mono 44100 Hz"
+      }
+    },
+    {
+      "id": "UB_Sfx_CommonGuardBreak_Default",
+      "type": "audio",
+      "fichier": "assets/export/audio/UB_Sfx_CommonGuardBreak_Default.ogg",
+      "source": "studio",
+      "agent": "AG-07",
+      "tache": "T-016",
+      "prompt_ou_script": "python tools/audio/synth.py --only UB_Sfx_CommonGuardBreak_Default puis python tools/audio/export_ogg.py (graine = CRC32 de l'id)",
+      "licence": "Création originale (synthèse procédurale locale, tools/audio/synth.py ; CTR-PI-03, RG-AUD-04 ; aucune banque, aucune voix)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Sfx_Placeholder_Blip",
+      "mesures": {
+        "duree_s": 0.9,
+        "pic_dbfs": -3.45,
+        "rms_dbfs": -21.81,
+        "boucle": false,
+        "format": "ogg vorbis mono 44100 Hz"
+      }
+    },
+    {
+      "id": "UB_Sfx_CommonParry_Default",
+      "type": "audio",
+      "fichier": "assets/export/audio/UB_Sfx_CommonParry_Default.ogg",
+      "source": "studio",
+      "agent": "AG-07",
+      "tache": "T-016",
+      "prompt_ou_script": "python tools/audio/synth.py --only UB_Sfx_CommonParry_Default puis python tools/audio/export_ogg.py (graine = CRC32 de l'id)",
+      "licence": "Création originale (synthèse procédurale locale, tools/audio/synth.py ; CTR-PI-03, RG-AUD-04 ; aucune banque, aucune voix)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Sfx_Placeholder_Blip",
+      "mesures": {
+        "duree_s": 0.45,
+        "pic_dbfs": -3.41,
+        "rms_dbfs": -19.97,
+        "boucle": false,
+        "format": "ogg vorbis mono 44100 Hz"
+      }
+    },
+    {
+      "id": "UB_Sfx_CommonRelease_Default",
+      "type": "audio",
+      "fichier": "assets/export/audio/UB_Sfx_CommonRelease_Default.ogg",
+      "source": "studio",
+      "agent": "AG-07",
+      "tache": "T-016",
+      "prompt_ou_script": "python tools/audio/synth.py --only UB_Sfx_CommonRelease_Default puis python tools/audio/export_ogg.py (graine = CRC32 de l'id)",
+      "licence": "Création originale (synthèse procédurale locale, tools/audio/synth.py ; CTR-PI-03, RG-AUD-04 ; aucune banque, aucune voix)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Sfx_Placeholder_Blip",
+      "mesures": {
+        "duree_s": 0.6,
+        "pic_dbfs": -2.85,
+        "rms_dbfs": -17.91,
+        "boucle": false,
+        "format": "ogg vorbis mono 44100 Hz"
+      }
+    },
+    {
+      "id": "UB_Sfx_UltReady_Default",
+      "type": "audio",
+      "fichier": "assets/export/audio/UB_Sfx_UltReady_Default.ogg",
+      "source": "studio",
+      "agent": "AG-07",
+      "tache": "T-016",
+      "prompt_ou_script": "python tools/audio/synth.py --only UB_Sfx_UltReady_Default puis python tools/audio/export_ogg.py (graine = CRC32 de l'id)",
+      "licence": "Création originale (synthèse procédurale locale, tools/audio/synth.py ; CTR-PI-03, RG-AUD-04 ; aucune banque, aucune voix)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Sfx_Placeholder_Blip",
+      "mesures": {
+        "duree_s": 1.1,
+        "pic_dbfs": -3.19,
+        "rms_dbfs": -16.76,
+        "boucle": false,
+        "format": "ogg vorbis mono 44100 Hz"
+      }
+    },
+    {
+      "id": "UB_Sfx_CommonWhiff_Default",
+      "type": "audio",
+      "fichier": "assets/export/audio/UB_Sfx_CommonWhiff_Default.ogg",
+      "source": "studio",
+      "agent": "AG-07",
+      "tache": "T-016",
+      "prompt_ou_script": "python tools/audio/synth.py --only UB_Sfx_CommonWhiff_Default puis python tools/audio/export_ogg.py (graine = CRC32 de l'id)",
+      "licence": "Création originale (synthèse procédurale locale, tools/audio/synth.py ; CTR-PI-03, RG-AUD-04 ; aucune banque, aucune voix)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Sfx_Placeholder_Silent",
+      "mesures": {
+        "duree_s": 0.22,
+        "pic_dbfs": -3.67,
+        "rms_dbfs": -17.76,
+        "boucle": false,
+        "format": "ogg vorbis mono 44100 Hz"
+      }
+    },
+    {
+      "id": "UB_Sfx_CommonWallImpact_Default",
+      "type": "audio",
+      "fichier": "assets/export/audio/UB_Sfx_CommonWallImpact_Default.ogg",
+      "source": "studio",
+      "agent": "AG-07",
+      "tache": "T-016",
+      "prompt_ou_script": "python tools/audio/synth.py --only UB_Sfx_CommonWallImpact_Default puis python tools/audio/export_ogg.py (graine = CRC32 de l'id)",
+      "licence": "Création originale (synthèse procédurale locale, tools/audio/synth.py ; CTR-PI-03, RG-AUD-04 ; aucune banque, aucune voix)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Sfx_Placeholder_Blip",
+      "mesures": {
+        "duree_s": 0.6,
+        "pic_dbfs": -2.8,
+        "rms_dbfs": -15.52,
+        "boucle": false,
+        "format": "ogg vorbis mono 44100 Hz"
+      }
+    },
+    {
+      "id": "UB_Sfx_CommonKO_Default",
+      "type": "audio",
+      "fichier": "assets/export/audio/UB_Sfx_CommonKO_Default.ogg",
+      "source": "studio",
+      "agent": "AG-07",
+      "tache": "T-016",
+      "prompt_ou_script": "python tools/audio/synth.py --only UB_Sfx_CommonKO_Default puis python tools/audio/export_ogg.py (graine = CRC32 de l'id)",
+      "licence": "Création originale (synthèse procédurale locale, tools/audio/synth.py ; CTR-PI-03, RG-AUD-04 ; aucune banque, aucune voix)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Sfx_Placeholder_Blip",
+      "mesures": {
+        "duree_s": 1.4,
+        "pic_dbfs": -3.08,
+        "rms_dbfs": -16.57,
+        "boucle": false,
+        "format": "ogg vorbis mono 44100 Hz"
+      }
+    },
+    {
+      "id": "UB_Sfx_MatchCountdown_Tick",
+      "type": "audio",
+      "fichier": "assets/export/audio/UB_Sfx_MatchCountdown_Tick.ogg",
+      "source": "studio",
+      "agent": "AG-07",
+      "tache": "T-016",
+      "prompt_ou_script": "python tools/audio/synth.py --only UB_Sfx_MatchCountdown_Tick puis python tools/audio/export_ogg.py (graine = CRC32 de l'id)",
+      "licence": "Création originale (synthèse procédurale locale, tools/audio/synth.py ; CTR-PI-03, RG-AUD-04 ; aucune banque, aucune voix)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Sfx_Placeholder_Blip",
+      "mesures": {
+        "duree_s": 0.1,
+        "pic_dbfs": -2.93,
+        "rms_dbfs": -14.55,
+        "boucle": false,
+        "format": "ogg vorbis mono 44100 Hz"
+      }
+    },
+    {
+      "id": "UB_Sfx_MatchCountdown_Fight",
+      "type": "audio",
+      "fichier": "assets/export/audio/UB_Sfx_MatchCountdown_Fight.ogg",
+      "source": "studio",
+      "agent": "AG-07",
+      "tache": "T-016",
+      "prompt_ou_script": "python tools/audio/synth.py --only UB_Sfx_MatchCountdown_Fight puis python tools/audio/export_ogg.py (graine = CRC32 de l'id)",
+      "licence": "Création originale (synthèse procédurale locale, tools/audio/synth.py ; CTR-PI-03, RG-AUD-04 ; aucune banque, aucune voix)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Sfx_Placeholder_Blip",
+      "mesures": {
+        "duree_s": 0.6,
+        "pic_dbfs": -2.83,
+        "rms_dbfs": -15.9,
+        "boucle": false,
+        "format": "ogg vorbis mono 44100 Hz"
+      }
+    },
+    {
+      "id": "UB_Sfx_MatchRound_End",
+      "type": "audio",
+      "fichier": "assets/export/audio/UB_Sfx_MatchRound_End.ogg",
+      "source": "studio",
+      "agent": "AG-07",
+      "tache": "T-016",
+      "prompt_ou_script": "python tools/audio/synth.py --only UB_Sfx_MatchRound_End puis python tools/audio/export_ogg.py (graine = CRC32 de l'id)",
+      "licence": "Création originale (synthèse procédurale locale, tools/audio/synth.py ; CTR-PI-03, RG-AUD-04 ; aucune banque, aucune voix)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Sfx_Placeholder_Blip",
+      "mesures": {
+        "duree_s": 1.3,
+        "pic_dbfs": -2.98,
+        "rms_dbfs": -16.84,
+        "boucle": false,
+        "format": "ogg vorbis mono 44100 Hz"
+      }
+    },
+    {
+      "id": "UB_Sfx_RubberBrawlerHeavy_Charge",
+      "type": "audio",
+      "fichier": "assets/export/audio/UB_Sfx_RubberBrawlerHeavy_Charge.ogg",
+      "source": "studio",
+      "agent": "AG-07",
+      "tache": "T-016",
+      "prompt_ou_script": "python tools/audio/synth.py --only UB_Sfx_RubberBrawlerHeavy_Charge puis python tools/audio/export_ogg.py (graine = CRC32 de l'id)",
+      "licence": "Création originale (synthèse procédurale locale, tools/audio/synth.py ; CTR-PI-03, RG-AUD-04 ; aucune banque, aucune voix)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Sfx_Placeholder_Blip",
+      "mesures": {
+        "duree_s": 1.0,
+        "pic_dbfs": -2.87,
+        "rms_dbfs": -13.86,
+        "boucle": false,
+        "format": "ogg vorbis mono 44100 Hz"
+      }
+    },
+    {
+      "id": "UB_Sfx_RubberBrawlerSlingFist_Stretch",
+      "type": "audio",
+      "fichier": "assets/export/audio/UB_Sfx_RubberBrawlerSlingFist_Stretch.ogg",
+      "source": "studio",
+      "agent": "AG-07",
+      "tache": "T-016",
+      "prompt_ou_script": "python tools/audio/synth.py --only UB_Sfx_RubberBrawlerSlingFist_Stretch puis python tools/audio/export_ogg.py (graine = CRC32 de l'id)",
+      "licence": "Création originale (synthèse procédurale locale, tools/audio/synth.py ; CTR-PI-03, RG-AUD-04 ; aucune banque, aucune voix)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Sfx_Placeholder_Blip",
+      "mesures": {
+        "duree_s": 0.7,
+        "pic_dbfs": -2.93,
+        "rms_dbfs": -15.62,
+        "boucle": false,
+        "format": "ogg vorbis mono 44100 Hz"
+      }
+    },
+    {
+      "id": "UB_Sfx_RubberBrawlerElasticGrapple_Stretch",
+      "type": "audio",
+      "fichier": "assets/export/audio/UB_Sfx_RubberBrawlerElasticGrapple_Stretch.ogg",
+      "source": "studio",
+      "agent": "AG-07",
+      "tache": "T-016",
+      "prompt_ou_script": "python tools/audio/synth.py --only UB_Sfx_RubberBrawlerElasticGrapple_Stretch puis python tools/audio/export_ogg.py (graine = CRC32 de l'id)",
+      "licence": "Création originale (synthèse procédurale locale, tools/audio/synth.py ; CTR-PI-03, RG-AUD-04 ; aucune banque, aucune voix)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Sfx_Placeholder_Blip",
+      "mesures": {
+        "duree_s": 1.0,
+        "pic_dbfs": -3.08,
+        "rms_dbfs": -15.42,
+        "boucle": false,
+        "format": "ogg vorbis mono 44100 Hz"
+      }
+    },
+    {
+      "id": "UB_Sfx_RubberBrawlerMeteorSpring_Compress",
+      "type": "audio",
+      "fichier": "assets/export/audio/UB_Sfx_RubberBrawlerMeteorSpring_Compress.ogg",
+      "source": "studio",
+      "agent": "AG-07",
+      "tache": "T-016",
+      "prompt_ou_script": "python tools/audio/synth.py --only UB_Sfx_RubberBrawlerMeteorSpring_Compress puis python tools/audio/export_ogg.py (graine = CRC32 de l'id)",
+      "licence": "Création originale (synthèse procédurale locale, tools/audio/synth.py ; CTR-PI-03, RG-AUD-04 ; aucune banque, aucune voix)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Sfx_Placeholder_Blip",
+      "mesures": {
+        "duree_s": 0.9,
+        "pic_dbfs": -2.87,
+        "rms_dbfs": -12.4,
+        "boucle": false,
+        "format": "ogg vorbis mono 44100 Hz"
+      }
+    },
+    {
+      "id": "UB_Sfx_RubberBrawlerColossusFist_Inflate",
+      "type": "audio",
+      "fichier": "assets/export/audio/UB_Sfx_RubberBrawlerColossusFist_Inflate.ogg",
+      "source": "studio",
+      "agent": "AG-07",
+      "tache": "T-016",
+      "prompt_ou_script": "python tools/audio/synth.py --only UB_Sfx_RubberBrawlerColossusFist_Inflate puis python tools/audio/export_ogg.py (graine = CRC32 de l'id)",
+      "licence": "Création originale (synthèse procédurale locale, tools/audio/synth.py ; CTR-PI-03, RG-AUD-04 ; aucune banque, aucune voix)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Sfx_Placeholder_Blip",
+      "mesures": {
+        "duree_s": 2.6,
+        "pic_dbfs": -2.94,
+        "rms_dbfs": -14.99,
+        "boucle": false,
+        "format": "ogg vorbis mono 44100 Hz"
+      }
+    },
+    {
+      "id": "UB_Sfx_RubberBrawlerM1_Swing",
+      "type": "audio",
+      "fichier": "assets/export/audio/UB_Sfx_RubberBrawlerM1_Swing.ogg",
+      "source": "studio",
+      "agent": "AG-07",
+      "tache": "T-016",
+      "prompt_ou_script": "python tools/audio/synth.py --only UB_Sfx_RubberBrawlerM1_Swing puis python tools/audio/export_ogg.py (graine = CRC32 de l'id)",
+      "licence": "Création originale (synthèse procédurale locale, tools/audio/synth.py ; CTR-PI-03, RG-AUD-04 ; aucune banque, aucune voix)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Sfx_Placeholder_Silent",
+      "mesures": {
+        "duree_s": 0.2,
+        "pic_dbfs": -1.91,
+        "rms_dbfs": -14.97,
+        "boucle": false,
+        "format": "ogg vorbis mono 44100 Hz"
+      }
+    },
+    {
+      "id": "UB_Sfx_RubberBrawlerM1_FinisherTwang",
+      "type": "audio",
+      "fichier": "assets/export/audio/UB_Sfx_RubberBrawlerM1_FinisherTwang.ogg",
+      "source": "studio",
+      "agent": "AG-07",
+      "tache": "T-016",
+      "prompt_ou_script": "python tools/audio/synth.py --only UB_Sfx_RubberBrawlerM1_FinisherTwang puis python tools/audio/export_ogg.py (graine = CRC32 de l'id)",
+      "licence": "Création originale (synthèse procédurale locale, tools/audio/synth.py ; CTR-PI-03, RG-AUD-04 ; aucune banque, aucune voix)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Sfx_Placeholder_Silent",
+      "mesures": {
+        "duree_s": 0.5,
+        "pic_dbfs": -3.46,
+        "rms_dbfs": -15.67,
+        "boucle": false,
+        "format": "ogg vorbis mono 44100 Hz"
+      }
+    },
+    {
+      "id": "UB_Sfx_RubberBrawlerDash_Twang",
+      "type": "audio",
+      "fichier": "assets/export/audio/UB_Sfx_RubberBrawlerDash_Twang.ogg",
+      "source": "studio",
+      "agent": "AG-07",
+      "tache": "T-016",
+      "prompt_ou_script": "python tools/audio/synth.py --only UB_Sfx_RubberBrawlerDash_Twang puis python tools/audio/export_ogg.py (graine = CRC32 de l'id)",
+      "licence": "Création originale (synthèse procédurale locale, tools/audio/synth.py ; CTR-PI-03, RG-AUD-04 ; aucune banque, aucune voix)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Sfx_Placeholder_Silent",
+      "mesures": {
+        "duree_s": 0.35,
+        "pic_dbfs": -3.02,
+        "rms_dbfs": -14.06,
+        "boucle": false,
+        "format": "ogg vorbis mono 44100 Hz"
+      }
+    },
+    {
+      "id": "UB_Sfx_RubberBrawlerSlingFist_Snap",
+      "type": "audio",
+      "fichier": "assets/export/audio/UB_Sfx_RubberBrawlerSlingFist_Snap.ogg",
+      "source": "studio",
+      "agent": "AG-07",
+      "tache": "T-016",
+      "prompt_ou_script": "python tools/audio/synth.py --only UB_Sfx_RubberBrawlerSlingFist_Snap puis python tools/audio/export_ogg.py (graine = CRC32 de l'id)",
+      "licence": "Création originale (synthèse procédurale locale, tools/audio/synth.py ; CTR-PI-03, RG-AUD-04 ; aucune banque, aucune voix)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Sfx_Placeholder_Blip",
+      "mesures": {
+        "duree_s": 0.55,
+        "pic_dbfs": -3.14,
+        "rms_dbfs": -19.04,
+        "boucle": false,
+        "format": "ogg vorbis mono 44100 Hz"
+      }
+    },
+    {
+      "id": "UB_Sfx_RubberBrawlerElasticGrapple_Snap",
+      "type": "audio",
+      "fichier": "assets/export/audio/UB_Sfx_RubberBrawlerElasticGrapple_Snap.ogg",
+      "source": "studio",
+      "agent": "AG-07",
+      "tache": "T-016",
+      "prompt_ou_script": "python tools/audio/synth.py --only UB_Sfx_RubberBrawlerElasticGrapple_Snap puis python tools/audio/export_ogg.py (graine = CRC32 de l'id)",
+      "licence": "Création originale (synthèse procédurale locale, tools/audio/synth.py ; CTR-PI-03, RG-AUD-04 ; aucune banque, aucune voix)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Sfx_Placeholder_Blip",
+      "mesures": {
+        "duree_s": 0.45,
+        "pic_dbfs": -3.44,
+        "rms_dbfs": -22.17,
+        "boucle": false,
+        "format": "ogg vorbis mono 44100 Hz"
+      }
+    },
+    {
+      "id": "UB_Sfx_RubberBrawlerSpringBarrage_Loop",
+      "type": "audio",
+      "fichier": "assets/export/audio/UB_Sfx_RubberBrawlerSpringBarrage_Loop.ogg",
+      "source": "studio",
+      "agent": "AG-07",
+      "tache": "T-016",
+      "prompt_ou_script": "python tools/audio/synth.py --only UB_Sfx_RubberBrawlerSpringBarrage_Loop puis python tools/audio/export_ogg.py (graine = CRC32 de l'id)",
+      "licence": "Création originale (synthèse procédurale locale, tools/audio/synth.py ; CTR-PI-03, RG-AUD-04 ; aucune banque, aucune voix)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Sfx_Placeholder_Blip",
+      "mesures": {
+        "duree_s": 1.6,
+        "pic_dbfs": -2.86,
+        "rms_dbfs": -17.65,
+        "boucle": true,
+        "format": "ogg vorbis mono 44100 Hz"
+      }
+    },
+    {
+      "id": "UB_Sfx_RubberBrawlerMeteorSpring_Impact",
+      "type": "audio",
+      "fichier": "assets/export/audio/UB_Sfx_RubberBrawlerMeteorSpring_Impact.ogg",
+      "source": "studio",
+      "agent": "AG-07",
+      "tache": "T-016",
+      "prompt_ou_script": "python tools/audio/synth.py --only UB_Sfx_RubberBrawlerMeteorSpring_Impact puis python tools/audio/export_ogg.py (graine = CRC32 de l'id)",
+      "licence": "Création originale (synthèse procédurale locale, tools/audio/synth.py ; CTR-PI-03, RG-AUD-04 ; aucune banque, aucune voix)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Sfx_Placeholder_Blip",
+      "mesures": {
+        "duree_s": 1.0,
+        "pic_dbfs": -2.97,
+        "rms_dbfs": -17.01,
+        "boucle": false,
+        "format": "ogg vorbis mono 44100 Hz"
+      }
+    },
+    {
+      "id": "UB_Sfx_RubberBrawlerColossusFist_Impact",
+      "type": "audio",
+      "fichier": "assets/export/audio/UB_Sfx_RubberBrawlerColossusFist_Impact.ogg",
+      "source": "studio",
+      "agent": "AG-07",
+      "tache": "T-016",
+      "prompt_ou_script": "python tools/audio/synth.py --only UB_Sfx_RubberBrawlerColossusFist_Impact puis python tools/audio/export_ogg.py (graine = CRC32 de l'id)",
+      "licence": "Création originale (synthèse procédurale locale, tools/audio/synth.py ; CTR-PI-03, RG-AUD-04 ; aucune banque, aucune voix)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Sfx_Placeholder_Blip",
+      "mesures": {
+        "duree_s": 1.8,
+        "pic_dbfs": -3.23,
+        "rms_dbfs": -18.17,
+        "boucle": false,
+        "format": "ogg vorbis mono 44100 Hz"
+      }
+    },
+    {
+      "id": "UB_Sfx_RubberBrawlerSpawn_Bounce",
+      "type": "audio",
+      "fichier": "assets/export/audio/UB_Sfx_RubberBrawlerSpawn_Bounce.ogg",
+      "source": "studio",
+      "agent": "AG-07",
+      "tache": "T-016",
+      "prompt_ou_script": "python tools/audio/synth.py --only UB_Sfx_RubberBrawlerSpawn_Bounce puis python tools/audio/export_ogg.py (graine = CRC32 de l'id)",
+      "licence": "Création originale (synthèse procédurale locale, tools/audio/synth.py ; CTR-PI-03, RG-AUD-04 ; aucune banque, aucune voix)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Sfx_Placeholder_Silent",
+      "mesures": {
+        "duree_s": 1.4,
+        "pic_dbfs": -3.06,
+        "rms_dbfs": -21.75,
+        "boucle": false,
+        "format": "ogg vorbis mono 44100 Hz"
+      }
+    },
+    {
+      "id": "UB_Sfx_RubberBrawlerDeath_Default",
+      "type": "audio",
+      "fichier": "assets/export/audio/UB_Sfx_RubberBrawlerDeath_Default.ogg",
+      "source": "studio",
+      "agent": "AG-07",
+      "tache": "T-016",
+      "prompt_ou_script": "python tools/audio/synth.py --only UB_Sfx_RubberBrawlerDeath_Default puis python tools/audio/export_ogg.py (graine = CRC32 de l'id)",
+      "licence": "Création originale (synthèse procédurale locale, tools/audio/synth.py ; CTR-PI-03, RG-AUD-04 ; aucune banque, aucune voix)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Sfx_Placeholder_Silent",
+      "mesures": {
+        "duree_s": 1.5,
+        "pic_dbfs": -3.21,
+        "rms_dbfs": -14.32,
+        "boucle": false,
+        "format": "ogg vorbis mono 44100 Hz"
+      }
+    },
+    {
+      "id": "UB_Sfx_VoidSorcererHeavy_Charge",
+      "type": "audio",
+      "fichier": "assets/export/audio/UB_Sfx_VoidSorcererHeavy_Charge.ogg",
+      "source": "studio",
+      "agent": "AG-07",
+      "tache": "T-016",
+      "prompt_ou_script": "python tools/audio/synth.py --only UB_Sfx_VoidSorcererHeavy_Charge puis python tools/audio/export_ogg.py (graine = CRC32 de l'id)",
+      "licence": "Création originale (synthèse procédurale locale, tools/audio/synth.py ; CTR-PI-03, RG-AUD-04 ; aucune banque, aucune voix)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Sfx_Placeholder_Blip",
+      "mesures": {
+        "duree_s": 1.0,
+        "pic_dbfs": -2.87,
+        "rms_dbfs": -13.89,
+        "boucle": false,
+        "format": "ogg vorbis mono 44100 Hz"
+      }
+    },
+    {
+      "id": "UB_Sfx_VoidSorcererPullOrb_Hum",
+      "type": "audio",
+      "fichier": "assets/export/audio/UB_Sfx_VoidSorcererPullOrb_Hum.ogg",
+      "source": "studio",
+      "agent": "AG-07",
+      "tache": "T-016",
+      "prompt_ou_script": "python tools/audio/synth.py --only UB_Sfx_VoidSorcererPullOrb_Hum puis python tools/audio/export_ogg.py (graine = CRC32 de l'id)",
+      "licence": "Création originale (synthèse procédurale locale, tools/audio/synth.py ; CTR-PI-03, RG-AUD-04 ; aucune banque, aucune voix)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Sfx_Placeholder_Blip",
+      "mesures": {
+        "duree_s": 4.0,
+        "pic_dbfs": -2.77,
+        "rms_dbfs": -10.61,
+        "boucle": true,
+        "format": "ogg vorbis mono 44100 Hz"
+      }
+    },
+    {
+      "id": "UB_Sfx_VoidSorcererVoidStep_Zip",
+      "type": "audio",
+      "fichier": "assets/export/audio/UB_Sfx_VoidSorcererVoidStep_Zip.ogg",
+      "source": "studio",
+      "agent": "AG-07",
+      "tache": "T-016",
+      "prompt_ou_script": "python tools/audio/synth.py --only UB_Sfx_VoidSorcererVoidStep_Zip puis python tools/audio/export_ogg.py (graine = CRC32 de l'id)",
+      "licence": "Création originale (synthèse procédurale locale, tools/audio/synth.py ; CTR-PI-03, RG-AUD-04 ; aucune banque, aucune voix)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Sfx_Placeholder_Blip",
+      "mesures": {
+        "duree_s": 0.7,
+        "pic_dbfs": -3.07,
+        "rms_dbfs": -16.87,
+        "boucle": false,
+        "format": "ogg vorbis mono 44100 Hz"
+      }
+    },
+    {
+      "id": "UB_Sfx_VoidSorcererFracture_Crackle",
+      "type": "audio",
+      "fichier": "assets/export/audio/UB_Sfx_VoidSorcererFracture_Crackle.ogg",
+      "source": "studio",
+      "agent": "AG-07",
+      "tache": "T-016",
+      "prompt_ou_script": "python tools/audio/synth.py --only UB_Sfx_VoidSorcererFracture_Crackle puis python tools/audio/export_ogg.py (graine = CRC32 de l'id)",
+      "licence": "Création originale (synthèse procédurale locale, tools/audio/synth.py ; CTR-PI-03, RG-AUD-04 ; aucune banque, aucune voix)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Sfx_Placeholder_Blip",
+      "mesures": {
+        "duree_s": 1.0,
+        "pic_dbfs": -4.05,
+        "rms_dbfs": -18.45,
+        "boucle": false,
+        "format": "ogg vorbis mono 44100 Hz"
+      }
+    },
+    {
+      "id": "UB_Sfx_VoidSorcererImplosion_Charge",
+      "type": "audio",
+      "fichier": "assets/export/audio/UB_Sfx_VoidSorcererImplosion_Charge.ogg",
+      "source": "studio",
+      "agent": "AG-07",
+      "tache": "T-016",
+      "prompt_ou_script": "python tools/audio/synth.py --only UB_Sfx_VoidSorcererImplosion_Charge puis python tools/audio/export_ogg.py (graine = CRC32 de l'id)",
+      "licence": "Création originale (synthèse procédurale locale, tools/audio/synth.py ; CTR-PI-03, RG-AUD-04 ; aucune banque, aucune voix)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Sfx_Placeholder_Blip",
+      "mesures": {
+        "duree_s": 2.8,
+        "pic_dbfs": -3.12,
+        "rms_dbfs": -13.68,
+        "boucle": false,
+        "format": "ogg vorbis mono 44100 Hz"
+      }
+    },
+    {
+      "id": "UB_Sfx_VoidSorcererM1_Swing",
+      "type": "audio",
+      "fichier": "assets/export/audio/UB_Sfx_VoidSorcererM1_Swing.ogg",
+      "source": "studio",
+      "agent": "AG-07",
+      "tache": "T-016",
+      "prompt_ou_script": "python tools/audio/synth.py --only UB_Sfx_VoidSorcererM1_Swing puis python tools/audio/export_ogg.py (graine = CRC32 de l'id)",
+      "licence": "Création originale (synthèse procédurale locale, tools/audio/synth.py ; CTR-PI-03, RG-AUD-04 ; aucune banque, aucune voix)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Sfx_Placeholder_Silent",
+      "mesures": {
+        "duree_s": 0.2,
+        "pic_dbfs": -4.21,
+        "rms_dbfs": -17.44,
+        "boucle": false,
+        "format": "ogg vorbis mono 44100 Hz"
+      }
+    },
+    {
+      "id": "UB_Sfx_VoidSorcererDash_Zip",
+      "type": "audio",
+      "fichier": "assets/export/audio/UB_Sfx_VoidSorcererDash_Zip.ogg",
+      "source": "studio",
+      "agent": "AG-07",
+      "tache": "T-016",
+      "prompt_ou_script": "python tools/audio/synth.py --only UB_Sfx_VoidSorcererDash_Zip puis python tools/audio/export_ogg.py (graine = CRC32 de l'id)",
+      "licence": "Création originale (synthèse procédurale locale, tools/audio/synth.py ; CTR-PI-03, RG-AUD-04 ; aucune banque, aucune voix)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Sfx_Placeholder_Silent",
+      "mesures": {
+        "duree_s": 0.4,
+        "pic_dbfs": -2.53,
+        "rms_dbfs": -14.31,
+        "boucle": false,
+        "format": "ogg vorbis mono 44100 Hz"
+      }
+    },
+    {
+      "id": "UB_Sfx_VoidSorcererRepulseWave_Blast",
+      "type": "audio",
+      "fichier": "assets/export/audio/UB_Sfx_VoidSorcererRepulseWave_Blast.ogg",
+      "source": "studio",
+      "agent": "AG-07",
+      "tache": "T-016",
+      "prompt_ou_script": "python tools/audio/synth.py --only UB_Sfx_VoidSorcererRepulseWave_Blast puis python tools/audio/export_ogg.py (graine = CRC32 de l'id)",
+      "licence": "Création originale (synthèse procédurale locale, tools/audio/synth.py ; CTR-PI-03, RG-AUD-04 ; aucune banque, aucune voix)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Sfx_Placeholder_Blip",
+      "mesures": {
+        "duree_s": 0.9,
+        "pic_dbfs": -3.18,
+        "rms_dbfs": -17.84,
+        "boucle": false,
+        "format": "ogg vorbis mono 44100 Hz"
+      }
+    },
+    {
+      "id": "UB_Sfx_VoidSorcererFracture_Shatter",
+      "type": "audio",
+      "fichier": "assets/export/audio/UB_Sfx_VoidSorcererFracture_Shatter.ogg",
+      "source": "studio",
+      "agent": "AG-07",
+      "tache": "T-016",
+      "prompt_ou_script": "python tools/audio/synth.py --only UB_Sfx_VoidSorcererFracture_Shatter puis python tools/audio/export_ogg.py (graine = CRC32 de l'id)",
+      "licence": "Création originale (synthèse procédurale locale, tools/audio/synth.py ; CTR-PI-03, RG-AUD-04 ; aucune banque, aucune voix)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Sfx_Placeholder_Blip",
+      "mesures": {
+        "duree_s": 1.2,
+        "pic_dbfs": -3.51,
+        "rms_dbfs": -21.43,
+        "boucle": false,
+        "format": "ogg vorbis mono 44100 Hz"
+      }
+    },
+    {
+      "id": "UB_Sfx_VoidSorcererImplosion_Release",
+      "type": "audio",
+      "fichier": "assets/export/audio/UB_Sfx_VoidSorcererImplosion_Release.ogg",
+      "source": "studio",
+      "agent": "AG-07",
+      "tache": "T-016",
+      "prompt_ou_script": "python tools/audio/synth.py --only UB_Sfx_VoidSorcererImplosion_Release puis python tools/audio/export_ogg.py (graine = CRC32 de l'id)",
+      "licence": "Création originale (synthèse procédurale locale, tools/audio/synth.py ; CTR-PI-03, RG-AUD-04 ; aucune banque, aucune voix)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Sfx_Placeholder_Blip",
+      "mesures": {
+        "duree_s": 2.2,
+        "pic_dbfs": -3.1,
+        "rms_dbfs": -18.41,
+        "boucle": false,
+        "format": "ogg vorbis mono 44100 Hz"
+      }
+    },
+    {
+      "id": "UB_Sfx_VoidSorcererSpawn_Rift",
+      "type": "audio",
+      "fichier": "assets/export/audio/UB_Sfx_VoidSorcererSpawn_Rift.ogg",
+      "source": "studio",
+      "agent": "AG-07",
+      "tache": "T-016",
+      "prompt_ou_script": "python tools/audio/synth.py --only UB_Sfx_VoidSorcererSpawn_Rift puis python tools/audio/export_ogg.py (graine = CRC32 de l'id)",
+      "licence": "Création originale (synthèse procédurale locale, tools/audio/synth.py ; CTR-PI-03, RG-AUD-04 ; aucune banque, aucune voix)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Sfx_Placeholder_Silent",
+      "mesures": {
+        "duree_s": 1.5,
+        "pic_dbfs": -2.85,
+        "rms_dbfs": -17.24,
+        "boucle": false,
+        "format": "ogg vorbis mono 44100 Hz"
+      }
+    },
+    {
+      "id": "UB_Sfx_VoidSorcererDeath_Default",
+      "type": "audio",
+      "fichier": "assets/export/audio/UB_Sfx_VoidSorcererDeath_Default.ogg",
+      "source": "studio",
+      "agent": "AG-07",
+      "tache": "T-016",
+      "prompt_ou_script": "python tools/audio/synth.py --only UB_Sfx_VoidSorcererDeath_Default puis python tools/audio/export_ogg.py (graine = CRC32 de l'id)",
+      "licence": "Création originale (synthèse procédurale locale, tools/audio/synth.py ; CTR-PI-03, RG-AUD-04 ; aucune banque, aucune voix)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Sfx_Placeholder_Silent",
+      "mesures": {
+        "duree_s": 1.5,
+        "pic_dbfs": -2.75,
+        "rms_dbfs": -18.47,
+        "boucle": false,
+        "format": "ogg vorbis mono 44100 Hz"
+      }
+    },
+    {
+      "id": "UB_Icon_Placeholder_Default",
+      "type": "image",
+      "fichier": null,
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "Aucun fichier : repli PH-I (texte) ou carre gris ; visuel de reference non expose (cf. UB_Icon_Placeholder_Preview dans les apercus)",
+      "licence": "Sans objet (aucun contenu)",
+      "statut": "placeholder",
+      "roblox_asset_id": null,
+      "placeholder": null,
+      "mesures": {}
+    },
+    {
+      "id": "UB_Texture_Placeholder_Default",
+      "type": "texture",
+      "fichier": null,
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "Aucun fichier : couleurs du corps R6 par defaut (torse bleu marine, jambes kaki, bras couleur peau ; Void Sorcerer : anthracite, mains blanches)",
+      "licence": "Sans objet (couleurs du corps R6)",
+      "statut": "placeholder",
+      "roblox_asset_id": null,
+      "placeholder": null,
+      "mesures": {}
+    },
+    {
+      "id": "UB_Icon_Menu_Fighters",
+      "type": "image",
+      "fichier": "assets/export/image/UB_Icon_Menu_Fighters.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; glyphe blanc, deux silhouettes de combattants",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 256,
+        "hauteur": 256
+      }
+    },
+    {
+      "id": "UB_Icon_Menu_Cosmetics",
+      "type": "image",
+      "fichier": "assets/export/image/UB_Icon_Menu_Cosmetics.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; glyphe blanc, t-shirt a etoile",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 256,
+        "hauteur": 256
+      }
+    },
+    {
+      "id": "UB_Icon_Menu_Shop",
+      "type": "image",
+      "fichier": "assets/export/image/UB_Icon_Menu_Shop.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; glyphe blanc, sac de boutique",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 256,
+        "hauteur": 256
+      }
+    },
+    {
+      "id": "UB_Icon_Menu_Profile",
+      "type": "image",
+      "fichier": "assets/export/image/UB_Icon_Menu_Profile.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; glyphe blanc, buste",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 256,
+        "hauteur": 256
+      }
+    },
+    {
+      "id": "UB_Icon_Menu_Settings",
+      "type": "image",
+      "fichier": "assets/export/image/UB_Icon_Menu_Settings.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; glyphe blanc, engrenage",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 256,
+        "hauteur": 256
+      }
+    },
+    {
+      "id": "UB_Icon_Menu_Supporter",
+      "type": "image",
+      "fichier": "assets/export/image/UB_Icon_Menu_Supporter.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; glyphe blanc, coeur avec etoile",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 256,
+        "hauteur": 256
+      }
+    },
+    {
+      "id": "UB_Icon_Menu_Training",
+      "type": "image",
+      "fichier": "assets/export/image/UB_Icon_Menu_Training.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; glyphe blanc, mannequin d'entrainement",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 256,
+        "hauteur": 256
+      }
+    },
+    {
+      "id": "UB_Icon_Action_Attack",
+      "type": "image",
+      "fichier": "assets/export/image/UB_Icon_Action_Attack.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; glyphe blanc, poing",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 256,
+        "hauteur": 256
+      }
+    },
+    {
+      "id": "UB_Icon_Action_Heavy",
+      "type": "image",
+      "fichier": "assets/export/image/UB_Icon_Action_Heavy.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; glyphe blanc, poing avec eclat d'impact",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 256,
+        "hauteur": 256
+      }
+    },
+    {
+      "id": "UB_Icon_Action_Guard",
+      "type": "image",
+      "fichier": "assets/export/image/UB_Icon_Action_Guard.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; glyphe blanc, bouclier",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 256,
+        "hauteur": 256
+      }
+    },
+    {
+      "id": "UB_Icon_Action_Dash",
+      "type": "image",
+      "fichier": "assets/export/image/UB_Icon_Action_Dash.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; glyphe blanc, silhouette avec traînees",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 256,
+        "hauteur": 256
+      }
+    },
+    {
+      "id": "UB_Icon_Action_Jump",
+      "type": "image",
+      "fichier": "assets/export/image/UB_Icon_Action_Jump.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; glyphe blanc, fleche haut sur trait de sol",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 256,
+        "hauteur": 256
+      }
+    },
+    {
+      "id": "UB_Icon_Action_Run",
+      "type": "image",
+      "fichier": "assets/export/image/UB_Icon_Action_Run.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; glyphe blanc, silhouette qui court",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 256,
+        "hauteur": 256
+      }
+    },
+    {
+      "id": "UB_Icon_Action_Target",
+      "type": "image",
+      "fichier": "assets/export/image/UB_Icon_Action_Target.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; glyphe blanc, viseur en losange",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 256,
+        "hauteur": 256
+      }
+    },
+    {
+      "id": "UB_Icon_Action_Ultimate",
+      "type": "image",
+      "fichier": "assets/export/image/UB_Icon_Action_Ultimate.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; glyphe blanc, etoile eclatee",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 256,
+        "hauteur": 256
+      }
+    },
+    {
+      "id": "UB_Icon_Action_Close",
+      "type": "image",
+      "fichier": "assets/export/image/UB_Icon_Action_Close.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; glyphe blanc, croix",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 256,
+        "hauteur": 256
+      }
+    },
+    {
+      "id": "UB_Icon_Dash_Offensive",
+      "type": "image",
+      "fichier": "assets/export/image/UB_Icon_Dash_Offensive.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; glyphe blanc, chevron avant",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 64,
+        "hauteur": 64
+      }
+    },
+    {
+      "id": "UB_Icon_Dash_Defensive",
+      "type": "image",
+      "fichier": "assets/export/image/UB_Icon_Dash_Defensive.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; glyphe blanc, chevron arriere",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 64,
+        "hauteur": 64
+      }
+    },
+    {
+      "id": "UB_Icon_Dash_Lateral",
+      "type": "image",
+      "fichier": "assets/export/image/UB_Icon_Dash_Lateral.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; glyphe blanc, double fleche laterale",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 64,
+        "hauteur": 64
+      }
+    },
+    {
+      "id": "UB_Icon_Status_Warning",
+      "type": "image",
+      "fichier": "assets/export/image/UB_Icon_Status_Warning.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; glyphe blanc, triangle d'avertissement",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 128,
+        "hauteur": 128
+      }
+    },
+    {
+      "id": "UB_Icon_Status_Info",
+      "type": "image",
+      "fichier": "assets/export/image/UB_Icon_Status_Info.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; glyphe blanc, cercle i",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 128,
+        "hauteur": 128
+      }
+    },
+    {
+      "id": "UB_Icon_Status_Check",
+      "type": "image",
+      "fichier": "assets/export/image/UB_Icon_Status_Check.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; glyphe blanc, coche",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 128,
+        "hauteur": 128
+      }
+    },
+    {
+      "id": "UB_Icon_Status_Lock",
+      "type": "image",
+      "fichier": "assets/export/image/UB_Icon_Status_Lock.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; glyphe blanc, cadenas",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 128,
+        "hauteur": 128
+      }
+    },
+    {
+      "id": "UB_Icon_Status_Star",
+      "type": "image",
+      "fichier": "assets/export/image/UB_Icon_Status_Star.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; glyphe blanc, etoile pleine",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 64,
+        "hauteur": 64
+      }
+    },
+    {
+      "id": "UB_Icon_Status_Crown",
+      "type": "image",
+      "fichier": "assets/export/image/UB_Icon_Status_Crown.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; glyphe blanc, couronne",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 128,
+        "hauteur": 128
+      }
+    },
+    {
+      "id": "UB_Icon_Feed_KO",
+      "type": "image",
+      "fichier": "assets/export/image/UB_Icon_Feed_KO.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; glyphe blanc, deux lames croisees",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 64,
+        "hauteur": 64
+      }
+    },
+    {
+      "id": "UB_Icon_Currency_Shards",
+      "type": "image",
+      "fichier": "assets/export/image/UB_Icon_Currency_Shards.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; glyphe blanc, eclat de cristal",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 64,
+        "hauteur": 64
+      }
+    },
+    {
+      "id": "UB_Icon_Disc_Free",
+      "type": "image",
+      "fichier": "assets/export/image/UB_Icon_Disc_Free.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; glyphe blanc, fleche vers le bas dans un cercle",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 128,
+        "hauteur": 128
+      }
+    },
+    {
+      "id": "UB_Icon_Disc_Waiting",
+      "type": "image",
+      "fichier": "assets/export/image/UB_Icon_Disc_Waiting.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; glyphe blanc, sablier",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 128,
+        "hauteur": 128
+      }
+    },
+    {
+      "id": "UB_Icon_Disc_Countdown",
+      "type": "image",
+      "fichier": "assets/export/image/UB_Icon_Disc_Countdown.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; glyphe blanc, chronometre",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 128,
+        "hauteur": 128
+      }
+    },
+    {
+      "id": "UB_Icon_Disc_ArenaWait",
+      "type": "image",
+      "fichier": "assets/export/image/UB_Icon_Disc_ArenaWait.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; glyphe blanc, trois points",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 128,
+        "hauteur": 128
+      }
+    },
+    {
+      "id": "UB_Icon_Disc_Launch",
+      "type": "image",
+      "fichier": "assets/export/image/UB_Icon_Disc_Launch.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; glyphe blanc, eclair",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 128,
+        "hauteur": 128
+      }
+    },
+    {
+      "id": "UB_UI_LockOn_Diamond",
+      "type": "image",
+      "fichier": "assets/export/image/UB_UI_LockOn_Diamond.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; losange blanc de cible verrouillee (teinte par ImageColor3)",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 128,
+        "hauteur": 128
+      }
+    },
+    {
+      "id": "UB_UI_Spinner_Default",
+      "type": "image",
+      "fichier": "assets/export/image/UB_UI_Spinner_Default.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; arc blanc 270 degres",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 128,
+        "hauteur": 128
+      }
+    },
+    {
+      "id": "UB_UI_Cooldown_HalfMask",
+      "type": "image",
+      "fichier": "assets/export/image/UB_UI_Cooldown_HalfMask.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; demi-disque blanc (moitie gauche)",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 256,
+        "hauteur": 256
+      }
+    },
+    {
+      "id": "UB_UI_TouchButton_Base",
+      "type": "image",
+      "fichier": "assets/export/image/UB_UI_TouchButton_Base.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; disque blanc, contour 6 px, degrade radial",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 256,
+        "hauteur": 256
+      }
+    },
+    {
+      "id": "UB_UI_Glow_Ultimate",
+      "type": "image",
+      "fichier": "assets/export/image/UB_UI_Glow_Ultimate.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; halo radial blanc vers transparent",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 256,
+        "hauteur": 256
+      }
+    },
+    {
+      "id": "UB_UI_Focus_Ring",
+      "type": "image",
+      "fichier": "assets/export/image/UB_UI_Focus_Ring.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; anneau carre arrondi 9-slice SliceCenter (32,32,96,96)",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 128,
+        "hauteur": 128
+      }
+    },
+    {
+      "id": "UB_UI_Panel_Base",
+      "type": "image",
+      "fichier": "assets/export/image/UB_UI_Panel_Base.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; rectangle arrondi rayon 24 blanc, 9-slice SliceCenter (32,32,96,96)",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 128,
+        "hauteur": 128
+      }
+    },
+    {
+      "id": "UB_UI_RoundBar_Pip",
+      "type": "image",
+      "fichier": "assets/export/image/UB_UI_RoundBar_Pip.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; pastille blanche arrondie de la barre de rounds",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 64,
+        "hauteur": 64
+      }
+    },
+    {
+      "id": "UB_Icon_RubberBrawler_Ability1",
+      "type": "image",
+      "fichier": "assets/export/image/UB_Icon_RubberBrawler_Ability1.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; icone de capacite en couleur, fond integre, contenu dans le cercle inscrit a 85 %",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 256,
+        "hauteur": 256
+      }
+    },
+    {
+      "id": "UB_Icon_RubberBrawler_Ability2",
+      "type": "image",
+      "fichier": "assets/export/image/UB_Icon_RubberBrawler_Ability2.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; icone de capacite en couleur, fond integre, contenu dans le cercle inscrit a 85 %",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 256,
+        "hauteur": 256
+      }
+    },
+    {
+      "id": "UB_Icon_RubberBrawler_Ability3",
+      "type": "image",
+      "fichier": "assets/export/image/UB_Icon_RubberBrawler_Ability3.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; icone de capacite en couleur, fond integre, contenu dans le cercle inscrit a 85 %",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 256,
+        "hauteur": 256
+      }
+    },
+    {
+      "id": "UB_Icon_RubberBrawler_Ability4",
+      "type": "image",
+      "fichier": "assets/export/image/UB_Icon_RubberBrawler_Ability4.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; icone de capacite en couleur, fond integre, contenu dans le cercle inscrit a 85 %",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 256,
+        "hauteur": 256
+      }
+    },
+    {
+      "id": "UB_Icon_RubberBrawler_Ultimate",
+      "type": "image",
+      "fichier": "assets/export/image/UB_Icon_RubberBrawler_Ultimate.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; icone de capacite en couleur, fond integre, contenu dans le cercle inscrit a 85 %",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 256,
+        "hauteur": 256
+      }
+    },
+    {
+      "id": "UB_Icon_VoidSorcerer_Ability1",
+      "type": "image",
+      "fichier": "assets/export/image/UB_Icon_VoidSorcerer_Ability1.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; icone de capacite en couleur, fond integre, contenu dans le cercle inscrit a 85 %",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 256,
+        "hauteur": 256
+      }
+    },
+    {
+      "id": "UB_Icon_VoidSorcerer_Ability2",
+      "type": "image",
+      "fichier": "assets/export/image/UB_Icon_VoidSorcerer_Ability2.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; icone de capacite en couleur, fond integre, contenu dans le cercle inscrit a 85 %",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 256,
+        "hauteur": 256
+      }
+    },
+    {
+      "id": "UB_Icon_VoidSorcerer_Ability3",
+      "type": "image",
+      "fichier": "assets/export/image/UB_Icon_VoidSorcerer_Ability3.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; icone de capacite en couleur, fond integre, contenu dans le cercle inscrit a 85 %",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 256,
+        "hauteur": 256
+      }
+    },
+    {
+      "id": "UB_Icon_VoidSorcerer_Ability4",
+      "type": "image",
+      "fichier": "assets/export/image/UB_Icon_VoidSorcerer_Ability4.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; icone de capacite en couleur, fond integre, contenu dans le cercle inscrit a 85 %",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 256,
+        "hauteur": 256
+      }
+    },
+    {
+      "id": "UB_Icon_VoidSorcerer_Ultimate",
+      "type": "image",
+      "fichier": "assets/export/image/UB_Icon_VoidSorcerer_Ultimate.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; icone de capacite en couleur, fond integre, contenu dans le cercle inscrit a 85 %",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 256,
+        "hauteur": 256
+      }
+    },
+    {
+      "id": "UB_UI_Portrait_RubberBrawler",
+      "type": "image",
+      "fichier": "assets/export/image/UB_UI_Portrait_RubberBrawler.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; buste stylise, bonnet orange, debardeur marine, regard a droite, fond sombre degrade",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 512,
+        "hauteur": 512
+      }
+    },
+    {
+      "id": "UB_UI_Portrait_VoidSorcerer",
+      "type": "image",
+      "fichier": "assets/export/image/UB_UI_Portrait_VoidSorcerer.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; buste stylise, manteau anthracite a etoiles, yeux cyan, regard a droite",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 512,
+        "hauteur": 512
+      }
+    },
+    {
+      "id": "UB_UI_Portrait_ShadeLord",
+      "type": "image",
+      "fichier": "assets/export/image/UB_UI_Portrait_ShadeLord.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; silhouette noire sur fond sombre (bientot)",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 512,
+        "hauteur": 512
+      }
+    },
+    {
+      "id": "UB_UI_Supporter_Preview",
+      "type": "image",
+      "fichier": "assets/export/image/UB_UI_Supporter_Preview.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; avatar R6 generique, aura doree, bandeau de titre vierge (sans texte)",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 1024,
+        "hauteur": 512
+      }
+    },
+    {
+      "id": "UB_UI_Banner_Mvp",
+      "type": "image",
+      "fichier": "assets/export/image/UB_UI_Banner_Mvp.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; bandeau dore horizontal, centre vide",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 1024,
+        "hauteur": 256
+      }
+    },
+    {
+      "id": "UB_UI_Logo_Main",
+      "type": "image",
+      "fichier": "assets/export/image/UB_UI_Logo_Main.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; logo texte et embleme, transparent",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 1024,
+        "hauteur": 512
+      }
+    },
+    {
+      "id": "UB_UI_Loading_Background",
+      "type": "image",
+      "fichier": "assets/export/image/UB_UI_Loading_Background.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; cite-arene au coucher du soleil low-poly, zone centrale calme",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Icon_Placeholder_Default",
+      "mesures": {
+        "largeur": 1024,
+        "hauteur": 576
+      }
+    },
+    {
+      "id": "UB_Texture_RubberBrawlerShirt_Default",
+      "type": "texture",
+      "fichier": "assets/export/texture/UB_Texture_RubberBrawlerShirt_Default.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; texture de vetement R6, gabarit 585x559 (positions des faces a verifier dans Studio)",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Texture_Placeholder_Default",
+      "mesures": {
+        "largeur": 585,
+        "hauteur": 559
+      }
+    },
+    {
+      "id": "UB_Texture_RubberBrawlerPants_Default",
+      "type": "texture",
+      "fichier": "assets/export/texture/UB_Texture_RubberBrawlerPants_Default.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; texture de vetement R6, gabarit 585x559 (positions des faces a verifier dans Studio)",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Texture_Placeholder_Default",
+      "mesures": {
+        "largeur": 585,
+        "hauteur": 559
+      }
+    },
+    {
+      "id": "UB_Texture_VoidSorcererShirt_Default",
+      "type": "texture",
+      "fichier": "assets/export/texture/UB_Texture_VoidSorcererShirt_Default.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; texture de vetement R6, gabarit 585x559 (positions des faces a verifier dans Studio)",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Texture_Placeholder_Default",
+      "mesures": {
+        "largeur": 585,
+        "hauteur": 559
+      }
+    },
+    {
+      "id": "UB_Texture_VoidSorcererPants_Default",
+      "type": "texture",
+      "fichier": "assets/export/texture/UB_Texture_VoidSorcererPants_Default.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; texture de vetement R6, gabarit 585x559 (positions des faces a verifier dans Studio)",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Texture_Placeholder_Default",
+      "mesures": {
+        "largeur": 585,
+        "hauteur": 559
+      }
+    },
+    {
+      "id": "UB_Image_ConceptRubberBrawler_Main",
+      "type": "image",
+      "fichier": "assets/source/concept/UB_Image_ConceptRubberBrawler_Main.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; concept visuel de reference (jamais importe dans le jeu), prompt: dessin vectoriel D-12",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "produit",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Image_Placeholder_Default",
+      "mesures": {
+        "largeur": 1024,
+        "hauteur": 512
+      }
+    },
+    {
+      "id": "UB_Image_ConceptVoidSorcerer_Main",
+      "type": "image",
+      "fichier": "assets/source/concept/UB_Image_ConceptVoidSorcerer_Main.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; concept visuel de reference (jamais importe dans le jeu), prompt: dessin vectoriel D-12",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "produit",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Image_Placeholder_Default",
+      "mesures": {
+        "largeur": 1024,
+        "hauteur": 512
+      }
+    },
+    {
+      "id": "UB_Image_ConceptArena_Main",
+      "type": "image",
+      "fichier": "assets/source/concept/UB_Image_ConceptArena_Main.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; concept visuel de reference (jamais importe dans le jeu), prompt: dessin vectoriel D-12",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "produit",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Image_Placeholder_Default",
+      "mesures": {
+        "largeur": 1024,
+        "hauteur": 576
+      }
+    },
+    {
+      "id": "UB_Image_ConceptStyle_Palette",
+      "type": "image",
+      "fichier": "assets/source/concept/UB_Image_ConceptStyle_Palette.png",
+      "source": "studio",
+      "agent": "AG-14",
+      "tache": "T-017",
+      "prompt_ou_script": "python tools/images/ub_images.py (seed 1712) ; concept visuel de reference (jamais importe dans le jeu), prompt: dessin vectoriel D-12",
+      "licence": "Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe",
+      "statut": "produit",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Image_Placeholder_Default",
+      "mesures": {
+        "largeur": 1024,
+        "hauteur": 512
+      }
     }
   ]
 }

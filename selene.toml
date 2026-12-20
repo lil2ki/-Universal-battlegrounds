@@ -1,0 +1,5 @@
+std = "roblox"
+
+[lints]
+# Les modules purs utilisent require par chaîne ("./Module"), compris par Roblox et Lune.
+incorrect_standard_library_use = "warn"

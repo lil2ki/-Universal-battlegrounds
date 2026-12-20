@@ -1,0 +1,912 @@
+{
+ "UB_Anim_CommonGrabbed_Default": {
+  "boucle": true,
+  "duree_fbx_s": 0.5,
+  "duree_s": 0.5,
+  "frames": 30,
+  "marqueurs": [],
+  "priorite_roblox": "Action3",
+  "taille_octets": 69932
+ },
+ "UB_Anim_CommonGuardBreak_Default": {
+  "boucle": true,
+  "duree_fbx_s": 1.5,
+  "duree_s": 1.5,
+  "frames": 90,
+  "marqueurs": [
+   [
+    0,
+    "Impact"
+   ]
+  ],
+  "priorite_roblox": "Action2",
+  "taille_octets": 92636
+ },
+ "UB_Anim_CommonHitReact_Back": {
+  "boucle": false,
+  "duree_fbx_s": 0.45,
+  "duree_s": 0.45,
+  "frames": 27,
+  "marqueurs": [
+   [
+    0,
+    "Impact"
+   ],
+   [
+    27,
+    "RecoveryEnd"
+   ]
+  ],
+  "priorite_roblox": "Action2",
+  "taille_octets": 68044
+ },
+ "UB_Anim_CommonHitReact_Front": {
+  "boucle": false,
+  "duree_fbx_s": 0.45,
+  "duree_s": 0.45,
+  "frames": 27,
+  "marqueurs": [
+   [
+    0,
+    "Impact"
+   ],
+   [
+    27,
+    "RecoveryEnd"
+   ]
+  ],
+  "priorite_roblox": "Action2",
+  "taille_octets": 68044
+ },
+ "UB_Anim_CommonKnockback_Default": {
+  "boucle": true,
+  "duree_fbx_s": 0.3,
+  "duree_s": 0.3,
+  "frames": 18,
+  "marqueurs": [],
+  "priorite_roblox": "Action2",
+  "taille_octets": 62380
+ },
+ "UB_Anim_CommonWakeUp_Default": {
+  "boucle": false,
+  "duree_fbx_s": 0.4,
+  "duree_s": 0.4,
+  "frames": 24,
+  "marqueurs": [
+   [
+    0,
+    "Start"
+   ],
+   [
+    24,
+    "RecoveryEnd"
+   ]
+  ],
+  "priorite_roblox": "Action2",
+  "taille_octets": 66156
+ },
+ "UB_Anim_MvpVictoryPose_Default": {
+  "boucle": false,
+  "duree_fbx_s": 5.0,
+  "duree_s": 5.0,
+  "frames": 300,
+  "marqueurs": [
+   [
+    30,
+    "PoseReached"
+   ],
+   [
+    300,
+    "End"
+   ]
+  ],
+  "priorite_roblox": "Action4",
+  "taille_octets": 153260
+ },
+ "UB_Anim_RubberBrawlerColossusFist_Cast": {
+  "boucle": false,
+  "duree_fbx_s": 0.6,
+  "duree_s": 0.6,
+  "frames": 36,
+  "marqueurs": [
+   [
+    36,
+    "Impact"
+   ]
+  ],
+  "priorite_roblox": "Action",
+  "taille_octets": 69420
+ },
+ "UB_Anim_RubberBrawlerColossusFist_Caster": {
+  "boucle": false,
+  "duree_fbx_s": 2.5,
+  "duree_s": 2.5,
+  "frames": 150,
+  "marqueurs": [
+   [
+    12,
+    "LaunchHit"
+   ],
+   [
+    24,
+    "FistForms"
+   ],
+   [
+    84,
+    "Slam"
+   ],
+   [
+    114,
+    "Impact"
+   ],
+   [
+    150,
+    "End"
+   ]
+  ],
+  "priorite_roblox": "Action3",
+  "taille_octets": 109868
+ },
+ "UB_Anim_RubberBrawlerColossusFist_Victim": {
+  "boucle": false,
+  "duree_fbx_s": 2.5,
+  "duree_s": 2.5,
+  "frames": 150,
+  "marqueurs": [
+   [
+    12,
+    "Launched"
+   ],
+   [
+    84,
+    "Slam"
+   ],
+   [
+    114,
+    "Impact"
+   ],
+   [
+    150,
+    "End"
+   ]
+  ],
+  "priorite_roblox": "Action4",
+  "taille_octets": 116412
+ },
+ "UB_Anim_RubberBrawlerColossusFist_Whiff": {
+  "boucle": false,
+  "duree_fbx_s": 1.0,
+  "duree_s": 1.0,
+  "frames": 60,
+  "marqueurs": [
+   [
+    6,
+    "Impact"
+   ],
+   [
+    60,
+    "RecoveryEnd"
+   ]
+  ],
+  "priorite_roblox": "Action",
+  "taille_octets": 80348
+ },
+ "UB_Anim_RubberBrawlerDash_Defensive": {
+  "boucle": false,
+  "duree_fbx_s": 0.3,
+  "duree_s": 0.3,
+  "frames": 18,
+  "marqueurs": [
+   [
+    4,
+    "Launch"
+   ],
+   [
+    18,
+    "RecoveryEnd"
+   ]
+  ],
+  "priorite_roblox": "Movement",
+  "taille_octets": 62380
+ },
+ "UB_Anim_RubberBrawlerDash_Lateral": {
+  "boucle": false,
+  "duree_fbx_s": 0.25,
+  "duree_s": 0.25,
+  "frames": 15,
+  "marqueurs": [
+   [
+    5,
+    "Launch"
+   ],
+   [
+    15,
+    "RecoveryEnd"
+   ]
+  ],
+  "priorite_roblox": "Movement",
+  "taille_octets": 62124
+ },
+ "UB_Anim_RubberBrawlerDash_Offensive": {
+  "boucle": false,
+  "duree_fbx_s": 0.35,
+  "duree_s": 0.35,
+  "frames": 21,
+  "marqueurs": [
+   [
+    6,
+    "Launch"
+   ],
+   [
+    21,
+    "RecoveryEnd"
+   ]
+  ],
+  "priorite_roblox": "Movement",
+  "taille_octets": 64268
+ },
+ "UB_Anim_RubberBrawlerDeath_Default": {
+  "boucle": false,
+  "duree_fbx_s": 1.5,
+  "duree_s": 1.5,
+  "frames": 90,
+  "marqueurs": [
+   [
+    90,
+    "End"
+   ]
+  ],
+  "priorite_roblox": "Action4",
+  "taille_octets": 91036
+ },
+ "UB_Anim_RubberBrawlerElasticGrapple_Cast": {
+  "boucle": false,
+  "duree_fbx_s": 0.4,
+  "duree_s": 0.4,
+  "frames": 24,
+  "marqueurs": [
+   [
+    24,
+    "Impact"
+   ]
+  ],
+  "priorite_roblox": "Action",
+  "taille_octets": 66156
+ },
+ "UB_Anim_RubberBrawlerElasticGrapple_Headbutt": {
+  "boucle": false,
+  "duree_fbx_s": 0.2,
+  "duree_s": 0.2,
+  "frames": 12,
+  "marqueurs": [
+   [
+    6,
+    "Impact"
+   ],
+   [
+    12,
+    "RecoveryEnd"
+   ]
+  ],
+  "priorite_roblox": "Action",
+  "taille_octets": 59852
+ },
+ "UB_Anim_RubberBrawlerElasticGrapple_Pull": {
+  "boucle": false,
+  "duree_fbx_s": 0.25,
+  "duree_s": 0.25,
+  "frames": 15,
+  "marqueurs": [
+   [
+    15,
+    "PullEnd"
+   ]
+  ],
+  "priorite_roblox": "Action",
+  "taille_octets": 62124
+ },
+ "UB_Anim_RubberBrawlerGuard_Idle": {
+  "boucle": true,
+  "duree_fbx_s": 1.0,
+  "duree_s": 1.0,
+  "frames": 60,
+  "marqueurs": [],
+  "priorite_roblox": "Action",
+  "taille_octets": 76732
+ },
+ "UB_Anim_RubberBrawlerHeavy_Strike": {
+  "boucle": false,
+  "duree_fbx_s": 1.0,
+  "duree_s": 1.0,
+  "frames": 60,
+  "marqueurs": [
+   [
+    27,
+    "Impact"
+   ],
+   [
+    36,
+    "ActiveEnd"
+   ],
+   [
+    60,
+    "RecoveryEnd"
+   ]
+  ],
+  "priorite_roblox": "Action",
+  "taille_octets": 80092
+ },
+ "UB_Anim_RubberBrawlerM1_Hit1": {
+  "boucle": false,
+  "duree_fbx_s": 0.35,
+  "duree_s": 0.35,
+  "frames": 21,
+  "marqueurs": [
+   [
+    6,
+    "Impact"
+   ],
+   [
+    12,
+    "ActiveEnd"
+   ],
+   [
+    21,
+    "RecoveryEnd"
+   ]
+  ],
+  "priorite_roblox": "Action",
+  "taille_octets": 64268
+ },
+ "UB_Anim_RubberBrawlerM1_Hit2": {
+  "boucle": false,
+  "duree_fbx_s": 0.35,
+  "duree_s": 0.35,
+  "frames": 21,
+  "marqueurs": [
+   [
+    6,
+    "Impact"
+   ],
+   [
+    12,
+    "ActiveEnd"
+   ],
+   [
+    21,
+    "RecoveryEnd"
+   ]
+  ],
+  "priorite_roblox": "Action",
+  "taille_octets": 64268
+ },
+ "UB_Anim_RubberBrawlerM1_Hit3": {
+  "boucle": false,
+  "duree_fbx_s": 0.35,
+  "duree_s": 0.35,
+  "frames": 21,
+  "marqueurs": [
+   [
+    6,
+    "Impact"
+   ],
+   [
+    12,
+    "ActiveEnd"
+   ],
+   [
+    21,
+    "RecoveryEnd"
+   ]
+  ],
+  "priorite_roblox": "Action",
+  "taille_octets": 64268
+ },
+ "UB_Anim_RubberBrawlerM1_Hit4": {
+  "boucle": false,
+  "duree_fbx_s": 0.35,
+  "duree_s": 0.35,
+  "frames": 21,
+  "marqueurs": [
+   [
+    6,
+    "Impact"
+   ],
+   [
+    12,
+    "ActiveEnd"
+   ],
+   [
+    21,
+    "RecoveryEnd"
+   ]
+  ],
+  "priorite_roblox": "Action",
+  "taille_octets": 64268
+ },
+ "UB_Anim_RubberBrawlerMeteorSpring_Air": {
+  "boucle": false,
+  "duree_fbx_s": 0.5,
+  "duree_s": 0.5,
+  "frames": 30,
+  "marqueurs": [
+   [
+    30,
+    "Land"
+   ]
+  ],
+  "priorite_roblox": "Action",
+  "taille_octets": 69932
+ },
+ "UB_Anim_RubberBrawlerMeteorSpring_Crouch": {
+  "boucle": false,
+  "duree_fbx_s": 0.5,
+  "duree_s": 0.5,
+  "frames": 30,
+  "marqueurs": [
+   [
+    30,
+    "Launch"
+   ]
+  ],
+  "priorite_roblox": "Action",
+  "taille_octets": 69932
+ },
+ "UB_Anim_RubberBrawlerMeteorSpring_Land": {
+  "boucle": false,
+  "duree_fbx_s": 0.3,
+  "duree_s": 0.3,
+  "frames": 18,
+  "marqueurs": [
+   [
+    0,
+    "Impact"
+   ],
+   [
+    18,
+    "RecoveryEnd"
+   ]
+  ],
+  "priorite_roblox": "Action",
+  "taille_octets": 62380
+ },
+ "UB_Anim_RubberBrawlerSlingFist_Cast": {
+  "boucle": false,
+  "duree_fbx_s": 0.8,
+  "duree_s": 0.8,
+  "frames": 48,
+  "marqueurs": [
+   [
+    21,
+    "Impact"
+   ],
+   [
+    36,
+    "ActiveEnd"
+   ],
+   [
+    48,
+    "RecoveryEnd"
+   ]
+  ],
+  "priorite_roblox": "Action",
+  "taille_octets": 75436
+ },
+ "UB_Anim_RubberBrawlerSpawn_Default": {
+  "boucle": false,
+  "duree_fbx_s": 1.5,
+  "duree_s": 1.5,
+  "frames": 90,
+  "marqueurs": [
+   [
+    90,
+    "End"
+   ]
+  ],
+  "priorite_roblox": "Action4",
+  "taille_octets": 88940
+ },
+ "UB_Anim_RubberBrawlerSpringBarrage_End": {
+  "boucle": false,
+  "duree_fbx_s": 0.15,
+  "duree_s": 0.15,
+  "frames": 9,
+  "marqueurs": [
+   [
+    9,
+    "RecoveryEnd"
+   ]
+  ],
+  "priorite_roblox": "Action",
+  "taille_octets": 57580
+ },
+ "UB_Anim_RubberBrawlerSpringBarrage_Loop": {
+  "boucle": true,
+  "duree_fbx_s": 0.15,
+  "duree_s": 0.15,
+  "frames": 9,
+  "marqueurs": [
+   [
+    0,
+    "Hit"
+   ],
+   [
+    4,
+    "Hit"
+   ]
+  ],
+  "priorite_roblox": "Action",
+  "taille_octets": 57580
+ },
+ "UB_Anim_RubberBrawlerSpringBarrage_Start": {
+  "boucle": false,
+  "duree_fbx_s": 0.35,
+  "duree_s": 0.35,
+  "frames": 21,
+  "marqueurs": [
+   [
+    21,
+    "LoopStart"
+   ]
+  ],
+  "priorite_roblox": "Action",
+  "taille_octets": 64268
+ },
+ "UB_Anim_VoidSorcererDash_Defensive": {
+  "boucle": false,
+  "duree_fbx_s": 0.3,
+  "duree_s": 0.3,
+  "frames": 18,
+  "marqueurs": [
+   [
+    5,
+    "Vanish"
+   ],
+   [
+    18,
+    "RecoveryEnd"
+   ]
+  ],
+  "priorite_roblox": "Movement",
+  "taille_octets": 62380
+ },
+ "UB_Anim_VoidSorcererDash_Lateral": {
+  "boucle": false,
+  "duree_fbx_s": 0.2167,
+  "duree_s": 0.2167,
+  "frames": 13,
+  "marqueurs": [
+   [
+    5,
+    "Vanish"
+   ],
+   [
+    13,
+    "RecoveryEnd"
+   ]
+  ],
+  "priorite_roblox": "Movement",
+  "taille_octets": 60604
+ },
+ "UB_Anim_VoidSorcererDash_Offensive": {
+  "boucle": false,
+  "duree_fbx_s": 0.35,
+  "duree_s": 0.35,
+  "frames": 21,
+  "marqueurs": [
+   [
+    6,
+    "Vanish"
+   ],
+   [
+    21,
+    "RecoveryEnd"
+   ]
+  ],
+  "priorite_roblox": "Movement",
+  "taille_octets": 64268
+ },
+ "UB_Anim_VoidSorcererDeath_Default": {
+  "boucle": false,
+  "duree_fbx_s": 1.5,
+  "duree_s": 1.5,
+  "frames": 90,
+  "marqueurs": [
+   [
+    90,
+    "End"
+   ]
+  ],
+  "priorite_roblox": "Action4",
+  "taille_octets": 91036
+ },
+ "UB_Anim_VoidSorcererFracture_Cast": {
+  "boucle": false,
+  "duree_fbx_s": 0.8,
+  "duree_s": 0.8,
+  "frames": 48,
+  "marqueurs": [
+   [
+    24,
+    "Impact"
+   ],
+   [
+    48,
+    "RecoveryEnd"
+   ]
+  ],
+  "priorite_roblox": "Action",
+  "taille_octets": 73068
+ },
+ "UB_Anim_VoidSorcererGuard_Idle": {
+  "boucle": true,
+  "duree_fbx_s": 1.0,
+  "duree_s": 1.0,
+  "frames": 60,
+  "marqueurs": [],
+  "priorite_roblox": "Action",
+  "taille_octets": 75036
+ },
+ "UB_Anim_VoidSorcererHeavy_Strike": {
+  "boucle": false,
+  "duree_fbx_s": 1.0,
+  "duree_s": 1.0,
+  "frames": 60,
+  "marqueurs": [
+   [
+    27,
+    "Impact"
+   ],
+   [
+    36,
+    "ActiveEnd"
+   ],
+   [
+    60,
+    "RecoveryEnd"
+   ]
+  ],
+  "priorite_roblox": "Action",
+  "taille_octets": 79980
+ },
+ "UB_Anim_VoidSorcererImplosion_Cast": {
+  "boucle": false,
+  "duree_fbx_s": 0.8,
+  "duree_s": 0.8,
+  "frames": 48,
+  "marqueurs": [
+   [
+    48,
+    "Impact"
+   ]
+  ],
+  "priorite_roblox": "Action",
+  "taille_octets": 72396
+ },
+ "UB_Anim_VoidSorcererImplosion_Caster": {
+  "boucle": false,
+  "duree_fbx_s": 2.5,
+  "duree_s": 2.5,
+  "frames": 150,
+  "marqueurs": [
+   [
+    0,
+    "Start"
+   ],
+   [
+    30,
+    "Fold"
+   ],
+   [
+    108,
+    "Release"
+   ],
+   [
+    150,
+    "End"
+   ]
+  ],
+  "priorite_roblox": "Action3",
+  "taille_octets": 110476
+ },
+ "UB_Anim_VoidSorcererImplosion_Victim": {
+  "boucle": false,
+  "duree_fbx_s": 2.5,
+  "duree_s": 2.5,
+  "frames": 150,
+  "marqueurs": [
+   [
+    30,
+    "Fold"
+   ],
+   [
+    108,
+    "Release"
+   ],
+   [
+    150,
+    "End"
+   ]
+  ],
+  "priorite_roblox": "Action4",
+  "taille_octets": 115804
+ },
+ "UB_Anim_VoidSorcererImplosion_Whiff": {
+  "boucle": false,
+  "duree_fbx_s": 1.0,
+  "duree_s": 1.0,
+  "frames": 60,
+  "marqueurs": [
+   [
+    10,
+    "Impact"
+   ],
+   [
+    60,
+    "RecoveryEnd"
+   ]
+  ],
+  "priorite_roblox": "Action",
+  "taille_octets": 76860
+ },
+ "UB_Anim_VoidSorcererM1_Hit1": {
+  "boucle": false,
+  "duree_fbx_s": 0.35,
+  "duree_s": 0.35,
+  "frames": 21,
+  "marqueurs": [
+   [
+    6,
+    "Impact"
+   ],
+   [
+    12,
+    "ActiveEnd"
+   ],
+   [
+    21,
+    "RecoveryEnd"
+   ]
+  ],
+  "priorite_roblox": "Action",
+  "taille_octets": 64268
+ },
+ "UB_Anim_VoidSorcererM1_Hit2": {
+  "boucle": false,
+  "duree_fbx_s": 0.35,
+  "duree_s": 0.35,
+  "frames": 21,
+  "marqueurs": [
+   [
+    6,
+    "Impact"
+   ],
+   [
+    12,
+    "ActiveEnd"
+   ],
+   [
+    21,
+    "RecoveryEnd"
+   ]
+  ],
+  "priorite_roblox": "Action",
+  "taille_octets": 64268
+ },
+ "UB_Anim_VoidSorcererM1_Hit3": {
+  "boucle": false,
+  "duree_fbx_s": 0.35,
+  "duree_s": 0.35,
+  "frames": 21,
+  "marqueurs": [
+   [
+    6,
+    "Impact"
+   ],
+   [
+    12,
+    "ActiveEnd"
+   ],
+   [
+    21,
+    "RecoveryEnd"
+   ]
+  ],
+  "priorite_roblox": "Action",
+  "taille_octets": 64268
+ },
+ "UB_Anim_VoidSorcererM1_Hit4": {
+  "boucle": false,
+  "duree_fbx_s": 0.35,
+  "duree_s": 0.35,
+  "frames": 21,
+  "marqueurs": [
+   [
+    6,
+    "Impact"
+   ],
+   [
+    12,
+    "ActiveEnd"
+   ],
+   [
+    21,
+    "RecoveryEnd"
+   ]
+  ],
+  "priorite_roblox": "Action",
+  "taille_octets": 64268
+ },
+ "UB_Anim_VoidSorcererPullOrb_Cast": {
+  "boucle": false,
+  "duree_fbx_s": 0.6,
+  "duree_s": 0.6,
+  "frames": 36,
+  "marqueurs": [
+   [
+    21,
+    "Impact"
+   ],
+   [
+    36,
+    "RecoveryEnd"
+   ]
+  ],
+  "priorite_roblox": "Action",
+  "taille_octets": 69180
+ },
+ "UB_Anim_VoidSorcererRepulseWave_Cast": {
+  "boucle": false,
+  "duree_fbx_s": 0.6,
+  "duree_s": 0.6,
+  "frames": 36,
+  "marqueurs": [
+   [
+    18,
+    "Impact"
+   ],
+   [
+    24,
+    "ActiveEnd"
+   ],
+   [
+    36,
+    "RecoveryEnd"
+   ]
+  ],
+  "priorite_roblox": "Action",
+  "taille_octets": 67068
+ },
+ "UB_Anim_VoidSorcererSpawn_Default": {
+  "boucle": false,
+  "duree_fbx_s": 1.5,
+  "duree_s": 1.5,
+  "frames": 90,
+  "marqueurs": [
+   [
+    90,
+    "End"
+   ]
+  ],
+  "priorite_roblox": "Action4",
+  "taille_octets": 87180
+ },
+ "UB_Anim_VoidSorcererVoidStep_Cast": {
+  "boucle": false,
+  "duree_fbx_s": 0.3,
+  "duree_s": 0.3,
+  "frames": 18,
+  "marqueurs": [
+   [
+    9,
+    "Vanish"
+   ],
+   [
+    18,
+    "RecoveryEnd"
+   ]
+  ],
+  "priorite_roblox": "Action",
+  "taille_octets": 62380
+ }
+}

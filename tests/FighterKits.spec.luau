@@ -1,0 +1,956 @@
+--!strict
+-- T-010 : kits Rubber Brawler et Void Sorcerer, cadre d'ultime (FON-CHR-002, FON-CHR-003, FON-ULT-001).
+-- La doublure CombatApi s'appuie sur la VRAIE logique de combat de T-009 (Combat/Session) : états, cooldowns,
+-- garde, parade, anti-combo, jauge et journal sont ceux du serveur. Le monde (positions, sol, murs) est simulé.
+local Combat = require("../src/shared/Config/Combat")
+local Damage = require("../src/shared/Combat/Damage")
+local Fighters = require("../src/shared/Config/Fighters")
+local Runtime = require("../src/shared/Fighters/Runtime")
+local Session = require("../src/shared/Combat/Session")
+
+local DT = 1 / 60
+local EPS = 1e-6
+local ROOT_Y = Fighters.Tech.RootHeightAboveGround
+local FORWARD = { X = 0, Y = 0, Z = -1 }
+
+local function V(x: number, y: number, z: number): any
+	return { X = x, Y = y, Z = z }
+end
+
+local function deepCopy(value: any): any
+	if type(value) ~= "table" then
+		return value
+	end
+	local out = {}
+	for k, v in value do
+		out[k] = deepCopy(v)
+	end
+	return out
+end
+
+-- Murs : plans infinis x = at ou z = at.
+local function crossing(walls: { any }, a: any, b: any): number?
+	local best = nil
+	local length = math.sqrt((b.X - a.X) ^ 2 + (b.Y - a.Y) ^ 2 + (b.Z - a.Z) ^ 2)
+	for _, wall in walls do
+		local p, q = a[wall.axis], b[wall.axis]
+		if (p - wall.at) * (q - wall.at) < 0 then
+			local dist = (wall.at - p) / (q - p) * length
+			if best == nil or dist < best then
+				best = dist
+			end
+		end
+	end
+	return best
+end
+
+local function newWorld(config: any?): any
+	local w = {
+		now = 0,
+		pos = {},
+		look = {},
+		matches = {},
+		fighter = {},
+		walls = {},
+		holes = {},
+		air = {},
+		events = {},
+		motions = {},
+		pinned = {},
+	}
+	w.session = Session.new({
+		now = function()
+			return w.now
+		end,
+		position = function(key)
+			return w.pos[key]
+		end,
+		look = function(key)
+			return w.look[key] or FORWARD
+		end,
+		info = function(key)
+			return { matchId = w.matches[key] }
+		end,
+		lineOfSight = function(from, key)
+			return crossing(w.walls, from, w.pos[key]) == nil
+		end,
+		grounded = function(key)
+			return not w.air[key]
+		end,
+		log = function() end,
+	})
+	w.session.Motion:Connect(function(key, motion)
+		table.insert(w.motions, { key = key, motion = motion })
+	end)
+	local s = w.session
+	w.api = {
+		applyHit = function(a, target, spec)
+			return s:applyHit(a, target, spec)
+		end,
+		startAction = function(key, spec)
+			return s:startAction(key, spec)
+		end,
+		endAction = function(key, interrupted)
+			s:endAction(key, interrupted)
+		end,
+		setCinematic = function(key, active, partner, exit)
+			s:setCinematic(key, active, partner, exit)
+		end,
+		getState = function(key)
+			local f = s:get(key)
+			return if f then f.state else nil
+		end,
+		setAwakening = function(key, value)
+			s:setAwakening(key, value)
+		end,
+		setBackstab = function(key, untilT, mult)
+			s:setBackstab(key, untilT, mult)
+		end,
+		setInvulnerable = function(key, untilT)
+			s:setInvulnerable(key, untilT)
+		end,
+		isTarget = function(a, target)
+			return s:isTarget(a, target)
+		end,
+		now = function()
+			return w.now
+		end,
+	}
+	w.runtime = Runtime.new({
+		api = w.api,
+		config = config,
+		world = {
+			combatants = function()
+				return table.clone(s.order)
+			end,
+			position = function(key)
+				return w.pos[key]
+			end,
+			look = function(key)
+				return w.look[key] or FORWARD
+			end,
+			fighterId = function(key)
+				return w.fighter[key]
+			end,
+			grounded = function(key)
+				return not w.air[key]
+			end,
+			obstacle = function(from, to)
+				return crossing(w.walls, from, to)
+			end,
+			lineOfSight = function(from, key)
+				return crossing(w.walls, from, w.pos[key]) == nil
+			end,
+			groundBelow = function(pos, maxDrop)
+				for _, hole in w.holes do
+					if math.abs(pos.X - hole.X) <= hole.R and math.abs(pos.Z - hole.Z) <= hole.R then
+						return nil
+					end
+				end
+				local drop = pos.Y - ROOT_Y
+				if drop > maxDrop or drop < -Fighters.Tech.GroundProbeUp then
+					return nil
+				end
+				return 0
+			end,
+			moveTo = function(key, pos, look)
+				w.pos[key] = pos
+				if look then
+					w.look[key] = look
+				end
+			end,
+			setPinned = function(key, pinned)
+				w.pinned[key] = pinned
+			end,
+			emit = function(key, event, data)
+				table.insert(w.events, { key = key, event = event, data = data, at = w.now })
+			end,
+			log = function() end,
+		},
+	})
+	return w
+end
+
+local function addFighter(w: any, key: string, fighterId: string, x: number, z: number, opts: any?)
+	w.pos[key] = V(x, ROOT_Y, z)
+	w.look[key] = (opts and opts.look) or FORWARD
+	w.fighter[key] = fighterId
+	w.matches[key] = opts and opts.match
+	w.session:add(key, { isDummy = opts and opts.dummy })
+end
+
+local function run(w: any, duration: number)
+	local steps = math.floor(duration / DT + 0.5)
+	for _ = 1, steps do
+		w.now += DT
+		w.session:step()
+		w.runtime:step()
+	end
+end
+
+local function hp(w: any, key: string): number
+	return w.session:get(key).hp
+end
+
+local function state(w: any, key: string): string
+	return w.session:get(key).state
+end
+
+local function firstEvent(w: any, name: string): any
+	for _, e in w.events do
+		if e.event == name then
+			return e
+		end
+	end
+	return nil
+end
+
+local function journalFor(w: any, attackId: string): { any }
+	local out = {}
+	for _, entry in w.session:getJournal() do
+		if entry.attackId == attackId then
+			table.insert(out, entry)
+		end
+	end
+	return out
+end
+
+local function near(a: number, b: number, tol: number): boolean
+	return math.abs(a - b) <= tol
+end
+
+-- Duel en match (deux joueurs) : gains d'Éveil réels.
+local function duel(fighterA: string, fighterB: string, distance: number): any
+	local w = newWorld()
+	addFighter(w, "A", fighterA, 0, 0, { match = "m" })
+	addFighter(w, "B", fighterB, 0, -distance, { match = "m", look = V(0, 0, 1) })
+	return w
+end
+
+local function vsDummy(fighterId: string, x: number, z: number, look: any?): any
+	local w = newWorld()
+	addFighter(w, "A", fighterId, 0, 0)
+	addFighter(w, "D", "RubberBrawler", x, z, { dummy = true, look = look or V(0, 0, 1) })
+	return w
+end
+
+local function cast(w: any, key: string, slot: string, aim: any?, point: any?): (boolean, string?)
+	return w.runtime:cast(key, slot, { aim = aim or FORWARD, point = point, seq = 1 })
+end
+
+-- Chaîne de M1 jouée comme un joueur : le M1 suivant est envoyé une cadence (démarrage + actif + récupération)
+-- après le DÉBUT RÉEL du précédent. Le hit-stop (FON-CBT-005) décale ce début : un rythme fixe de 0,35 s
+-- enverrait le 4e M1 trop tôt (refus « m1_interval », ServerMinInterval). Même assistant que T-009 (combo).
+local function m1Chain(w: any, key: string, hits: number)
+	local cadence = Combat.M1.Startup + Combat.M1.Active + Combat.M1.Recovery
+	local f = w.session:get(key)
+	local sent = 1
+	assert(w.session:intentM1(key, sent), "M1 1 accepté")
+	local sentFor = nil
+	local limit = w.now + hits * (cadence + Combat.M1.EndLag)
+	while sent < hits and w.now < limit do
+		run(w, DT)
+		local last = f.m1.lastStartAt
+		if last ~= sentFor and w.now - last >= cadence - EPS then
+			sentFor = last
+			sent += 1
+			w.session:intentM1(key, sent)
+		end
+	end
+end
+
+return function(t: any)
+	local RB = Fighters.Kits.RubberBrawler
+	local VS = Fighters.Kits.VoidSorcerer
+
+	-- Cadre commun (FON-CHR-001, RG-CHR-07) -------------------------------------------------------------------
+
+	t.test("RG-CHR-07 : cooldown et état vérifiés par le serveur ; slot inconnu refusé", function()
+		local w = vsDummy("RubberBrawler", 0, -10)
+		t.ok((cast(w, "A", "Ability1")), "1re Poing Fronde acceptée")
+		local ok, reason = cast(w, "A", "Ability2")
+		t.ok(not ok and reason == "state", "pendant l'action : " .. tostring(reason))
+		run(w, 1.0)
+		ok, reason = cast(w, "A", "Ability1")
+		t.ok(not ok and reason == "cooldown", "cooldown : " .. tostring(reason))
+		ok, reason = cast(w, "A", "Ability9")
+		t.ok(not ok and reason == "unknown_slot", tostring(reason))
+		run(w, RB.Abilities.Ability1.Cooldown)
+		t.ok((cast(w, "A", "Ability1")), "après le cooldown")
+		-- UB_CdEnd_<slot> publié pour le HUD (T-012)
+		t.ok(w.session.published.A["Cooldown:Ability1"] ~= nil, "cooldown publié")
+	end)
+
+	t.test("RG-CHR-07 : capacité refusée en Stun ; au sol seulement si CanCastInAir = false", function()
+		local w = vsDummy("RubberBrawler", 0, -10)
+		w.air.A = true
+		local ok, reason = cast(w, "A", "Ability2")
+		t.ok(not ok and reason == "air", tostring(reason))
+		t.ok((cast(w, "A", "Ability1")), "Poing Fronde autorisé en l'air (CanCastInAir)")
+		local w2 = vsDummy("RubberBrawler", 0, -10)
+		w2.session:applyHit(nil, "A", { attackId = "Test", damage = 1, reaction = { Type = "Stun", Duration = 1 } })
+		ok, reason = cast(w2, "A", "Ability1")
+		t.ok(not ok and reason == "state", tostring(reason))
+	end)
+
+	t.test("CA-CHR-001-1 : combattant « Mannequin » créé uniquement par configuration, jouable", function()
+		local cfg = deepCopy(Fighters)
+		cfg.Roster.Mannequin = { Status = cfg.Tech.StatusActive, SpeedModifier = 1, M1DamageMultiplier = 1 }
+		local kit = deepCopy(cfg.Kits.VoidSorcerer)
+		kit.Abilities.Ability2.Id = "MannequinBurst"
+		kit.Abilities.Ability2.Damage = 5
+		cfg.Kits.Mannequin = kit
+		local w = newWorld(cfg)
+		addFighter(w, "A", "Mannequin", 0, 0)
+		addFighter(w, "D", "RubberBrawler", 0, -5, { dummy = true })
+		t.ok((cast(w, "A", "Ability2")), "capacité acceptée")
+		run(w, 0.5)
+		t.eq(hp(w, "D"), Combat.Health.Max - 5)
+		t.eq(#journalFor(w, "MannequinBurst"), 1)
+	end)
+
+	-- Rubber Brawler (FON-CHR-002) --------------------------------------------------------------------------------
+
+	t.test("TA-CHR-002-1 : Poing Fronde touche à 29 studs, pas à 31 ; 9 dégâts, knockback 12", function()
+		local w = vsDummy("RubberBrawler", 0, -29)
+		cast(w, "A", "Ability1")
+		run(w, 0.9)
+		t.eq(hp(w, "D"), Combat.Health.Max - RB.Abilities.Ability1.Damage)
+		local kb = w.motions[#w.motions]
+		t.ok(kb and kb.motion.kind == "Knockback" and kb.motion.distance == 12, "knockback de 12 studs")
+		local w2 = vsDummy("RubberBrawler", 0, -31)
+		cast(w2, "A", "Ability1")
+		run(w2, 0.9)
+		t.eq(hp(w2, "D"), Combat.Health.Max)
+	end)
+
+	t.test("Poing Fronde : s'arrête au premier obstacle ; une seule cible ; parable (lanceur en stun 1 s)", function()
+		local w = vsDummy("RubberBrawler", 0, -20)
+		table.insert(w.walls, { axis = "Z", at = -10 })
+		cast(w, "A", "Ability1")
+		run(w, 0.9)
+		t.eq(hp(w, "D"), Combat.Health.Max)
+		local w2 = vsDummy("RubberBrawler", 0, -20)
+		cast(w2, "A", "Ability1")
+		-- impact à 0,35 + 20/120 ≈ 0,517 s : garde levée 0,1 s avant
+		run(w2, 0.42)
+		w2.session:intentBlock("D", true, 0)
+		run(w2, 0.2)
+		t.eq(hp(w2, "D"), Combat.Health.Max)
+		t.eq(state(w2, "A"), "Stunned")
+	end)
+
+	t.test(
+		"Poing Fronde annulé par un coup reçu pendant l'activation (CancelOnHit = Activation), cooldown lancé",
+		function()
+			local w = vsDummy("RubberBrawler", 0, -20)
+			cast(w, "A", "Ability1")
+			run(w, 0.2)
+			w.session:applyHit(
+				nil,
+				"A",
+				{ attackId = "Test", damage = 1, reaction = { Type = "Stun", Duration = 0.3 } }
+			)
+			run(w, 0.8)
+			t.eq(hp(w, "D"), Combat.Health.Max)
+			t.ok(firstEvent(w, "Cancel") ~= nil, "annulation diffusée")
+			t.ok(w.session:get("A").cooldowns.Ability1 ~= nil, "cooldown démarré à l'interruption (RG-CHR-09)")
+		end
+	)
+
+	t.test("TA-CHR-002-2 : Rafale sur un Bloqueur : garde brisée au 4e coup, coups 5 à 8 pleins", function()
+		local w = vsDummy("RubberBrawler", 0, -5)
+		w.session:intentBlock("D", true, 0)
+		run(w, 0.5)
+		cast(w, "A", "Ability2")
+		local brokenAt = nil
+		w.session.Changed:Connect(function(key, field, value)
+			if key == "D" and field == "State" and value == "Stunned" and brokenAt == nil then
+				brokenAt = #journalFor(w, "SpringBarrage")
+			end
+		end)
+		run(w, 1.7)
+		local entries = journalFor(w, "SpringBarrage")
+		t.eq(#entries, 8)
+		t.eq(brokenAt, 4)
+		local total = 0
+		for index, entry in entries do
+			total += entry.final
+			t.eq(entry.blocked, index <= 4, "coup " .. index)
+		end
+		-- La spécification écrit 4 × 0,25 + 4 × 1,25 = 6,0 ; l'arrondi à 0,1 de FON-CBT-007 donne 0,3 et 1,3.
+		local tick = RB.Abilities.Ability2.DamagePerTick
+		local expected = 4 * Damage.round(tick * Combat.Guard.DamageMultiplier) + 4 * Damage.round(tick)
+		t.ok(near(total, expected, EPS), string.format("total %.2f, attendu %.2f", total, expected))
+		t.ok(near(Combat.Health.Max - hp(w, "D"), expected, EPS), "PV perdus = journal")
+	end)
+
+	t.test(
+		"Rafale : 8 coups non bloqués = 10 dégâts avant arrondi, stun maintenu, recul final de 8 studs",
+		function()
+			local w = vsDummy("RubberBrawler", 0, -5)
+			cast(w, "A", "Ability2")
+			local states = {}
+			for _ = 1, 90 do
+				run(w, DT)
+				if w.now > 0.4 and w.now < 1.35 then
+					states[state(w, "D")] = true
+				end
+			end
+			t.eq(#journalFor(w, "SpringBarrage"), 8)
+			t.ok(states.Neutral == nil, "jamais Neutre entre deux coups")
+			local last = w.motions[#w.motions]
+			t.ok(last and last.motion.distance == RB.Abilities.Ability2.FinalReaction.Distance, "recul final")
+		end
+	)
+
+	t.test("Rafale : un coup reçu à tout moment l'arrête (CancelOnHit = Whole)", function()
+		local w = vsDummy("RubberBrawler", 0, -5)
+		cast(w, "A", "Ability2")
+		run(w, 0.75) -- coups à 0,35 ; 0,50 ; 0,65
+		w.session:applyHit(nil, "A", { attackId = "Test", damage = 1, reaction = { Type = "Stun", Duration = 0.2 } })
+		run(w, 1.0)
+		t.eq(#journalFor(w, "SpringBarrage"), 3)
+	end)
+
+	t.test("CA-CHR-002-3 / TA-CBT-003-3 : le Grappin traverse la garde ; esquivé par l'invulnérabilité", function()
+		local w = vsDummy("RubberBrawler", 0, -20)
+		w.session:intentBlock("D", true, 0)
+		run(w, 0.5)
+		cast(w, "A", "Ability3")
+		run(w, 1.2)
+		t.eq(hp(w, "D"), Combat.Health.Max - RB.Abilities.Ability3.Damage)
+		t.ok(near(w.pos.D.Z, -RB.Abilities.Ability3.PullEndDistance, 0.01), "tiré à 2,5 studs devant le lanceur")
+		t.ok(not w.pinned.D, "cible libérée après le coup de tête")
+		local w2 = vsDummy("RubberBrawler", 0, -20)
+		cast(w2, "A", "Ability3")
+		run(w2, 0.45)
+		w2.session:setInvulnerable("D", w2.now + Combat.Hitbox.TradeWindow * 4) -- invulnérabilité du dash latéral
+		run(w2, 0.9)
+		t.eq(hp(w2, "D"), Combat.Health.Max)
+		t.ok(firstEvent(w2, "Retract") ~= nil, "bras rétractés")
+	end)
+
+	t.test("Grappin : sans effet sur une cible libérée (UngrabbableUntil), échec sur obstacle", function()
+		local w = vsDummy("RubberBrawler", 0, -10)
+		w.session:get("D").ungrabbableUntil = 10
+		cast(w, "A", "Ability3")
+		run(w, 1.2)
+		t.eq(hp(w, "D"), Combat.Health.Max)
+		local w2 = vsDummy("RubberBrawler", 0, -20)
+		table.insert(w2.walls, { axis = "Z", at = -10 })
+		cast(w2, "A", "Ability3")
+		run(w2, 1.2)
+		t.eq(hp(w2, "D"), Combat.Health.Max)
+	end)
+
+	t.test("TA-CHR-002-3 : Ressort Météore sur un mannequin à 30 studs : arrivée à 20 ± 1 studs", function()
+		local w = vsDummy("RubberBrawler", 0, -30)
+		cast(w, "A", "Ability4")
+		run(w, 1.4)
+		local moved = math.sqrt(w.pos.A.X ^ 2 + w.pos.A.Z ^ 2)
+		t.ok(near(moved, 20, 1), tostring(moved))
+		-- La cible est alors exactement au bord de la sphère (10 studs) : la limite n'est pas tranchée par les
+		-- documents (I-1 des preuves). Rayon vérifié de part et d'autre : à 29 studs (9 de l'impact) touchée,
+		-- à 31 studs (11 de l'impact) épargnée.
+		local radius = RB.Abilities.Ability4.Hitbox.Radius
+		local reach = RB.Abilities.Ability4.LeapMaxDistance
+		local wIn = vsDummy("RubberBrawler", 0, -(reach + radius - 1))
+		cast(wIn, "A", "Ability4")
+		run(wIn, 1.4)
+		t.eq(hp(wIn, "D"), Combat.Health.Max - RB.Abilities.Ability4.Damage, "9 studs de l'impact : touchée")
+		local wOut = vsDummy("RubberBrawler", 0, -(reach + radius + 1))
+		cast(wOut, "A", "Ability4")
+		run(wOut, 1.4)
+		t.eq(hp(wOut, "D"), Combat.Health.Max, "11 studs de l'impact : épargnée")
+	end)
+
+	t.test("Ressort Météore : cible à 15 studs -> atterrissage sur elle, 10 dégâts, ragdoll sans recul", function()
+		local w = vsDummy("RubberBrawler", 0, -15)
+		cast(w, "A", "Ability4")
+		run(w, 0.99)
+		t.eq(hp(w, "D"), Combat.Health.Max, "pas avant l'impact")
+		run(w, 0.1)
+		t.eq(hp(w, "D"), Combat.Health.Max - RB.Abilities.Ability4.Damage)
+		t.eq(state(w, "D"), "Ragdoll")
+		t.ok(not w.pinned.A, "lanceur libéré à l'atterrissage")
+		local w2 = vsDummy("RubberBrawler", 0, -30)
+		table.insert(w2.walls, { axis = "Z", at = -10 })
+		cast(w2, "A", "Ability4")
+		run(w2, 1.4)
+		t.ok(w2.pos.A.Z > -10, "arrêt devant l'obstacle (dernier point libre)")
+	end)
+
+	t.test(
+		"TA-CHR-002-4 : Poing Colosse : 17 studs à 30° -> touché, 30 dégâts ; 19 studs -> manqué, jauge 25",
+		function()
+			local r = math.rad(30)
+			local w = vsDummy("RubberBrawler", math.sin(r) * 17, -math.cos(r) * 17)
+			w.session:setAwakening("A", Combat.Awakening.Max)
+			t.ok((cast(w, "A", "Ultimate")), "ultime accepté")
+			run(w, 3.2)
+			t.eq(hp(w, "D"), Combat.Health.Max - RB.Ultimate.Damage)
+			t.eq(w.session:get("A").awakening, Combat.Awakening.AfterHit)
+			local w2 = vsDummy("RubberBrawler", 0, -19)
+			w2.session:setAwakening("A", Combat.Awakening.Max)
+			cast(w2, "A", "Ultimate")
+			run(w2, 1.0)
+			t.eq(hp(w2, "D"), Combat.Health.Max)
+			t.eq(w2.session:get("A").awakening, Combat.Awakening.AfterMiss)
+			t.ok(firstEvent(w2, "UltWhiff") ~= nil, "échec diffusé")
+			run(w2, 0.7)
+			t.eq(state(w2, "A"), "Neutral", "récupération d'1,0 s terminée")
+		end
+	)
+
+	t.test(
+		"TA-ULT-001-2 : dégâts exactement à la fin de la cinématique, pas avant ; cible relevée puis invulnérable",
+		function()
+			local w = vsDummy("RubberBrawler", 0, -10)
+			w.session:setAwakening("A", Combat.Awakening.Max)
+			cast(w, "A", "Ultimate")
+			run(w, RB.Ultimate.Activation + 0.05)
+			t.eq(state(w, "A"), "Cinematic")
+			t.eq(state(w, "D"), "Cinematic")
+			run(w, RB.Ultimate.CinematicDuration - 0.15)
+			t.eq(hp(w, "D"), Combat.Health.Max, "aucun dégât pendant la cinématique")
+			run(w, 0.2)
+			t.eq(hp(w, "D"), Combat.Health.Max - RB.Ultimate.Damage)
+			t.eq(state(w, "D"), "GettingUp")
+			t.eq(state(w, "A"), "Neutral")
+			t.ok(near(w.pos.D.Z, -RB.Ultimate.VictimEndOffsetForward, 0.01), "cible posée 6 studs devant")
+			t.ok(not w.pinned.A and not w.pinned.D, "libérés")
+		end
+	)
+
+	t.test("TA-ULT-001-1 : ultime annulé par un M1 pendant l'activation : jauge 25, aucune cinématique", function()
+		local w = duel("RubberBrawler", "RubberBrawler", 3)
+		w.session:setAwakening("A", Combat.Awakening.Max)
+		t.ok((cast(w, "A", "Ultimate")), "ultime accepté")
+		run(w, 0.1)
+		w.look.B = V(0, 0, 1)
+		t.ok((w.session:intentM1("B", 1)), "M1 de B")
+		run(w, 0.8)
+		t.eq(w.session:get("A").awakening, Combat.Awakening.AfterMiss)
+		t.ok(firstEvent(w, "UltCinematic") == nil, "pas de cinématique")
+		t.ok(firstEvent(w, "Cancel") ~= nil, "annulation diffusée")
+	end)
+
+	t.test("FON-ULT-001 A1 : plusieurs cibles -> la plus proche en cinématique, les autres 10 dégâts", function()
+		local w = vsDummy("RubberBrawler", 0, -6)
+		addFighter(w, "E", "RubberBrawler", 2, -12, { dummy = true })
+		w.session:setAwakening("A", Combat.Awakening.Max)
+		cast(w, "A", "Ultimate")
+		run(w, 0.7)
+		t.eq(state(w, "D"), "Cinematic")
+		t.eq(hp(w, "E"), Combat.Health.Max - Combat.Ultimate.SecondaryTargetDamage)
+	end)
+
+	t.test("CA-ULT-001-1 : un tiers ne touche pas les participants de la cinématique", function()
+		local w = vsDummy("RubberBrawler", 0, -6)
+		addFighter(w, "E", "VoidSorcerer", 6, -6, { dummy = true })
+		w.session:setAwakening("A", Combat.Awakening.Max)
+		cast(w, "A", "Ultimate")
+		run(w, 0.7)
+		local result = w.session:applyHit("E", "D", { attackId = "Test", damage = 5 })
+		t.eq(result.outcome, "ignored")
+		result = w.session:applyHit("E", "A", { attackId = "Test", damage = 5 })
+		t.eq(result.outcome, "ignored")
+	end)
+
+	t.test(
+		"FON-ULT-001 A3 : deux ultimes qui se touchent : le premier lancé s'applique, l'autre récupère 100",
+		function()
+			local w = duel("VoidSorcerer", "RubberBrawler", 6)
+			w.session:setAwakening("A", Combat.Awakening.Max)
+			w.session:setAwakening("B", Combat.Awakening.Max)
+			t.ok((cast(w, "A", "Ultimate")), "Implosion de A (0,8 s)")
+			run(w, 0.1)
+			t.ok((cast(w, "B", "Ultimate", V(0, 0, 1))), "Poing Colosse de B (0,6 s), lancé après")
+			run(w, 0.65) -- B évalue à 0,70 s : conflit, A s'applique à 0,80 s
+			t.eq(w.session:get("B").awakening, Combat.Awakening.Max)
+			run(w, 0.1)
+			t.eq(state(w, "B"), "Cinematic")
+			t.eq(state(w, "A"), "Cinematic")
+		end
+	)
+
+	t.test("RB-C1 / RB-C3 : M1 × 4 = 14 dégâts ; Grappin puis M1 × 4 -> libération anti-combo", function()
+		local w = vsDummy("RubberBrawler", 0, -3)
+		local releasedC1 = false
+		w.session.Fx:Connect(function(key, kind)
+			if key == "D" and kind == "Release" then
+				releasedC1 = true
+			end
+		end)
+		m1Chain(w, "A", 4)
+		run(w, 0.3)
+		t.eq(hp(w, "D"), Combat.Health.Max - 14)
+		t.eq(#journalFor(w, "M1_4"), 1, "finisher porté")
+		run(w, 2.5)
+		t.ok(not releasedC1, "RB-C1 : pas de libération")
+		local w2 = vsDummy("RubberBrawler", 0, -10)
+		local released = false
+		w2.session.Fx:Connect(function(key, kind)
+			if key == "D" and kind == "Release" then
+				released = true
+			end
+		end)
+		cast(w2, "A", "Ability3")
+		run(w2, RB.Abilities.Ability3.Duration)
+		while state(w2, "A") ~= "Neutral" and w2.now < 2 do
+			run(w2, DT)
+		end
+		m1Chain(w2, "A", 4)
+		run(w2, 2.0)
+		t.ok(released, "libération (RG-CBT-18) atteinte pendant le combo")
+	end)
+
+	t.test(
+		"RB-C2 : M1 × 3 -> Rafale (annulation de récupération) : 9 + 10 avant atténuation, coups 7 à 11 atténués",
+		function()
+			local w = vsDummy("RubberBrawler", 0, -3)
+			local released = false
+			w.session.Fx:Connect(function(key, kind)
+				if key == "D" and kind == "Release" then
+					released = true
+				end
+			end)
+			m1Chain(w, "A", 3)
+			local accepted, from = false, nil
+			while not accepted and w.now < 3 do
+				run(w, DT)
+				if #journalFor(w, "M1_3") == 1 then
+					local before = state(w, "A")
+					accepted = (cast(w, "A", "Ability2"))
+					if accepted then
+						from = before
+					end
+				end
+			end
+			t.ok(accepted, "Rafale acceptée après le 3e M1")
+			t.eq(from, "AttackRecovery", "lancée depuis la récupération du M1 (IC-08)")
+			run(w, RB.Abilities.Ability2.Duration + 0.1)
+			local entries = w.session:getJournal()
+			t.eq(#entries, 11, "3 M1 + 8 coups de Rafale")
+			local ac = Combat.AntiCombo
+			local base = 0
+			for index, entry in entries do
+				base += entry.base
+				local mult = 1
+				if index >= ac.AttenuationStartHit then
+					mult = math.max(ac.AttenuationMin, 1 - (index - ac.AttenuationStartHit + 1) * ac.AttenuationStep)
+				end
+				t.ok(
+					near(entry.final, Damage.round(entry.base * mult), EPS),
+					string.format("coup %d : %.2f", index, entry.final)
+				)
+			end
+			t.ok(near(base, 9 + 10, EPS), "base " .. base)
+			t.ok(not released, "temps bloqué < 3,0 s : pas de libération")
+		end
+	)
+
+	t.test("VS-C1 : Orbe (zone) -> M1 × 4 pendant l'attraction : libération anti-combo", function()
+		local w = vsDummy("VoidSorcerer", 0, -10)
+		local released = false
+		w.session.Fx:Connect(function(key, kind)
+			if key == "D" and kind == "Release" then
+				released = true
+			end
+		end)
+		cast(w, "A", "Ability1")
+		while firstEvent(w, "Zone") == nil and w.now < 2 do
+			run(w, DT)
+		end
+		t.ok(firstEvent(w, "Zone") ~= nil, "zone sur la cible")
+		while state(w, "A") ~= "Neutral" and w.now < 3 do
+			run(w, DT)
+		end
+		-- Le lanceur marche jusqu'à la cible (10 -> 3 studs à WalkSpeed) avant le 1er M1 (I-2 des preuves).
+		local gap = w.pos.A.Z - w.pos.D.Z - 3
+		run(w, gap / Combat.Movement.WalkSpeed)
+		w.pos.A = V(w.pos.D.X, ROOT_Y, w.pos.D.Z + 3)
+		w.look.A = FORWARD
+		m1Chain(w, "A", 4)
+		run(w, 2.0)
+		t.ok(released, "libération (RG-CBT-18)")
+	end)
+
+	t.test("VS-C3 : Onde -> la cible redevient libre 0,65 s après l'impact (pas de vrai combo)", function()
+		local w = vsDummy("VoidSorcerer", 0, -6)
+		cast(w, "A", "Ability2")
+		while #journalFor(w, "RepulseWave") == 0 and w.now < 1 do
+			run(w, DT)
+		end
+		local impact = journalFor(w, "RepulseWave")[1].t
+		local reaction = VS.Abilities.Ability2.Reaction
+		local free = impact + reaction.Duration + reaction.StunAfter
+		while w.now < free - 0.05 do
+			run(w, DT)
+		end
+		t.ok(state(w, "D") ~= "Neutral", "encore bloquée avant 0,65 s : " .. state(w, "D"))
+		while w.now < free + VS.Abilities.Ability2.HitStop + 0.05 do
+			run(w, DT)
+		end
+		t.eq(state(w, "D"), "Neutral", "libre (hit-stop compris)")
+	end)
+
+	t.test(
+		"RB-C4 : Ressort Météore puis M1 × 4 dans la fenêtre anti-re-ragdoll : flinch au lieu du ragdoll",
+		function()
+			local w = vsDummy("RubberBrawler", 0, -15)
+			cast(w, "A", "Ability4")
+			-- impact à 1,00 s, ragdoll, relevé, puis invulnérabilité de relevé (le dash offensif du combo la couvre) :
+			-- le 1er M1 part quand la cible redevient touchable.
+			local meteor = RB.Abilities.Ability4
+			local r = Combat.Reactions
+			run(
+				w,
+				meteor.Activation
+					+ meteor.LeapAirTime
+					+ meteor.Reaction.Duration
+					+ r.WakeUpDuration
+					+ r.WakeUpInvulnerability
+					+ DT
+			)
+			w.pos.A = V(0, ROOT_Y, w.pos.D.Z + 3)
+			w.look.A = FORWARD
+			m1Chain(w, "A", 4)
+			run(w, 0.2)
+			t.eq(#journalFor(w, "M1_1"), 1, "coup 1 porté (cible touchable)")
+			t.eq(#journalFor(w, "M1_4"), 1, "finisher porté")
+			t.ok(w.now < w.session:get("D").antiRagdollUntil, "finisher dans la fenêtre anti-re-ragdoll")
+			t.ok(state(w, "D") ~= "Ragdoll", "pas de nouveau ragdoll : " .. state(w, "D"))
+		end
+	)
+
+	-- Void Sorcerer (FON-CHR-003) ---------------------------------------------------------------------------------
+
+	t.test("TA-CHR-003-1 : Orbe sur un mannequin à 40 studs : zone à 0,89 ± 0,05 s, 6 dégâts au total", function()
+		local w = vsDummy("VoidSorcerer", 0, -40)
+		cast(w, "A", "Ability1")
+		run(w, 3.0)
+		local launch = firstEvent(w, "Projectile")
+		local zone = firstEvent(w, "Zone")
+		t.ok(launch and zone, "projectile et zone")
+		t.ok(near(zone.at - launch.at, 40 / VS.Abilities.Ability1.ProjectileSpeed, 0.05), tostring(zone.at - launch.at))
+		t.eq(hp(w, "D"), Combat.Health.Max - 6)
+		local damage = 0
+		for _, entry in w.session:getJournal() do
+			damage += entry.final
+		end
+		t.eq(damage, 6, "journal = PV perdus (maintiens à 0 dégât)")
+	end)
+
+	t.test(
+		"CA-CHR-003-1 : une cible en garde dans l'Orbe est attirée au centre, sans stun, garde −25 une fois",
+		function()
+			-- Cible à 6 studs du bout de course (40 studs), hors de la ligne du projectile (rayon 2) : la zone naît en
+			-- fin de course et la contient (rayon 8).
+			local orb = VS.Abilities.Ability1
+			local w = vsDummy("VoidSorcerer", 6, -orb.ProjectileMaxRange, V(0, 0, 1))
+			w.session:intentBlock("D", true, 0)
+			cast(w, "A", "Ability1")
+			local stunned = false
+			for _ = 1, math.floor(3.0 / DT + 0.5) do
+				run(w, DT)
+				if state(w, "D") == "Stunned" then
+					stunned = true
+				end
+			end
+			local zone = firstEvent(w, "Zone")
+			t.ok(zone ~= nil, "zone créée (fin de course)")
+			t.ok(near(zone.data.position.Z, -orb.ProjectileMaxRange, 0.01), "zone en fin de course")
+			t.ok(not stunned, "jamais en stun pendant la zone")
+			local dx = w.pos.D.X - zone.data.position.X
+			local dz = w.pos.D.Z - zone.data.position.Z
+			t.ok(math.sqrt(dx * dx + dz * dz) < 6 - 1, "rapprochée du centre")
+			t.eq(state(w, "D"), "Blocking")
+			t.eq(w.session:get("D").guard < Combat.Guard.Max, true)
+		end
+	)
+
+	t.test(
+		"TA-CHR-003-2 : Onde : recul de 22 studs ; parée par une garde levée 0,15 s avant -> lanceur en stun 1,0 s",
+		function()
+			local w = vsDummy("VoidSorcerer", 0, -6)
+			cast(w, "A", "Ability2")
+			run(w, 0.4)
+			t.eq(hp(w, "D"), Combat.Health.Max - VS.Abilities.Ability2.Damage)
+			local kb = w.motions[#w.motions]
+			t.ok(kb and near(kb.motion.distance, 22, 3), "recul 22")
+			local w2 = vsDummy("VoidSorcerer", 0, -6)
+			cast(w2, "A", "Ability2")
+			run(w2, VS.Abilities.Ability2.Activation - 0.15)
+			w2.session:intentBlock("D", true, 0)
+			run(w2, 0.17)
+			t.eq(hp(w2, "D"), Combat.Health.Max)
+			t.eq(state(w2, "A"), "Stunned")
+			local stunEnd = w2.session:get("A").stateEnd
+			t.ok(near(stunEnd - w2.now, Combat.Parry.AttackerStun, 0.05), "stun de 1,0 s")
+		end
+	)
+
+	t.test(
+		"TA-CHR-003-3 : Pas du Néant en terrain dégagé : 30 ± 0,5 studs ; bonus de dos expiré après 1,0 s",
+		function()
+			local w = vsDummy("VoidSorcerer", 0, -60)
+			cast(w, "A", "Ability3")
+			run(w, 0.35)
+			t.ok(near(-w.pos.A.Z, 30, 0.5), tostring(w.pos.A.Z))
+			t.ok(firstEvent(w, "Backstab") == nil, "pas de bonus loin de la cible")
+			-- bonus de dos : arrivée à ≤ 4 studs dans le dos, M1 après la fenêtre -> dégâts normaux
+			local w2 = vsDummy("VoidSorcerer", 0, -32, FORWARD)
+			cast(w2, "A", "Ability3")
+			run(w2, 0.35)
+			t.ok(firstEvent(w2, "Backstab") ~= nil, "bonus accordé")
+			run(w2, 1.0)
+			w2.look.A = FORWARD
+			w2.pos.A = V(0, ROOT_Y, w2.pos.D.Z + 2)
+			w2.session:intentM1("A", 1)
+			run(w2, 0.3)
+			t.eq(hp(w2, "D"), Combat.Health.Max - Combat.M1.Damage[1])
+		end
+	)
+
+	t.test("VS-C2 : Pas du Néant dans le dos puis M1 × 4 : coup 1 = 4,5 ; total 15,5", function()
+		local w = vsDummy("VoidSorcerer", 0, -32, FORWARD)
+		cast(w, "A", "Ability3")
+		run(w, 0.35)
+		w.look.A = FORWARD
+		m1Chain(w, "A", 4)
+		run(w, 0.2)
+		local m1 = {}
+		for _, entry in w.session:getJournal() do
+			table.insert(m1, entry.final)
+		end
+		t.eq(m1[1], 4.5)
+		t.ok(near(Combat.Health.Max - hp(w, "D"), 15.5, EPS), tostring(Combat.Health.Max - hp(w, "D")))
+	end)
+
+	t.test("CA-CHR-003-2 : Pas du Néant contre un mur : devant le mur, jamais dedans (20 essais)", function()
+		for trial = 1, 20 do
+			local w = vsDummy("VoidSorcerer", 50, 50)
+			local wallAt = -(trial + 2)
+			table.insert(w.walls, { axis = "Z", at = wallAt })
+			cast(w, "A", "Ability3")
+			run(w, 0.35)
+			t.ok(w.pos.A.Z >= wallAt + VS.Abilities.Ability3.WallMargin - EPS, "essai " .. trial)
+		end
+		-- vide devant : dernier point posé au sol
+		local w = vsDummy("VoidSorcerer", 50, 50)
+		table.insert(w.holes, { X = 0, Z = -25, R = 6 })
+		cast(w, "A", "Ability3")
+		run(w, 0.35)
+		t.ok(-w.pos.A.Z <= 19 + EPS, "recul hors du vide : " .. tostring(w.pos.A.Z))
+	end)
+
+	t.test("TA-CHR-003-4 : Fracture : marquage diffusé à 0,40 s ; cible sortie avant 1,20 s non touchée", function()
+		local w = vsDummy("VoidSorcerer", 0, -12)
+		cast(w, "A", "Ability4", FORWARD, V(0, ROOT_Y, -12))
+		run(w, 0.5)
+		local marking = firstEvent(w, "Marking")
+		t.ok(marking and near(marking.at, 0.40, 0.02), "marquage à 0,40 s")
+		w.pos.D = V(0, ROOT_Y, -25)
+		run(w, 1.0)
+		t.eq(hp(w, "D"), Combat.Health.Max)
+		local w2 = vsDummy("VoidSorcerer", 0, -12)
+		cast(w2, "A", "Ability4", FORWARD, V(0, ROOT_Y, -40)) -- point ramené à 15 studs
+		run(w2, 1.25)
+		t.eq(hp(w2, "D"), Combat.Health.Max - VS.Abilities.Ability4.Damage)
+		t.eq(state(w2, "D"), "Ragdoll")
+	end)
+
+	t.test("Fracture : le marquage persiste si le lanceur est touché après l'activation", function()
+		local w = vsDummy("VoidSorcerer", 0, -10)
+		cast(w, "A", "Ability4", FORWARD, V(0, ROOT_Y, -10))
+		run(w, 0.5)
+		w.session:applyHit(nil, "A", { attackId = "Test", damage = 1, reaction = { Type = "Stun", Duration = 0.5 } })
+		run(w, 0.8)
+		t.eq(hp(w, "D"), Combat.Health.Max - VS.Abilities.Ability4.Damage)
+	end)
+
+	t.test("VS-C4 : Fracture puis M1 sur la cible en ragdoll : 50 % des dégâts, ragdoll non prolongé", function()
+		local w = vsDummy("VoidSorcerer", 0, -10)
+		cast(w, "A", "Ability4", FORWARD, V(0, ROOT_Y, -10))
+		run(w, 1.25)
+		local ragdollEnd = w.session:get("D").stateEnd
+		w.pos.A = V(0, ROOT_Y, w.pos.D.Z + 3)
+		w.session:intentM1("A", 1)
+		run(w, 0.3)
+		local last = w.session:getJournal()
+		t.eq(last[#last].final, Combat.M1.Damage[1] * Combat.Reactions.RagdollDamageMultiplier)
+		t.ok(near(w.session:get("D").stateEnd, ragdollEnd, EPS), "fin du ragdoll inchangée")
+	end)
+
+	t.test("TA-CHR-003-5 : Implosion : la cible sort du cercle pendant l'activation -> manqué, jauge 25", function()
+		local w = vsDummy("VoidSorcerer", 0, -20)
+		w.session:setAwakening("A", Combat.Awakening.Max)
+		cast(w, "A", "Ultimate")
+		local castEvent = firstEvent(w, "Cast")
+		t.ok(
+			castEvent and castEvent.data.position and near(castEvent.data.position.Z, -20, EPS),
+			"point figé sur la cible"
+		)
+		t.ok(castEvent.data.radius == VS.Ultimate.Hitbox.Radius, "cercle diffusé dès t = 0 (CA-CHR-003-3)")
+		run(w, 0.4)
+		w.pos.D = V(16, ROOT_Y, -20) -- dash latéral de 16 studs
+		run(w, 0.5)
+		t.eq(hp(w, "D"), Combat.Health.Max)
+		t.eq(w.session:get("A").awakening, Combat.Awakening.AfterMiss)
+	end)
+
+	t.test("Implosion réussie : 30 dégâts à 3,30 s, cible posée au point de l'implosion", function()
+		local w = vsDummy("VoidSorcerer", 0, -20)
+		w.session:setAwakening("A", Combat.Awakening.Max)
+		cast(w, "A", "Ultimate")
+		run(w, 3.2)
+		t.eq(hp(w, "D"), Combat.Health.Max)
+		run(w, 0.15)
+		t.eq(hp(w, "D"), Combat.Health.Max - VS.Ultimate.Damage)
+		t.ok(near(w.pos.D.Z, -20, 0.01), "au point")
+	end)
+
+	t.test("FON-ULT-001 E1 : lanceur parti pendant la cinématique -> dégâts appliqués, cible libérée", function()
+		local w = vsDummy("VoidSorcerer", 0, -10)
+		w.session:setAwakening("A", Combat.Awakening.Max)
+		cast(w, "A", "Ultimate")
+		run(w, 1.0)
+		w.session:remove("A")
+		run(w, 0.1)
+		t.eq(hp(w, "D"), Combat.Health.Max - VS.Ultimate.Damage)
+		t.eq(state(w, "D"), "Neutral")
+		t.ok(not w.pinned.D, "cible libérée")
+	end)
+
+	t.test("Aucune capacité ne touche hors du match ni un joueur du hub (ciblage T-009)", function()
+		local w = newWorld()
+		addFighter(w, "A", "VoidSorcerer", 0, 0)
+		addFighter(w, "B", "RubberBrawler", 0, -5) -- joueur du hub, pas de match
+		cast(w, "A", "Ability2")
+		run(w, 0.5)
+		t.eq(hp(w, "B"), Combat.Health.Max)
+	end)
+	t.test(
+		"RG-PVP-01 (contrat T-011) : clearFor supprime orbe et marquage, coupe l'ultime sans toucher à la jauge",
+		function()
+			local w = vsDummy("VoidSorcerer", 0, -12)
+			cast(w, "A", "Ability4", FORWARD, V(0, ROOT_Y, -12))
+			run(w, VS.Abilities.Ability4.Activation + 0.05)
+			t.eq(#w.runtime:activeEffects(), 1, "marquage posé")
+			w.runtime:clearFor("A")
+			run(w, 1.0)
+			t.eq(#w.runtime:activeEffects(), 0)
+			t.eq(hp(w, "D"), Combat.Health.Max, "pas de rupture après la remise à zéro")
+			local w2 = vsDummy("VoidSorcerer", 0, -10)
+			w2.session:setAwakening("A", Combat.Awakening.Max)
+			cast(w2, "A", "Ultimate")
+			run(w2, 0.2)
+			w2.runtime:clearFor("A")
+			run(w2, 0.1)
+			t.eq(#w2.runtime:activeCasts(), 0)
+			t.eq(w2.session:get("A").awakening, Combat.Awakening.Max, "jauge conservée")
+		end
+	)
+end
