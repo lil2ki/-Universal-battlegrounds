@@ -31,6 +31,9 @@ return {
 		Preparation = 3, -- [EQ] FON-PVP-003
 		CeilingHeight = 80, -- [EQ] FON-HUB-004
 		CatchDepth = 40, -- [EQ-proposé] zone de rattrapage sous le sol (RG-HUB-09)
+		-- [EQ-proposé] S-03 (revue AG-10 de T-011) : marge (studs) autour du carré du sol et au-dessus du plafond ;
+		-- un membre du match au-delà est replacé dans l'arène et signalé (suspicion Teleport).
+		BoundsMargin = 6,
 		SpawnsPerTeam = 4, -- [EQ] FON-HUB-004 (2 × 4)
 		TeamSpawnDistance = 30, -- [EQ-proposé] distance du centre aux points d'une équipe
 		TeamSpawnSpacing = 6, -- [EQ-proposé]
@@ -116,6 +119,21 @@ return {
 		ReadyProbeInterval = 0.25, -- [EQ-proposé] client : test du sol de l'arène avant MatchClientReady
 		ReadyProbeDepth = 20, -- [EQ-proposé] studs sous le personnage
 		SpawnHeight = 4, -- [EQ-proposé] hauteur du HumanoidRootPart au-dessus du sol au placement
+		-- [EQ-proposé] S-02 (revue AG-10 de T-011) : attente maximale d'une fin de cinématique d'ultime quand le round
+		-- doit être résolu (KO ou fin du chrono) ; = plus longue CinematicDuration de Config.Fighters (2,5 s) + 2 s.
+		-- Au-delà, la sonde de cinématique est ignorée (journalisé). Contrôlé par tests/MatchSafety.
+		CinematicHoldMax = 4.5,
+		-- [EQ-proposé] S-02 : durée de vie maximale d'un match (chien de garde), depuis sa création. Au-delà : fin
+		-- forcée (nul), retour au hub et libération de l'arène. Pire cas normal : LoadWaitBeforeStart + MaxRounds ×
+		-- (Preparation + RoundDuration + CinematicHoldMax + RoundEndAnnounce) + Ceremony.MaxDuration + EndScreenDuration
+		-- = 5 + 5 × 99,5 + 8 + 10 = 520,5 s (contrôlé par tests/MatchSafety).
+		MatchMaxDuration = 540,
+	},
+
+	-- S-07 (décision AG-00 du 20/12/2026) : Players.CharacterAutoLoads = false ; MatchService décide seul de toutes
+	-- les réapparitions (arrivée, mort hors match, fin de round, retour au hub).
+	Respawn = {
+		OutOfMatchDelay = 3, -- [EQ-proposé] mort au hub, au Training ou en file (aligné sur la Fosse, FON-HUB-003)
 	},
 
 	-- Clés techniques de MatchService et MatchController (T-011, pas de valeur d'équilibrage).
@@ -141,6 +159,8 @@ return {
 			LongWait = "queue.long_wait",
 			NotReady = "queue.not_ready",
 		},
+		-- S-03 : signal de suspicion d'un membre du match hors de l'arène (CombatApi.Suspicion, fiche ADM).
+		BoundsSuspicion = { Category = "Teleport", Reason = "arena_bounds" }, -- catégorie de Config.Security.Points
 		CombatApiWait = 10, -- attente max de CombatApi au démarrage (s)
 		CharacterPartWait = 5, -- attente max du HumanoidRootPart d'un personnage (s)
 		LogPrefix = "[Match]",

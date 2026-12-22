@@ -2,8 +2,10 @@
 -- Match/MatchFlow : gestionnaire d'un match 1v1 (FON-PVP-003 à 006, FON-MVP-001/002 ; alpha-gameplay.md §7.3 à §8).
 -- Machine : Loading -> Preparation -> Fighting -> RoundEnd -> (Preparation | fin) -> MvpCeremony -> EndScreen -> Done.
 -- Reçoit un MatchContext (mode, joueurs, arène) et ne connaît ni les disques ni le hub (ENF-EVO-004). Pur : step()
--- renvoie des commandes que le service exécute (Event, Combat, Freeze, ResetRound, Ceremony, Log, Remove,
--- ReturnToHub, Release). Fin idempotente : drapeau `ended` posé avant tout calcul de gains (RG-PVP-10).
+-- renvoie des commandes que le service exécute (Match/Executor) : Event, Combat, Freeze, ClearAbilities, ResetRound,
+-- Ceremony, Log, Warn, Remove, ReturnToHub, Release. Fin idempotente : drapeau `ended` posé avant tout calcul de
+-- gains (RG-PVP-10). Bornes (S-02, revue AG-10 de T-011) : attente de cinématique limitée à Flow.CinematicHoldMax,
+-- et chien de garde Flow.MatchMaxDuration (fin forcée, retour au hub, arène libérée).
 
 local Mvp = require("./Mvp")
 local Rewards = require("./Rewards")
@@ -57,6 +59,9 @@ function MatchFlow.new(ctx: Context, rules: Rules, now: number)
 		fightStartedAt = nil :: number?,
 		pendingKO = {} :: { [number]: boolean },
 		lastRoundKO = {} :: { [number]: boolean },
+		holdSince = nil :: number?, -- S-02 : début de l'attente d'une fin de cinématique (round à résoudre)
+		warned = {} :: { [string]: boolean }, -- codes Warn déjà émis pendant ce round
+		forced = false, -- S-02 : fin forcée par le chien de garde
 		outbox = {} :: { Command },
 	}, MatchFlow)
 	for team, info in ctx.players do
@@ -211,6 +216,8 @@ function MatchFlow._startFight(self: any, now: number, out: { Command })
 	self.phase = "Fighting"
 	self.fightStartedAt = self.fightStartedAt or now
 	self.roundEndsAt = now + self.rules.duel.RoundDuration
+	self.holdSince = nil
+	self.warned = {}
 	table.insert(out, { kind = "Freeze", frozen = false })
 	table.insert(out, { kind = "Combat", enabled = true })
 	self:_event(out, { type = "RoundStart", round = self.round, endsAt = self.roundEndsAt })
@@ -224,17 +231,57 @@ function MatchFlow._scores(self: any): { { userId: number, wins: number } }
 	return scores
 end
 
-function MatchFlow._evaluate(self: any, now: number, probe: Probe, out: { Command })
-	if probe.cinematic and probe.cinematic() then
-		return -- une cinématique d'ultime retarde l'évaluation jusqu'à sa fin
+-- Journal technique (commande Warn), au plus une fois par code et par round.
+function MatchFlow._warn(self: any, out: { Command }, code: string)
+	if self.warned[code] then
+		return
 	end
+	self.warned[code] = true
+	table.insert(out, { kind = "Warn", code = code, matchId = self.matchId, phase = self.phase, round = self.round })
+end
+
+-- A4 : une cinématique d'ultime en cours retarde la résolution d'un round qui doit l'être (KO ou fin du chrono),
+-- au plus Flow.CinematicHoldMax depuis le début de l'attente (S-02) ; au-delà, la sonde est ignorée (Warn).
+-- Une sonde en erreur vaut « aucune cinématique ». Renvoie vrai s'il faut encore attendre.
+function MatchFlow._cinematicHold(self: any, now: number, probe: Probe, out: { Command }): boolean
+	if probe.cinematic == nil then
+		return false
+	end
+	local ok, active = pcall(probe.cinematic :: () -> boolean)
+	if not ok then
+		self:_warn(out, "cinematic_probe_error")
+		return false
+	end
+	if not active then
+		return false
+	end
+	self.holdSince = self.holdSince or now
+	if now - self.holdSince < self.rules.flow.CinematicHoldMax then
+		return true
+	end
+	self:_warn(out, "cinematic_hold_exceeded")
+	return false
+end
+
+function MatchFlow._evaluate(self: any, now: number, probe: Probe, out: { Command })
 	local a, b = self.members[1], self.members[#self.members]
+	-- S-01 / S-02 : PV illisibles (erreur de la sonde) : évaluation remise au pas suivant, rien n'est perdu.
+	local okA, hpA = pcall(probe.hp, a.userId)
+	local okB, hpB = pcall(probe.hp, b.userId)
+	if not (okA and okB) then
+		self:_warn(out, "hp_probe_error")
+		return
+	end
 	local koA, koB = self.pendingKO[a.userId] == true, self.pendingKO[b.userId] == true
 	local timeUp = now >= self.roundEndsAt
-	local side, reason = Round.resolve(probe.hp(a.userId), probe.hp(b.userId), koA, koB, timeUp, self.rules.duel)
+	local side, reason = Round.resolve(hpA, hpB, koA, koB, timeUp, self.rules.duel)
 	if side == nil then
 		return
 	end
+	if self:_cinematicHold(now, probe, out) then
+		return -- une cinématique d'ultime retarde la résolution jusqu'à sa fin (bornée)
+	end
+	self.holdSince = nil
 	self.lastRoundKO = { [a.userId] = koA, [b.userId] = koB }
 	self.pendingKO = {}
 	local winner: Member? = if side == "A" then a elseif side == "B" then b else nil
@@ -293,6 +340,9 @@ function MatchFlow._finish(self: any, now: number, kind: string, winnerUserId: n
 	self.ended = true
 	self.result = { kind = kind, winnerUserId = winnerUserId, endedAt = now }
 	table.insert(out, { kind = "Combat", enabled = false })
+	-- S-04 : capacités en cours coupées (FighterService.clearFor) AVANT le gel : aucun Grappin, saut, orbe ni
+	-- cinématique interrompue ne survit dans la cérémonie.
+	table.insert(out, { kind = "ClearAbilities", userIds = self:presentIds() })
 	table.insert(out, { kind = "Freeze", frozen = true })
 
 	local rules = self.rules
@@ -349,6 +399,7 @@ function MatchFlow._finish(self: any, now: number, kind: string, winnerUserId: n
 			mvpUserId = mvpUserId,
 			rounds = self.round,
 			duration = duration,
+			forced = if self.forced then true else nil,
 			rows = rows,
 			rewards = rewards,
 		},
@@ -378,6 +429,38 @@ function MatchFlow._finish(self: any, now: number, kind: string, winnerUserId: n
 	end
 end
 
+-- S-02 : fin forcée par le chien de garde (Flow.MatchMaxDuration), dans n'importe quelle phase. Match en cours :
+-- terminé en nul (`forced` au journal) ; résultats envoyés aux présents qui ne les ont pas reçus ; puis, sans
+-- cérémonie ni écran de fin, retour au hub et libération de l'arène dans le même pas.
+function MatchFlow._forceEnd(self: any, now: number, out: { Command })
+	table.insert(out, {
+		kind = "Warn",
+		code = "match_max_duration",
+		matchId = self.matchId,
+		phase = self.phase,
+		round = self.round,
+	})
+	if not self.ended then
+		if #self:presentIds() == 0 then
+			self:_finish(now, "Abandoned", nil, out) -- Release, Done
+			return
+		end
+		self.forced = true
+		self:_finish(now, "Draw", nil, out)
+	end
+	if self.summary then
+		for _, m in self.members do
+			if m.present and not m.resultsSent then
+				self:_sendResults(m, out)
+			end
+		end
+	end
+	table.insert(out, { kind = "ReturnToHub", userIds = self:presentIds() })
+	self:_event(out, { type = "ReturnToHub" })
+	table.insert(out, { kind = "Release", arenaId = self.arenaId })
+	self.phase = "Done"
+end
+
 function MatchFlow.step(self: any, now: number, probe: Probe): { Command }
 	if self.phase == "Done" then
 		return {}
@@ -385,6 +468,12 @@ function MatchFlow.step(self: any, now: number, probe: Probe): { Command }
 	local out: { Command } = self.outbox
 	self.outbox = {}
 	local rules = self.rules
+
+	-- S-02 : chien de garde, avant tout le reste (un match ne peut pas occuper une arène indéfiniment).
+	if now >= self.createdAt + rules.flow.MatchMaxDuration then
+		self:_forceEnd(now, out)
+		return out
+	end
 
 	if not self.ended then
 		-- RG-PVP-08 : client non chargé retiré après LoadKickAfter (traité comme un départ).

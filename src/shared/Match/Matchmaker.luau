@@ -41,6 +41,8 @@ type Presence = {
 	notified: boolean,
 	disc: string?,
 	outsideSince: number?,
+	alive: boolean?, -- dernier état « vivant » relevé (S-08)
+	downSince: number?, -- inscrit qui n'est plus vivant depuis (S-08)
 }
 
 local Matchmaker = {}
@@ -119,6 +121,7 @@ function Matchmaker._register(self: any, userId: number, disc: Disc, now: number
 	local p = self:_presenceOf(userId)
 	table.insert(disc.members, userId)
 	p.disc, p.outsideSince, p.candidate, p.since, p.notified = disc.id, nil, nil, nil, false
+	p.downSince = nil
 	table.insert(events, { type = "Registered", userId = userId, discId = disc.id })
 	if #disc.members >= disc.required then
 		disc.state = "Countdown"
@@ -145,7 +148,7 @@ function Matchmaker._unregister(self: any, userId: number, reason: string, now: 
 		return
 	end
 	local disc: Disc = self._discs[p.disc]
-	p.disc, p.outsideSince = nil, nil
+	p.disc, p.outsideSince, p.downSince = nil, nil, nil
 	removeValue(disc.members, userId)
 	table.insert(events, { type = "Unregistered", userId = userId, discId = disc.id, reason = reason })
 	if disc.state == "Countdown" or disc.state == "ArenaWait" then
@@ -172,14 +175,34 @@ function Matchmaker._unregister(self: any, userId: number, reason: string, now: 
 end
 
 -- Relevé d'un joueur : `discId` = disque dont le cylindre contient son HumanoidRootPart (nil sinon).
+-- `eligible` : peut s'inscrire (vivant, hors match, état Neutre : CdCF 10.9 E1, décision AG-00 AN-06).
+-- `alive` : vivant, ni mort ni en apparition (S-08) ; par défaut = `eligible`.
 -- Inscription : deux relevés dans le cylindre séparés d'au moins EnterDelay, sans relevé dehors entre les deux.
--- Désinscription : deux relevés hors du cylindre séparés de plus de ExitDelay.
-function Matchmaker.observe(self: any, userId: number, discId: string?, now: number, eligible: boolean): { Event }
+-- Désinscription : deux relevés hors du cylindre séparés de plus de ExitDelay (motif « left »), ou deux relevés
+-- « pas vivant » séparés de plus de ExitDelay (motif « not_ready », S-08).
+function Matchmaker.observe(
+	self: any,
+	userId: number,
+	discId: string?,
+	now: number,
+	eligible: boolean,
+	alive: boolean?
+): { Event }
 	local events: { Event } = {}
 	local cfg = self._pvp.Discs
 	local p = self:_presenceOf(userId)
+	local isAlive = if alive == nil then eligible else alive
+	p.alive = isAlive
 
 	if p.disc ~= nil then
+		if isAlive then
+			p.downSince = nil
+		elseif p.downSince == nil then
+			p.downSince = now
+		elseif now - (p.downSince :: number) > cfg.ExitDelay then
+			self:_unregister(userId, "not_ready", now, events)
+			return events
+		end
 		if discId == p.disc then
 			p.outsideSince = nil
 		elseif p.outsideSince == nil then
@@ -230,11 +253,27 @@ function Matchmaker.removePlayer(self: any, userId: number, now: number, reason:
 	return events
 end
 
-function Matchmaker._launch(self: any, disc: Disc, now: number, events: { Event }): boolean
+-- Lancement d'un disque en attente d'arène. Renvoie "launched", "waiting" (aucune arène libre) ou "cancelled"
+-- (S-08 : un inscrit qui n'est pas vivant au dernier relevé est exclu, motif « not_ready » ; le disque repasse en
+-- attente de joueurs et rien n'est réservé).
+function Matchmaker._launch(self: any, disc: Disc, now: number, events: { Event }): string
+	local excluded = {}
+	for _, userId in disc.members do
+		local p = self._presence[userId]
+		if p == nil or p.alive == false then
+			table.insert(excluded, userId)
+		end
+	end
+	if #excluded > 0 then
+		for _, userId in excluded do
+			self:_unregister(userId, "not_ready", now, events)
+		end
+		return "cancelled"
+	end
 	local matchId = self._newId()
 	local arenaId = self._pool:reserve(disc.compatible, matchId)
 	if arenaId == nil then
-		return false
+		return "waiting"
 	end
 	local userIds = table.clone(disc.members)
 	for _, userId in userIds do
@@ -258,7 +297,7 @@ function Matchmaker._launch(self: any, disc: Disc, now: number, events: { Event 
 		userIds = userIds,
 	})
 	table.insert(events, { type = "DiscChanged", discId = disc.id })
-	return true
+	return "launched"
 end
 
 -- Pas de temps : fin de décompte, file d'attente d'arène (ordre d'arrivée), retour à Free, conseil d'attente.
@@ -287,9 +326,9 @@ function Matchmaker.step(self: any, now: number): { Event }
 	end
 
 	local stillWaiting = {}
-	for _, id in self._waitQueue do
+	for _, id in table.clone(self._waitQueue) do
 		local disc: Disc = self._discs[id]
-		if not self:_launch(disc, now, events) then
+		if self:_launch(disc, now, events) == "waiting" then
 			table.insert(stillWaiting, id)
 		end
 	end

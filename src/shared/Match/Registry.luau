@@ -13,7 +13,7 @@ export type Registry = {
 	routeKO: (self: Registry, victimId: number, killerId: number?, now: number) -> boolean,
 	routeDamage: (self: Registry, attackerId: number, targetId: number, amount: number, prevented: number?) -> boolean,
 	routeLeave: (self: Registry, userId: number) -> boolean,
-	stepAll: (self: Registry, now: number, probe: any) -> { { flow: any, commands: { any } } },
+	stepAll: (self: Registry, now: number, probe: any) -> { { flow: any, commands: { any }, error: string? } },
 	_byMatch: { [string]: any },
 	_order: { string },
 	_byUser: { [number]: string },
@@ -110,12 +110,20 @@ end
 
 -- Fait avancer tous les matchs ; les matchs terminés (phase Done) sont retirés après leur dernier pas.
 -- `probe` : sonde commune, ou fonction (flow) -> sonde propre au match (PV, cinématique de ses joueurs).
-function Registry.stepAll(self: Registry, now: number, probe: any): { { flow: any, commands: { any } } }
+-- S-01 (revue AG-10 de T-011) : chaque pas est isolé ; l'erreur d'un match est renvoyée dans `error` (commandes
+-- vides pour ce pas) sans arrêter les autres. Le chien de garde de MatchFlow (MatchMaxDuration) borne un match bloqué.
+function Registry.stepAll(self: Registry, now: number, probe: any): { { flow: any, commands: { any }, error: string? } }
 	local results = {}
 	for _, matchId in table.clone(self._order) do
 		local flow = self._byMatch[matchId]
-		local commands = flow:step(now, if type(probe) == "function" then probe(flow) else probe)
-		table.insert(results, { flow = flow, commands = commands })
+		local ok, commands = pcall(function()
+			return flow:step(now, if type(probe) == "function" then probe(flow) else probe)
+		end)
+		if ok then
+			table.insert(results, { flow = flow, commands = commands })
+		else
+			table.insert(results, { flow = flow, commands = {}, error = tostring(commands) })
+		end
 		if flow.phase == "Done" then
 			self:remove(matchId)
 		end

@@ -142,6 +142,31 @@ function Layout.inCylinder(p: Vec, center: Vec, radius: number, height: number):
 	return dx * dx + dz * dz <= radius * radius and dy >= 0 and dy <= height
 end
 
+-- Volume de jeu d'une arène (S-03, revue AG-10 de T-011) : carré du sol élargi de Arenas.BoundsMargin, du niveau
+-- de rattrapage (sol − CatchDepth) au plafond (CeilingHeight) plus la marge. Renvoie (dedans, sous le sol) :
+-- `below` est vrai pour un point dans le carré mais sous le niveau de rattrapage (chute, RG-HUB-09).
+function Layout.inArena(pvp: any, arena: Arena, p: Vec): (boolean, boolean)
+	local arenas = pvp.Arenas
+	local half = arena.size * pvp.World.HalfFactor + arenas.BoundsMargin
+	local inSquare = math.abs(p.X - arena.center.X) <= half and math.abs(p.Z - arena.center.Z) <= half
+	local dy = p.Y - arena.center.Y
+	if dy < -arenas.CatchDepth then
+		return false, inSquare
+	end
+	return inSquare and dy <= arenas.CeilingHeight + arenas.BoundsMargin, false
+end
+
+-- Arène dont le volume contient le point (`arenas` = Layout.arenas(pvp), calculé une fois par l'appelant).
+function Layout.arenaAt(pvp: any, arenas: { Arena }, p: Vec): Arena?
+	for _, arena in arenas do
+		local inside = Layout.inArena(pvp, arena, p)
+		if inside then
+			return arena
+		end
+	end
+	return nil
+end
+
 -- Rectangle horizontal (zone Training).
 function Layout.inRect(p: Vec, center: Vec, size: { X: number, Z: number }, half: number): boolean
 	return math.abs(p.X - center.X) <= size.X * half and math.abs(p.Z - center.Z) <= size.Z * half

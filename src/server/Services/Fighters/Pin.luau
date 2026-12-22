@@ -6,7 +6,7 @@
 -- n'est désancré que lorsque toutes les demandes sont rendues. Au désancrage final, la propriété réseau est
 -- rendue au joueur (SetNetworkOwner dans un pcall ; nil, c'est-à-dire le serveur, pour un mannequin) : S-03.
 --
--- API publique, stable (documentée dans docs/03-Suivi/rapports/T-010-preuves.md §9.6) :
+-- API publique, stable (documentée dans docs/03-Suivi/rapports/T-010-preuves.md §9.9) :
 --   Pin.Reasons                       motifs connus : Pin.Reasons.FighterPin, Pin.Reasons.MatchFreeze
 --   Pin.acquire(key, reason): number  nouvelle demande ; ancre au passage de 0 à 1 ; retourne le total
 --   Pin.release(key, reason): number  rend UNE demande de CE motif (sans effet s'il n'y en a pas) ; au retour à 0 :

@@ -1253,6 +1253,50 @@ return function(t: any)
 	end)
 
 	t.test(
+		"S-06 : clearFor sous panne (sortie du lanceur, diffusion) : cible libérée, orbe retirée, aucune erreur levée",
+		function()
+			local w = vsDummy("VoidSorcerer", 0, -10)
+			-- Orbe tirée à l'écart (+X, aucune cible) : son effet vit encore pendant la cinématique.
+			t.ok((cast(w, "A", "Ability1", V(1, 0, 0))), "Orbe de A")
+			while state(w, "A") ~= "Neutral" and w.now < 2 do
+				run(w, DT)
+			end
+			w.session:setAwakening("A", Combat.Awakening.Max)
+			t.ok((cast(w, "A", "Ultimate")), "Implosion de A sur D")
+			while state(w, "D") ~= "Cinematic" and w.now < 3 do
+				run(w, DT)
+			end
+			t.ok(w.runtime:inCinematic("D") and #w.runtime:activeEffects() == 1, "cinématique et orbe en cours")
+			-- Pannes : la sortie de cinématique du lanceur et la diffusion de l'annulation lèvent une erreur.
+			local setCinematic, emitEvent = w.api.setCinematic, w.runtime.world.emit
+			w.api.setCinematic = function(key, active, partner, exit)
+				if key == "A" and not active then
+					error("setCinematic en panne (doublure S-06)")
+				end
+				setCinematic(key, active, partner, exit)
+			end
+			w.runtime.world.emit = function(key, event, data)
+				if event == "Cancel" then
+					error("diffusion en panne (doublure S-06)")
+				end
+				emitEvent(key, event, data)
+			end
+			local ok, err = pcall(w.runtime.clearFor, w.runtime, "A")
+			t.ok(ok, "clearFor ne lève pas : " .. tostring(err))
+			t.eq(state(w, "D"), "Neutral", "cible libérée malgré la panne du lanceur")
+			t.ok(not w.runtime:inCinematic("A") and not w.runtime:inCinematic("D"), "inCinematic faux")
+			t.ok(not w.pinned.A and not w.pinned.D, "désépinglés")
+			t.eq(w.pins:count("D"), 0, "aucune demande d'épinglage restante")
+			t.ok(#w.logs >= 2, "pannes journalisées : " .. #w.logs)
+			run(w, DT)
+			t.eq(#w.runtime:activeCasts(), 0, "action retirée")
+			t.eq(#w.runtime:activeEffects(), 0, "orbe retirée après l'action en erreur")
+			run(w, VS.Ultimate.CinematicDuration)
+			t.eq(hp(w, "D"), Combat.Health.Max, "aucun dégât après la remise à zéro")
+		end
+	)
+
+	t.test(
 		"S-04 (a) : Grappin puis Implosion d'un tiers sur la même cible : saisie arrêtée, épinglage maintenu",
 		function()
 			local grapple, implosion = RB.Abilities.Ability3, VS.Ultimate
@@ -1405,6 +1449,39 @@ return function(t: any)
 		run(w2, grapple.Duration + 0.1)
 		t.ok(firstEvent(w2, "Grab") ~= nil, "témoin saisi")
 	end)
+
+	t.test("S-01 : Grappin : portée de saisie mesurée depuis le point figé, même si le lanceur recule", function()
+		local grapple = RB.Abilities.Ability3
+		local w = vsDummy("RubberBrawler", 0, -(grapple.Range - 1))
+		t.ok((cast(w, "A", "Ability3")), "Grappin accepté")
+		run(w, grapple.Activation / 2)
+		-- Recul au-delà de la tolérance de portée : ligne et portée restent celles du point de lancement.
+		w.pos.A = V(0, ROOT_Y, grapple.GrabRangeTolerance + 2)
+		run(w, grapple.Duration)
+		t.ok(firstEvent(w, "Grab") ~= nil, "saisie évaluée depuis le point de lancement")
+	end)
+
+	t.test(
+		"S-01 : conflit A3 évalué depuis le point figé : une dérive pendant l'activation n'y échappe pas",
+		function()
+			local implosion, colossus = VS.Ultimate, RB.Ultimate
+			local w = duel("VoidSorcerer", "RubberBrawler", 6)
+			w.session:setAwakening("A", Combat.Awakening.Max)
+			w.session:setAwakening("B", Combat.Awakening.Max)
+			t.ok((cast(w, "A", "Ultimate")), "Implosion de A (verrou sur B)")
+			run(w, (implosion.Activation - colossus.Activation) / 2)
+			t.ok((cast(w, "B", "Ultimate", V(0, 0, 1))), "Poing Colosse de B, lancé après, dans la sphère de A")
+			-- Client modifié : B sort latéralement de la sphère de A malgré l'immobilisation ; A reste dans son cône.
+			w.pos.B = V(implosion.Hitbox.Radius + 3, ROOT_Y, -6)
+			runUntil(w, implosion.Activation + implosion.CinematicDuration + 0.2)
+			local conflict = firstEvent(w, "UltConflict")
+			t.ok(conflict ~= nil and conflict.key == "B", "conflit constaté par B depuis son point de lancement")
+			t.ok(firstEvent(w, "UltCinematic") == nil, "aucune cinématique")
+			t.eq(hp(w, "A"), Combat.Health.Max, "le Poing Colosse de B ne s'applique pas")
+			t.eq(w.session:get("B").awakening, Combat.Awakening.Max, "B récupère sa jauge (A3)")
+			t.eq(hp(w, "B"), Combat.Health.Max, "B, sorti de la sphère, n'est pas pris (position de la victime)")
+		end
+	)
 
 	t.test(
 		"Poing Colosse : activation à 0,70 s (décision du propriétaire du 20/12/2026, HYP-T006-03, CA-ULT-001-3)",

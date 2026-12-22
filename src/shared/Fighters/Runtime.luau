@@ -204,7 +204,8 @@ end
 
 -- S-06 : sortie de cinématique des DEUX participants d'un ultime arrêté avant sa fin normale (remise à zéro,
 -- départ, erreur). Sans elle, l'un d'eux resterait en `Cinematic` (fin de round bloquée, T-011). Un participant
--- pris entre-temps dans une autre cinématique n'est pas touché.
+-- pris entre-temps dans une autre cinématique n'est pas touché. Chaque sortie est isolée : une erreur sur le
+-- lanceur (personnage déjà retiré, par exemple) n'empêche pas de libérer la cible, et inversement.
 local function releaseCinematic(self: any, cast: any)
 	local d = cast.data
 	if not cast.isUlt or d.target == nil or d.released then
@@ -213,7 +214,10 @@ local function releaseCinematic(self: any, cast: any)
 	d.released = true
 	for _, key in { cast.key, d.target } do
 		if cinematicOf(self, key, cast) == nil then
-			self.api.setCinematic(key, false, nil, "Neutral")
+			local ok, err = pcall(self.api.setCinematic, key, false, nil, "Neutral")
+			if not ok then
+				report(self, "[Fighters] sortie de cinématique impossible : " .. tostring(err))
+			end
 		end
 	end
 end
@@ -1243,19 +1247,27 @@ end
 
 -- Début de round (RG-PVP-01, T-011) ou départ d'un combattant : ses capacités, saisies et cinématiques sont
 -- arrêtées (sans toucher à la jauge d'Éveil, conservée), ses orbes et marquages supprimés. Une cinématique arrêtée
--- libère ses DEUX participants (S-06, via cancel) et rend ses épinglages.
+-- libère ses DEUX participants (S-06, via cancel) et rend ses épinglages. Comme dans Runtime.step, chaque arrêt
+-- est isolé : une erreur sur une action (traitée comme abortCast) n'empêche pas l'arrêt des suivantes ni le
+-- retrait des effets ; clearFor ne lève jamais (appelé par T-011 à chaque round).
 function Runtime.clearFor(self: any, key: any)
 	for _, cast in self.casts do
 		local d = cast.data
 		if not cast.done and (cast.key == key or d.target == key or d.grabbed == key) then
 			cast.ultResolved = true
-			cancel(self, cast, "reset")
+			local ok, err = pcall(cancel, self, cast, "reset")
+			if not ok then
+				abortCast(self, cast, err)
+			end
 		end
 	end
 	for _, eff in self.effects do
 		if not eff.done and eff.owner == key then
 			eff.done = true
-			emit(self, eff.cast, "ZoneEnd", { despawn = true })
+			local ok, err = pcall(emit, self, eff.cast, "ZoneEnd", { despawn = true })
+			if not ok then
+				report(self, "[Fighters] fin de zone non diffusée : " .. tostring(err))
+			end
 		end
 	end
 end
