@@ -133,3 +133,117 @@ DP-1 et D-18 : 100 CCU répartis sur des instances indépendantes de 20 joueurs 
 4. S-08 à S-14 : avant SM-4.
 
 Tests Lune proposés : Orbe contre un mur fin, aucune attraction ni coup derrière (S-07) ; Implosion avec une cible derrière un mur, échec ou verrou refusé (S-05) ; comportement qui lève une erreur, les autres actions continuent et tout est désépinglé (S-06) ; Grappin puis ultime d'un tiers sur la même cible, épinglage maintenu (S-04) ; dérive de 5 studs pendant l'activation du Poing Colosse, annulation (S-01).
+
+## 5. Revue ciblée du 22/12/2026 (S-01 à S-07)
+
+| Champ | Valeur |
+|---|---|
+| Date | 22/12/2026 |
+| Demande | Fiche T-010, section « Ensuite », point 2 : revue ciblée de S-01 à S-07 après les lots 1 et 2 d'AG-04 |
+| Code relu | Copie figée de l'état livré le 22/12/2026 (commit `354afb1` plus modifications non commitées). À l'heure de la revue, `Pin.luau`, `PinCounter.luau`, `Runtime.luau` et `FighterService.luau` sont identiques dans le dépôt. En lecture : `Session.setCinematic`, `Fighter.setCinematic`, `Combat/Signal`, `MatchService` (appels à `clearFor` et écritures d'`Anchored`) ; preuves `T-010-preuves.md` §6 et §9 |
+| Exécution | Sur une copie de la copie, jamais dans le dépôt : Lune **461/461**. 7 sondes AG-10 (P1 à P6, doublure de `FighterKits.spec`), non versées au dépôt (fichier hors de mon périmètre) : leurs résultats sont cités ci-dessous |
+| Limites | Revue statique et Lune. `SetNetworkOwner` est NON TESTÉ en jeu (pas de Studio). Performances NON MESURÉES : seuls les nombres de rayons sont mesurés (sous Lune), les durées sont des estimations |
+
+### 5.1 État des constats S-01 à S-07
+
+| Constat | État | Robustesse (client modifié, erreurs) | Nouveau risque |
+|---|---|---|---|
+| S-01, partie 1 | **Corrigé** pour les formes demandées : cône du Poing Colosse (`ultContains`, `ultCandidates`), ligne et portée de saisie du Grappin, verrou de l'Implosion, contrôle du conflit A3. | `cast.origin` est relevé une fois, à la réception de l'intention, puis jamais relu chez le client. Une dérive pendant l'activation n'allonge plus aucune portée (4 tests, 4 mutations détectées). | **N-01** : la destination de traction du Grappin et la pose de fin du Poing Colosse partent encore de la position courante du lanceur, sans contrôle d'obstacle. |
+| S-03 | **Corrigé dans le code** : `Pin.apply(false)`, appelé seulement au désancrage final, fait `Anchored = false`, met la vitesse à zéro, puis `SetNetworkOwner(joueur)` dans un `pcall`, ou `nil` (serveur) pour un mannequin. **NON TESTÉ en jeu** : scénario §6, étapes 4, 6, 11 et 12, au propriétaire. | Un échec est journalisé (`warn`) et n'interrompt rien. Dans ce cas, le moteur garde l'attribution automatique (risque initial), mais l'échec est visible. Le propriétaire est déduit côté serveur, jamais d'une donnée client. | Garantie complète seulement quand T-011 passera par `Pin` (son lot 2). Dans la copie, `MatchService` écrit encore `Anchored` lui-même (l. 130 et 551) : `setFrozen(false)` ne rend pas la propriété réseau, et un `FighterPin` revenu à 0 désancre un joueur gelé par `MatchService`. C'est le S-04 de la revue de T-011, pas un défaut de T-010. |
+| S-04 | **Corrigé.** Compteur par personnage et par motif (`FighterPin`, `MatchFreeze`). Désancrage seulement au retour du total à 0. Une libération sans demande en cours est ignorée, un motif inconnu lève une erreur. `pinOwner` et `move` donnent la main à la dernière action qui épingle. Le Grappin s'arrête sur une cible en cinématique avec un tiers. | Aucune entrée client. Au départ d'un joueur, `Pin` oublie ses demandes (`PlayerRemoving`) et les libérations tardives du Runtime sont ignorées (aucune fuite). Les tests (a), (b) et (c) et les 6 tests de `FighterPins` passent ; mutations S04-1 à S04-4 détectées. | **N-03** (épinglage posé par une action déjà terminée, en cas de ré-entrance) et **N-04** (contrat de `Pin`). |
+| S-05 | **Corrigé.** Le verrou de l'Implosion exige `lineOfSight(origine, candidat)` et passe au candidat visible suivant. `aimPoint` coupe au premier obstacle avec un recul de `AimWallMargin` (1,5), pour la Fracture comme pour l'Implosion. L'évaluation se fait ensuite avec la ligne de vue depuis le centre figé. | Le point client de la Fracture est borné à 15 studs, puis coupé au mur. L'Implosion ne lit aucun point client. Résidu connu : l'origine reste la position répliquée du client au lancement (S-01 partie 2, S-02). | Aucun. Le défaut retenu (candidat suivant, sinon droit devant borné au mur) reste à confirmer par AG-02 avec I-4. |
+| S-06 | **Corrigé.** Un `pcall` par action et par effet. En cas d'erreur, `abortCast` marque l'action `done`, rend chaque épinglage (chacun dans un `pcall`), libère les participants (`releaseCinematic`) et diffuse `Cancel`. `releaseCinematic` est isolé par participant, et `clearFor` isole chaque arrêt et chaque `ZoneEnd`. `FighterService` garde un `pcall` externe, avec journal limité à une fois par 5 s. | `clearFor` ne lève jamais, vérifié à la lecture : `abortCast` ne peut pas lever, et `report` protège le journal. C'est **sûr et préférable** : une erreur levée interromprait la boucle `ResetRound` de T-011, et les joueurs suivants ne seraient ni remis à zéro ni placés. Rien n'est perdu : chaque panne passe par `world.log = warn`, et l'action est toujours retirée et désépinglée. | **N-02** : un état résiduel borné reste possible après une panne (participant resté `Cinematic`, jauge non réconciliée). Aucun déclenchement client trouvé. |
+| S-07 | **Corrigé.** Contre un mur, le centre recule de `ProjectileRadius` (2). Seuls les membres en ligne de vue du centre sont retenus, avant la troncature à `MaxTargets`. Ce filtre sert à l'attraction, aux coups et aux maintiens. Chaque pas d'attraction sonde l'obstacle, demi-largeur du corps comprise. | Aucune entrée client. La traction suit la droite centre-membre, déjà vérifiée par la ligne de vue. 3 mutations détectées. Résidus connus : un obstacle plus bas que la racine n'arrête ni le rayon ni le pas (comme pour le reste du kit) ; S-09 (`PivotTo` sur un personnage possédé par le client) et S-10 (rayons arrêtés par des parties non solides) restent ouverts. S-10 pèse un peu plus, car les lignes de vue sont plus nombreuses. | **N-05** : coût des rayons, voir le §5.3. |
+| S-02 | **Non traité** (hors de cette passe, comme prévu). Aucun contrat d'exemption ; aucune boucle anti-mouvement (`SpeedTolerance` et `TeleportDistance` n'existent que dans `Config/Security`). | — | N-01 en dépend en partie : sans anti-mouvement, la position du lanceur reste libre. |
+| S-01, partie 2 | **Non traitée** (conseillée, non exigée). Ni tolérance de dérive, ni `Suspicion`. | — | Devient plus utile avec N-01. |
+
+Constaté en passant (hors passe, autorisé par la fiche mais non fait) : S-11 (sol lu sur `FloorMaterial`), S-12 (`PlayerRemoving` vers `clearFor` dans `FighterService`) et S-13 (valeurs `Tech` strictement positives dans `validateAll`) restent ouverts.
+
+### 5.2 Nouveaux constats
+
+#### N-01 — MAJEUR — Victime déplacée à travers un mur : traction du Grappin et pose de fin du Poing Colosse
+
+- **Constat** :
+  - `GrabLine` calcule `d.to = position courante du lanceur + aim × PullEndDistance` (`Runtime.luau`, l. 372-375). La cible est ensuite déplacée par `moveTo`, c'est-à-dire `PivotTo`, sans collision, sur le segment `d.from → d.to`, sans sonde d'obstacle.
+  - `endCinematic` (`ConeCinematic`) pose la victime en `position courante du lanceur + d.dir × VictimEndOffsetForward` (6 studs, l. 908-915), sans rayon.
+  - Ce sont les deux derniers déplacements scriptés sans contrôle d'obstacle : le saut, le Pas du Néant, l'Orbe et l'Implosion en ont un.
+  - Le §9.7 des preuves justifie ce choix (« cela ne peut pas allonger une portée »). C'est exact pour la portée. Mais la destination reste choisie par le client, et elle traverse les murs.
+- **Reproduction** (sondes Lune, sur copie) :
+  - **P2, jeu légitime** : lanceur en z = 0 ; victime à 2,5 studs, contre un mur en z = −3,5. Le Poing Colosse réussit, et la victime est posée en z = −6, derrière le mur (30 dégâts). Contre un mur invisible de bordure d'arène, la victime sort de l'arène.
+  - **P1, client modifié** : pendant l'activation du Grappin, la racine du lanceur passe à 30 studs sur le côté, derrière un mur (x = 10). La saisie est validée depuis le point figé, ce qui est correct. Mais la cible est ensuite tirée jusqu'en (30 ; −2,5), de l'autre côté du mur, puis reçoit le coup de tête. Si le lanceur est au-dessus du vide, la cible est lâchée au-dessus du vide.
+  - **P2b, client modifié** : une dérive de 40 studs pendant l'activation du Poing Colosse pose la victime en (40 ; −6), derrière un mur en x = 20.
+- **Gravité** : MAJEUR. Le défaut est de même nature que S-07 (1), « la cible traverse le mur », que AG-00 a jugé bloquant le 20/12/2026. Il se reproduit sans triche avec le Poing Colosse.
+- **Correctif proposé** (AG-04, `Runtime.luau` seulement, aucune nouvelle valeur `[EQ]`) :
+  1. Grappin : calculer `d.to` depuis `d.origin`, qui vaut `cast.origin` pour une saisie. Aucun effet pour un joueur honnête, dont `WalkSpeed` vaut 0 pendant l'action.
+  2. Grappin : à la saisie, sonder `world.obstacle(d.from, d.to)` et raccourcir `d.to` de la demi-largeur du corps, comme le pas de l'Orbe.
+  3. Poing Colosse : calculer `front` depuis `cast.origin`, puis le borner au premier obstacle, par exemple `self:aimPoint(cast.origin, d.dir, front, ult.VictimEndOffsetForward)`, qui coupe au mur, recule de `AimWallMargin` et pose au sol.
+  4. Tests : P2 (victime posée devant le mur) et P1 (cible jamais au-delà du mur, destination à `PullEndDistance` du point figé), chacun avec sa mutation.
+
+#### N-02 — MINEUR — Panne masquée : état résiduel après `abortCast` ou `clearFor`
+
+- **(a) Participant resté en `Cinematic`** (sonde P4) : si `setCinematic(cible, false)` échoue pendant `clearFor`, la cible est encore `Cinematic` dans CombatApi 10 s plus tard, alors que `inCinematic` est faux. L'état `Cinematic` n'a pas de fin automatique (`Fighter.setCinematic`, T-009). En match, le `resetCombatant` de T-011 répare l'état. Au hub, seul un mannequin peut être concerné, car les joueurs ne s'y ciblent pas.
+- **(b) Jauge non réconciliée** (sonde P3) : une erreur survient après les dégâts finaux, à la sortie de cinématique de la cible, et `abortCast` prend la main. La cible a perdu 30 PV, mais la jauge du lanceur reste à 100, et un nouvel ultime est accepté aussitôt. L'inverse est aussi possible : une erreur dans `cancel` avant `setAwakening` laisse la jauge à 100 au lieu de 25.
+- **Déclenchement** : aucun déclenchement par un client n'a été trouvé. Les appels en cause ne dépendent d'aucune donnée client, et `Session.setCinematic` ignore une clé absente. Chaque panne est journalisée.
+- **Correctif proposé** :
+  1. Dans `endCinematic`, poser la jauge (`gaugeAfter("hit")`) avant l'`applyHit` final, ou noter `d.finalApplied` et le reprendre dans `abortCast`.
+  2. Réessayer au pas suivant, dans une liste bornée, les sorties de cinématique en échec. Autre solution, côté T-009 via AG-00 : une durée maximale de l'état `Cinematic` (`CinematicMax` plus une marge).
+  3. Facultatif : `clearFor` renvoie `false` après une panne, pour que T-011 la journalise.
+
+#### N-03 — MINEUR — Ré-entrance : épinglage posé par une action déjà terminée
+
+- **Constat** : `pin()` ne vérifie pas `cast.done`. `evaluateUlt` et `GrabLine` épinglent juste après un `applyHit`, et les signaux de CombatApi sont synchrones (`Combat/Signal`). Si un abonné de `KO`, `DamageDealt` ou `Parried` appelait `clearFor` pendant cet `applyHit`, l'action serait terminée, puis ré-épinglerait ses participants.
+- **Reproduction (sonde P5)** : il reste 1 demande pour A et 1 pour D. A et D sont ancrés et en `Cinematic`, alors qu'aucune action n'est en cours : le blocage est permanent.
+- **Chemin actuel** : aucun. T-011 traite le KO par des commandes produites au pas suivant (`routeKO`, puis `stepAll`).
+- **Correctif proposé** :
+  - `pin()` ne fait rien si `cast.done` ;
+  - `evaluateUlt` et `GrabLine` s'arrêtent si `cast.done` après un `applyHit` ;
+  - inscrire au contrat de T-011 : ne jamais appeler `clearFor` depuis un abonné d'un signal de CombatApi.
+
+#### N-04 — MINEUR — Contrat de `Pin` : clé, `refresh`, départ
+
+- **Clé non normalisée** : une demande faite avec le `Model` du personnage d'un joueur et une autre avec le `Player` créent deux compteurs pour la même racine. Le premier qui revient à 0 désancre, malgré l'autre demande. Correctif d'une ligne dans `Pin` : convertir un `Model` de joueur en `Player` (`GetPlayerFromCharacter`).
+- **Retour de `refresh`** : `Pin.refresh` renvoie `true` dès qu'il reste des demandes, même sans `HumanoidRootPart`, alors que le §9.9 dit « `true` si réappliqué ». Il faut corriger le retour ou le texte.
+- **`refresh` non branché sur l'apparition du personnage** :
+  - Pour `FighterPin`, c'est acceptable. Le Runtime rend ses demandes au pas qui suit la mort (`alive` devient faux), bien avant la réapparition, et T-011 appelle `clearFor` avant `LoadCharacter`.
+  - Pour `MatchFreeze`, tout repose sur T-011. À vérifier à la revue de son lot 2 : aujourd'hui, `MatchService` ré-ancre lui-même à `CharacterAdded` (l. 551).
+- **Départ d'un joueur** : `clear` appelle `SetNetworkOwner` sur un joueur qui part. Un avertissement est possible, sans effet. Facultatif : ne pas rendre la propriété si `player.Parent == nil`.
+
+#### N-05 — MINEUR (performance, NON MESURÉ) — Rayons ajoutés par S-07 à chaque frame
+
+Voir le §5.3. Le correctif est S-08 (1), dont la priorité est relevée, plus une ligne de vue des membres limitée à 5 Hz.
+
+### 5.3 Performance des corrections (pire cas de l'Alpha, DP-2)
+
+| Poste | Valeur | Origine |
+|---|---|---|
+| Orbe, zone active | Au plus 10 rayons par frame (6 lignes de vue et 4 sondes), avec 6 mannequins regroupés exprès ; 590 rayons sur 4 s, dont 91 frames de zone. Avant la correction : des lignes de vue aux seuls instants des coups, au plus 4 par coup | Mesuré sous Lune (sonde P6) |
+| Implosion, Fracture | 2 lignes de vue et 1 rayon d'obstacle au lancement (Implosion) ; 1 rayon d'obstacle au lancement (Fracture) | Mesuré (P6) ; négligeable |
+| `Pin`, `pcall` | Appels aux seules transitions ; un `pcall` par action ou effet actif, soit au plus une vingtaine | Lecture ; négligeable |
+
+Pire cas de l'Alpha :
+- 20 joueurs par instance, et seul le Duel est actif (le FFA arrive en vague B).
+- 8 joueurs en arène, avec au plus 1 membre par zone.
+- 12 joueurs au hub, sur les 6 mannequins espacés de 14 studs : au plus 2 membres par zone, 3 avec le mannequin mobile.
+
+Si les 20 zones sont actives à la même frame, cela fait environ 12 × 6 + 8 × 2, soit **environ 90 rayons par frame**.
+
+Chaque rayon reconstruit `excludeParams()` (S-08) : `combatants()`, avec environ 26 `getState`, puis la liste des personnages et un `RaycastParams` neuf. L'estimation est de 30 à 90 µs par rayon :
+- dans ce pire cas synchrone, **environ 3 à 8 ms de plus par frame** ;
+- en moyenne, **0,4 à 1,3 ms**, car une zone dure 1,5 s sur un cycle d'environ 9,4 s, soit environ 3 zones actives à la fois.
+
+Ce coût s'ajoute au pire cas de S-08 (2 à 8 ms) : la marge sur les 20 ms d'ENF-PERF-004 devient faible.
+
+Correctif proposé :
+- S-08 (1) : un seul `RaycastParams` par pas. Le coût d'un rayon court tombe à quelques µs, et le pire cas sous 1 ms.
+- Lignes de vue des membres de l'Orbe gardées en cache et rafraîchies toutes les `ZoneStunRefresh` (0,2 s).
+
+À traiter avant SM-4. Mesure par AG-12 au micro-profileur, avec l'étiquette `debug.profilebegin("Fighters.step")`.
+
+### 5.4 Verdict proposé à AG-00
+
+- Les bloquants du critère 6, S-05, S-06 et S-07, sont **corrigés et robustes** face à un client modifié et aux erreurs.
+- S-04 est corrigé. S-03 est corrigé dans le code, mais NON TESTÉ en jeu. S-01 partie 1 est corrigée pour les formes demandées.
+- Un nouveau constat **MAJEUR, N-01**, se reproduit sans triche (Poing Colosse contre un mur) : il est de même nature que S-07 (1).
+- **Statut proposé : À CORRIGER, limité à N-01.** C'est un correctif local à `Runtime`, avec 2 tests. Les mineurs N-02 à N-05 peuvent suivre au lot 3 ou avant SM-4.
+- Si AG-00 retient N-01 en réserve, la revue ciblée ne relève rien d'autre de bloquant pour le critère 6.
+- Après correction de N-01 : contrôle AG-09 (tests P1 et P2), puis relecture AG-10 limitée à N-01.

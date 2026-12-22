@@ -401,3 +401,59 @@ Statut proposé : prêt pour validation (levée des réserves R-01, R-03, R-04, 
 Risques / points ouverts : V-01 (borne de la fenêtre), V-02 (sort de l'appui mémorisé), V-03 (faux positifs de suspicion en martèlement) ; fiche T-018 à aligner ; R-02, R-06, R-07 inchangées
 Prochaine action : AG-00 lève les réserves et aligne T-018 ; AG-02 précise V-01 si AG-00 le souhaite
 ```
+
+## Vérification de R-09 du 22/12/2026
+
+Contrôleur : AG-09. Objet : report de V-01, V-02 et V-04 dans `docs/05-Design/` par AG-02 (rapport `T-006-R09-AG-02.md`). Méthode : relecture croisée contre `T-018.md` (qui fait foi) et la décision AG-00 du 22/12/2026 de `T-006.md`, `git diff -- docs/05-Design/`, recalcul à la main. Aucun test Lune (livrable documentaire ; `src/` et `tests/` en cours de modification par AG-04 pour T-011, rien lancé).
+
+### W1. Cas
+
+| ID | Cas | Résultat |
+|---|---|---|
+| VR9-01 | V-01 (§3.4 règle 4, puce « Fenêtre glissante ») : fenêtre ]t − 1,0 s ; t], p compte si t − p < `AntiSpamPressWindow`, appui courant compté, raison, exemples 3/s et 4 en moins de 1,0 s. Identique à V-01 de T-006 et au critère de T-018 (« retirer p si now − p ≥ fenêtre »). Aucune valeur changée | PASSÉ |
+| VR9-02 | V-02 (§2.3, puce « Sort d'un appui mémorisé ») : exécution à la fin normale et si le M1 est acceptable ; abandon après le 4ᵉ coup ; liste d'interruptions complète (coup reçu, parade subie, saisie ou cinématique, dash, capacité ou ultime, mort, désactivation, début de round) ; abandon silencieux sans coup, refus ni point. Conforme à V-02 de T-006 et au point 1 de T-018 | PASSÉ |
+| VR9-03 | V-04 (§2.3, puce « Fenêtre du buffer face au hit-stop » et §3.1 règle 1) : ouverture à fin nominale − `InputBuffer`, fermeture à la fin réelle ; fin nominale = début nominal + Startup + Active + Recovery ; début nominal (Neutre : réel ; mémorisé : fin nominale précédente) ; raison. Conforme à V-04 et à la « chronologie nominale » de T-018. Le 0,05 s renvoie à §3.5 règle 7 : exact | PASSÉ |
+| VR9-04 | TA-CBT-001-5 contre T-018 critère 3. Recalcul : M1 à 0,16 s (≥ 0,15 s) mémorisé ; coup 2 à 0,35 s, fin nominale 0,70 s, fenêtre ouverte à 0,50 s ; M1 à 0,47 s avant la fenêtre, refusé ; intervalle 0,47 − 0,16 = 0,31 s ≥ 0,30 s donc `busy`, 0 point. Les quatre cas d'abandon (coup reçu non bloqué, dash, 4ᵉ coup, début de round) correspondent à ceux de T-018 (`Fighter.reset`) | PASSÉ |
+| VR9-05 | TA-CBT-001-6 contre T-018 critère 4. Recalcul : coup 1 début 0,00, fin nominale 0,35, fin réelle 0,40 (hit-stop 0,05) ; M1 à 0,16 s mémorisé (≥ 0,15 s) ; coup 2 réel à 0,40 s, début nominal 0,35, fin nominale 0,70, fenêtre ouverte à 0,50 s ; M1 à 0,51 s mémorisé (intervalle 0,35 s depuis 0,16 s, aucun appui en attente) ; 3ᵉ coup à la fin réelle du 2ᵉ. Chiffres identiques à T-018 | PASSÉ |
+| VR9-06 | TA-CBT-004-5 contre T-018 critère 6 (a) (b), appuis tenus 0,31 s. (a) appuis à 0,00 / 0,33 / 0,66 / 1,00 s : 1,00 − 0,00 = 1,0 non < 1,0, le 1ᵉʳ sort, 3 appuis, pas de verrou ; l'appui de 1,00 s est tenu et l'impact à 1,10 s tombe dans la fenêtre de parade (`Parry.Window` 0,20 s) : paré. (b) 0,99 − 0,00 = 0,99 < 1,0 : 4 appuis, verrou jusqu'à 1,99 s ; impact à 1,09 s bloqué (× 0,2), non paré. Garde relâchée avant chaque appui (0,31 s de maintien < 0,33 s d'espacement) : les 4 appuis sont bien des transitions Neutre → Blocage | PASSÉ |
+| VR9-07 | `alpha-config.md` : `git diff --stat` 3 lignes (1 ligne modifiée, 1 ajoutée) ; seuls deux commentaires changent. Valeurs `InputBuffer = 0.2`, `AntiSpamMaxPresses = 3`, `AntiSpamPressWindow = 1.0` inchangées ; aucune autre ligne touchée | PASSÉ |
+| VR9-08 | Références croisées : en-tête (R-09 traitée, rapport cité, R-02 et R-06 en réserve) ; §7 point 1 (historique des appuis de garde et appui M1 mémorisé effacés, conforme à `Fighter.reset` de T-018) ; §11.1 IC-11 (fenêtre ]t − 1,0 s ; t], V-01) ; §11.3 HYP-T006-02 (V-01, V-02, V-04 avec renvois §3.4 règle 4 et §2.3) ; §12 (TA-CBT-001-1 à 6, TA-CBT-004-1 à 5) ; CA-CBT-004-1 renvoie à TA-CBT-004-5. Tous cohérents entre eux | PASSÉ |
+| VR9-09 | Fins de ligne : 0 CR dans `alpha-gameplay.md` et dans ce rapport | PASSÉ |
+| VR9-10 | Suite Lune, `run.sh`, Studio | NON TESTÉ (hors consigne, T-011 en cours) |
+
+Bilan : 9 cas passés, 0 échoué, 1 NON TESTÉ (hors consigne).
+
+### W2. Anomalies
+
+| ID | Gravité | Constat | Action |
+|---|---|---|---|
+| W-01 | Mineur | `alpha-config.md`, bloc `Parry` : la ligne ajoutée est insérée au milieu d'une phrase (« ... appuis faits pendant le verrou compris, / la fenêtre est ]t − 1,0 s ; t] (...), / ParryLockoutUntil = ... »). Lecture hachée, sans effet sur les valeurs | AG-02, au prochain passage : placer la ligne après la phrase |
+| W-02 | Mineur | Le motif `busy` n'est défini que dans TA-CBT-001-5 ; ni §3.1 ni §2.3 ne le nomment (il vient du code et de T-018 point 6). Un lecteur de la spec ne sait pas ce qu'il désigne | AG-02 : une demi-phrase en §3.1 règle 1 (« refus sans point, motif `busy` ») |
+
+Aucune anomalie bloquante, critique ni majeure.
+
+### W3. Les 6 écarts d'AG-02 : réels ou non, avis pour AG-00
+
+| # | Écart | Réel ? | Avis |
+|---|---|---|---|
+| 1 | TA-CBT-004-4 (maintien 0,30 s, relâchement 0,02 s) contre T-018 critère 5 (0,305 s et 0,015 s) | Réel. Même cycle de 0,32 s. 0,30 s pile frôle `AntiSpamMinHold = 0.3` (RG-CBT-07 : « moins de 0,3 s »), d'où le risque d'égalité en virgule flottante | Laisser la spec au chiffre rond du CdCF et noter dans T-018 que 0,305 / 0,015 est un réglage d'essai. Ne pas changer TA-CBT-004-4 |
+| 2 | §3.1 règle 1 « pendant la récupération » alors que la fenêtre s'ouvre à 0,15 s, en phase active (0,10 à 0,20 s ; le code passe en `AttackActive` dès le démarrage) | Réel, préexistant | À corriger : « pendant le coup en cours (phase active ou récupération) ». Défaut de rédaction, sans effet sur les chiffres. Peut se faire avec R-02 |
+| 3 | Règle 2 de §3.1 (`ChainWindow`) : fin nominale ou réelle ? | Réel. Le code utilise `lastRecoveryEnd`, soit la fin réelle (`Fighter.luau` l. 434). V-04 et T-018 ne tranchent pas | À trancher par AG-00 : lecture « fin réelle » conseillée, car c'est le code, et un coup mémorisé démarre toujours à la fin réelle, donc dans la fenêtre. À inscrire dans T-018 et en §3.1 règle 2 |
+| 4 | CA-CBT-001-2 : protocole « 0,15 à 0,35 s après le début du coup précédent » avec hit-stop | Réel mais sans conséquence : par rapport au début réel (décalé de 0,05 s), l'intervalle reste dans la fenêtre. Cas limite : à 0,35 s sans impact, l'appui tombe sur la fin de récupération (limite non gênante, il démarre aussitôt) | Texte inchangé, d'accord. Le protocole vise le rythme optimal (idéalement 0,30 s), loin des bornes |
+| 5 | Critères 6 (c) (d) (e) de T-018 sans TA dans la spec | Réel. (c) et (d) relèvent de la définition de l'appui (R-03, déjà écrite) ; (e) du reset, désormais en §7 point 1 | Acceptable. Si AG-00 veut une traçabilité complète, ajouter un TA-CBT-004-6 pour (c) (d) (e) ; ce n'est pas nécessaire pour lever R-09 |
+| 6 | Mentions « le code actuel applique encore... » (§2.3, §3.1 règle 1, §3.4 règle 4, IC-11 « non appliquées ») | Réel et voulu : vrai tant que T-018 n'est pas livrée | À retirer après T-018 (action AG-02 à inscrire dans la clôture de T-018, avec le « connu en échec » de CA-CBT-004-1) |
+
+### W4. Avis
+
+**R-09 peut être levée** : V-01, V-02 et V-04 sont écrits fidèlement à T-018 et à la décision du 22/12/2026, sans valeur changée ; les trois nouveaux critères (TA-CBT-001-5, TA-CBT-001-6, TA-CBT-004-5) reprennent les scénarios chiffrés de T-018 et se recalculent exactement ; `alpha-config.md` n'a que des commentaires modifiés ; les références croisées sont cohérentes. Les mineures W-01 et W-02 et les écarts 2 et 3 sont à traiter avec R-02 (passage suivant d'AG-02), sans bloquer T-018. R-02 et R-06 restent hors de cette vérification.
+
+```
+Agent : AG-09
+Tâche : T-006 (réserve R-09 ; exigences FON-CBT-001, FON-CBT-004, IC-11, HYP-T006-02)
+Fichiers modifiés : docs/03-Suivi/rapports/T-006-controle-AG-09.md (section « Vérification de R-09 du 22/12/2026 »)
+Tests exécutés et résultat : revue documentaire, 10 cas (VR9-01 à VR9-10) : 9 passés, 0 échoué, 1 NON TESTÉ (Lune, run.sh, Studio, hors consigne) ; recalculs manuels de TA-CBT-001-5, TA-CBT-001-6, TA-CBT-004-5 exacts ; anomalies : 0 bloquante, critique ou majeure, 2 mineures
+Preuves : docs/03-Suivi/rapports/T-006-controle-AG-09.md
+Statut proposé : prêt pour validation (levée de R-09)
+Risques / points ouverts : W-01, W-02 ; écarts 2 et 3 (§3.1 règles 1 et 2) à trancher ; retrait des mentions « code actuel » après T-018 ; R-02 et R-06 inchangées
+Prochaine action : AG-00 lève R-09 et tranche les écarts 2 et 3 ; AG-02 corrige W-01, W-02 avec R-02
+```

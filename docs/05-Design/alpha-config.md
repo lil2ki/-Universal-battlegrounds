@@ -67,7 +67,7 @@ return {
 		Active = 0.10, -- [EQ] 10.4.1
 		Recovery = 0.15, -- [EQ] 10.4.1
 		ChainWindow = 0.5, -- [EQ] 10.4.1 (après la fin de récupération du coup précédent)
-		InputBuffer = 0.2, -- [EQ] 10.4.1
+		InputBuffer = 0.2, -- [EQ] 10.4.1 (fenêtre ouverte à la fin NOMINALE de la récupération moins InputBuffer, fermée à sa fin RÉELLE, hit-stop compris : V-04, alpha-gameplay.md §2.3. Un appui mémorisé qui ne peut plus s'exécuter est abandonné en silence : V-02)
 		EndLag = 1.0, -- [EQ] 10.4.1 (après la récupération du 4e coup)
 		HitStun = 0.45, -- [EQ] 10.4.1 (coups 1 à 3)
 		ServerMinInterval = 0.30, -- [EQ-proposé] cadence 0,35 s moins 0,05 s de gigue réseau
@@ -130,6 +130,7 @@ return {
 		-- [EQ-proposé IC-11, PROPOSITION NON APPLIQUÉE : absente du code, retenue par AG-00 le 20/12/2026 (HYP-T006-02), à appliquer sous T-018]
 		-- Anti-spam par nombre d'appuis (comble le trou de AN-03) : un appui est une entrée en Blocage acceptée par le serveur,
 		-- datée à son arrivée. Au-delà de 3 appuis dans une fenêtre glissante de 1,0 s, appuis faits pendant le verrou compris,
+		-- la fenêtre est ]t − 1,0 s ; t] (un appui antérieur p compte si t − p < AntiSpamPressWindow, V-01, AG-00 le 22/12/2026),
 		-- ParryLockoutUntil = max(valeur actuelle ; appui + AntiSpamLockout), quelle que soit la durée de maintien.
 		-- Le verrou bloque la parade, jamais le blocage.
 		AntiSpamMaxPresses = 3,
