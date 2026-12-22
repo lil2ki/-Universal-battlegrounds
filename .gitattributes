@@ -1,0 +1,17 @@
+# Fins de ligne LF sur toutes les machines (StyLua : line_endings = "Unix"),
+# pour éviter les faux conflits entre les deux copies du projet.
+* text=auto eol=lf
+
+# Fichiers binaires : jamais de conversion ni de fusion ligne à ligne.
+*.fbx binary
+*.blend binary
+*.png binary
+*.jpg binary
+*.wav binary
+*.ogg binary
+*.mp3 binary
+*.pdf binary
+*.docx binary
+*.rbxl binary
+*.rbxlx binary
+*.rbxm binary
