@@ -126,3 +126,27 @@ Préparation : `rojo serve` (ou ouvrir `build/UB.rbxlx`), puis Test > Serveur lo
 5. **Contrat T-011** : le match doit appeler `FighterService.clearFor(player)` avec `CombatApi.resetCombatant` au début du round, et attendre `FighterService.inCinematic(player) == false` avant d'évaluer la fin du round (A4).
 6. **Revue AG-10** des trois remotes (§5) et **relecture AG-02** des kits et des interprétations I-1 à I-7 : à faire.
 7. **Contenus** : animations, VFX et sons par identifiant ; tant qu'ils ne sont pas publiés, les façades jouent leurs replis (PH-A, PH-V, PH-S0).
+
+## 9. Corrections du 20/12/2026 (lots 1 et 2 de la décision AG-00 du 20/12/2026)
+
+Agent : AG-04. Branche `dev`, partie de l'arbre de travail après le commit `beb1994`, **sans commit**. État de départ : Lune 375/375.
+Tests de mutation et essais faits **uniquement dans des copies temporaires** du dépôt (`src`, `tests`, plus les deux manifestes que lit `Effects.spec`), dans le dossier temporaire de session, jamais dans le dépôt. La copie sans mutation passe la suite complète, ce qui sert de témoin.
+
+### 9.1 S-07 : Orbe d'Attraction contre un mur (lot 1, bloquant)
+
+- **Constat (revue AG-10)** : au contact d'un mur, le centre de la zone était posé sur la surface. Un rayon qui part d'une surface ne la détecte pas : coups de zone et maintiens passaient à travers le mur. L'attraction (`PivotTo`) ne regardait ni la ligne de vue ni les obstacles, ce qui faisait traverser le mur à la cible.
+- **Correctif** (`src/shared/Fighters/Runtime.luau`, `updateOrb` et `zoneMembers`) :
+  1. Quand le contact est un mur (et non une cible), le centre recule de `ProjectileRadius` le long de `-dir`, borné à 0.
+  2. `zoneMembers` ne retient que les membres **en ligne de vue du centre**, avant la troncature à `MaxTargets`. Le même filtre sert à l'attraction, aux coups de zone et aux maintiens `_Hold` : un membre caché n'est ni attiré, ni frappé, ni maintenu.
+  3. Chaque pas d'attraction sonde `world.obstacle(position, position + dir × (pas + HurtboxBodyRadius))`. Le pas est réduit pour s'arrêter à une demi-largeur de corps de l'obstacle, et il est annulé s'il devient nul.
+- **Tests ajoutés** (`tests/FighterKits.spec.luau`) :
+  - « S-07 : Orbe contre un mur fin : la cible derrière n'est ni attirée, ni frappée, ni maintenue ». Mur à z = −10, cible à 4 studs derrière. Assertions : centre à −10 + 2, PV intacts, aucune entrée `PullOrb` ni `PullOrb_Hold` au journal, jamais en stun, position inchangée. Témoin : une cible du même côté que le lanceur est attirée et frappée 3 fois.
+  - « S-07 : le pas d'attraction s'arrête devant un obstacle (ligne de vue forcée) ». La ligne de vue est forcée à vrai pour isoler l'arrêt du pas. La cible ne passe jamais le mur et s'arrête à `HurtboxBodyRadius` de celui-ci.
+- **Mutations (copies temporaires)** :
+
+| Mutation | Résultat |
+|---|---|
+| Témoin sans mutation | 377/377 |
+| S-07 (1) : recul du centre supprimé | **Détectée** : « centre reculé du rayon du projectile » |
+| S-07 (2) : filtre de ligne de vue des membres supprimé | **Détectée** : « aucun coup de zone à travers le mur : attendu 100, obtenu 94 » |
+| S-07 (3) : arrêt du pas devant l'obstacle supprimé | **Détectée** : « jamais de l'autre côté du mur » |

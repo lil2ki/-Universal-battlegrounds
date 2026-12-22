@@ -37,7 +37,7 @@ Tout combattant est à chaque instant dans **un seul** état. Les règles de com
 |---|---|---|---|---|---|---|---|---|
 | **Neutre** | Oui | Oui | Oui | Oui | Oui | Si jauge pleine | Si hors combat (RG-EMO-01) | Oui |
 | **Attaque — démarrage/actif** | Non (léger avancement scripté) | Mise en mémoire de la prochaine entrée (buffer 0,2 s) | Non | Non | Non | Non | Non | Oui |
-| **Attaque — récupération** | Non | Enchaînement M1 | Oui (annulation de récupération) | Non | Oui (annulation) | Oui | Non | Oui |
+| **Attaque — récupération** | Non | Enchaînement M1 | Récupération d'un M1 seulement (annulation de récupération) | Non | Récupération d'un M1 seulement (annulation) | Récupération d'un M1 seulement | Non | Oui |
 | **Blocage** | Oui, vitesse 8 | Non | Non | — | Non | Non | Non | Oui (dégâts réduits de face) |
 | **Dash** | Trajectoire imposée | M1 à la fin du dash offensif | Non | Non | Non | Non | Non | Oui, sauf invulnérabilité du dash latéral |
 | **Stun** | Non | Non | Non | Non | Non | Non | Non | Oui |
@@ -48,13 +48,15 @@ Tout combattant est à chaque instant dans **un seul** état. Les règles de com
 | **Apparition** | Non | Non | Non | Non | Non | Non | Non | Non |
 | **Mort** | Non | Non | Non | Non | Non | Non | Non | Non |
 
+> **Annulation de récupération** *(v0.2, décision du propriétaire du 20/12/2026)*. Seule la récupération d'un **M1** peut être annulée par un dash, une capacité ou l'ultime. La récupération d'une attaque lourde, d'une capacité ou d'un ultime manqué va à son terme.
+
 ```mermaid
 stateDiagram-v2
     [*] --> Apparition
     Apparition --> Neutre
     Neutre --> Attaque : M1 / Lourd / capacité
     Attaque --> Neutre : fin d'animation
-    Attaque --> Dash : annulation en récupération
+    Attaque --> Dash : annulation en récupération d'un M1
     Neutre --> Blocage : maintien Garde
     Blocage --> Neutre : relâchement
     Blocage --> Stun : garde brisée

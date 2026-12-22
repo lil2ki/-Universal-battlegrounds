@@ -29,7 +29,9 @@ export type World = {
 	lineOfSight: (from: Vec, key: any) -> boolean,
 	groundBelow: (pos: Vec, maxDrop: number) -> number?, -- hauteur du sol sous la racine (chute ≤ maxDrop)
 	moveTo: (key: any, pos: Vec, look: Vec?) -> (),
-	setPinned: (key: any, pinned: boolean) -> (), -- déplacement scripté par le serveur (saut, traction, cinématique)
+	-- Demande d'épinglage d'UNE action (saut, traction, cinématique) : true au début, false à la fin. Les demandes
+	-- sont comptées côté serveur par Services/Fighters/Pin (S-04) : le personnage n'est désancré qu'à la dernière.
+	setPinned: (key: any, pinned: boolean) -> (),
 	emit: (key: any, event: string, data: { [string]: any }) -> (),
 	log: ((message: string) -> ())?,
 }
@@ -59,6 +61,7 @@ function Runtime.new(opts: { api: any, world: World, config: any? }): any
 		invalid = invalid,
 		loadErrors = errors,
 		nextId = 0,
+		pinSeq = 0, -- ordre des épinglages (S-04 : la dernière action qui épingle un personnage a la main)
 		lastStep = nil :: number?,
 	}, Runtime)
 	local log = opts.world.log
@@ -81,9 +84,18 @@ local function emit(self: any, cast: any, event: string, data: { [string]: any }
 	self.world.emit(cast.key, event, payload)
 end
 
+-- Journal serveur (facultatif dans le monde) ; un journal en erreur ne doit rien casser.
+local function report(self: any, message: string)
+	local log = self.world.log
+	if log then
+		pcall(log, message)
+	end
+end
+
 local function pin(self: any, cast: any, key: any)
 	if not cast.pins[key] then
-		cast.pins[key] = true
+		self.pinSeq += 1
+		cast.pins[key] = self.pinSeq
 		self.world.setPinned(key, true)
 	end
 end
@@ -99,6 +111,30 @@ local function unpinAll(self: any, cast: any)
 	for key in table.clone(cast.pins) do
 		unpin(self, cast, key)
 	end
+end
+
+-- S-04 : action qui a la main sur les déplacements de `key` : la DERNIÈRE action en cours qui l'a épinglé
+-- (une capture d'ultime prend la main sur une saisie ou un saut en cours), sinon nil.
+local function pinOwner(self: any, key: any): any
+	local owner, order = nil, 0
+	for _, cast in self.casts do
+		local seq = cast.pins[key]
+		if seq ~= nil and not cast.done and seq > order then
+			owner, order = cast, seq
+		end
+	end
+	return owner
+end
+
+-- Déplacement scripté demandé par `source` (action ou effet persistant) : ignoré si le personnage est épinglé par
+-- une autre action qui a la main (S-04). Retourne vrai si le déplacement a eu lieu.
+local function move(self: any, source: any, key: any, pos: Vec, look: Vec?): boolean
+	local owner = pinOwner(self, key)
+	if owner ~= nil and owner ~= source then
+		return false
+	end
+	self.world.moveTo(key, pos, look)
+	return true
 end
 
 local function alive(self: any, key: any): boolean
@@ -150,6 +186,38 @@ local function finish(self: any, cast: any)
 	unpinAll(self, cast)
 end
 
+-- Ultime en cinématique (autre que `except`) dont `key` est le lanceur ou la cible, sinon nil.
+local function cinematicOf(self: any, key: any, except: any?): any
+	for _, other in self.casts do
+		if
+			other ~= except
+			and other.isUlt
+			and not other.done
+			and other.data.target ~= nil
+			and (other.key == key or other.data.target == key)
+		then
+			return other
+		end
+	end
+	return nil
+end
+
+-- S-06 : sortie de cinématique des DEUX participants d'un ultime arrêté avant sa fin normale (remise à zéro,
+-- départ, erreur). Sans elle, l'un d'eux resterait en `Cinematic` (fin de round bloquée, T-011). Un participant
+-- pris entre-temps dans une autre cinématique n'est pas touché.
+local function releaseCinematic(self: any, cast: any)
+	local d = cast.data
+	if not cast.isUlt or d.target == nil or d.released then
+		return
+	end
+	d.released = true
+	for _, key in { cast.key, d.target } do
+		if cinematicOf(self, key, cast) == nil then
+			self.api.setCinematic(key, false, nil, "Neutral")
+		end
+	end
+end
+
 local function cancel(self: any, cast: any, reason: string)
 	if cast.done then
 		return
@@ -158,19 +226,21 @@ local function cancel(self: any, cast: any, reason: string)
 		cast.ultResolved = true
 		self.api.setAwakening(cast.key, Rules.gaugeAfter(if cast.conflict then "conflict" else "cancel"))
 	end
+	releaseCinematic(self, cast)
 	emit(self, cast, "Cancel", { reason = reason })
 	finish(self, cast)
 end
 
 -- Ultime : la hitbox (figée) de `cast` contient-elle `pos` ? (conflit FON-ULT-001 A3)
-local function ultContains(self: any, cast: any, pos: Vec): boolean
+local function ultContains(_self: any, cast: any, pos: Vec): boolean
 	local ult = cast.ability
 	local d = cast.data
 	if ult.Behavior == "PointCinematic" then
 		return d.center ~= nil and Shapes.inSphere(d.center, ult.Hitbox.Radius, pos)
 	end
-	local origin = self.world.position(cast.key)
-	return origin ~= nil and Shapes.inCone(origin, d.dir, ult.Hitbox.Range, ult.Hitbox.AngleDeg, pos)
+	-- S-01 : le lanceur ne se déplace pas pendant l'activation : le cône part du point figé au lancement, jamais
+	-- de la position courante (que le client propriétaire contrôle).
+	return Shapes.inCone(cast.origin, d.dir, ult.Hitbox.Range, ult.Hitbox.AngleDeg, pos)
 end
 
 local function activeUltOf(self: any, key: any): any
@@ -189,7 +259,9 @@ local Behaviors: { [string]: any } = {}
 -- Ligne qui s'allonge (Poing Fronde) ou saisie (Grappin) : lancement, portée limitée par le premier obstacle.
 local function launchLine(self: any, cast: any, ability: any, grab: boolean)
 	local d = cast.data
-	local origin = self.world.position(cast.key) or cast.origin
+	-- S-01 : la saisie (lancée au sol, lanceur immobile pendant l'activation) part du point figé au lancement ;
+	-- le Poing Fronde, lançable en l'air, part de la position courante.
+	local origin = if grab then cast.origin else self.world.position(cast.key) or cast.origin
 	d.origin = origin
 	d.speed = ability.Range / ability.ExtendTime
 	local tip = Shapes.add(origin, Shapes.scale(cast.aim, ability.Range))
@@ -278,7 +350,8 @@ Behaviors.GrabLine = function(self: any, cast: any, now: number)
 		local reach = math.min(d.reachMax, d.speed * (now - cast.activeAt))
 		local casterPos = self.world.position(cast.key) or d.origin
 		for _, candidate in lineCandidates(self, cast, reach) do
-			local inRange = Shapes.flatDistance(casterPos, candidate.position)
+			-- S-01 : portée validée depuis le point figé au lancement (une dérive du client ne l'allonge pas).
+			local inRange = Shapes.flatDistance(cast.origin, candidate.position)
 				<= ability.Range + ability.GrabRangeTolerance
 			if inRange and self.world.lineOfSight(d.origin, candidate.key) then
 				local hold = {
@@ -318,15 +391,24 @@ Behaviors.GrabLine = function(self: any, cast: any, now: number)
 		finish(self, cast)
 		return
 	end
+	-- S-04 : la cible passe en cinématique avec un autre partenaire (ultime d'un tiers) : la saisie s'arrête sans
+	-- traction ni coup de tête, et la cinématique garde seule la main sur la cible.
+	if self.api.getState(target) == "Cinematic" then
+		local ult = cinematicOf(self, target, nil)
+		if ult == nil or (ult.key ~= cast.key and ult.data.target ~= cast.key) then
+			cancel(self, cast, "target_cinematic")
+			return
+		end
+	end
 	local facing = Shapes.scale(cast.aim, -1)
 	local alpha = (now - d.grabAt) / ability.PullDuration
 	if alpha < 1 then
-		self.world.moveTo(target, Shapes.lerp(d.from, d.to, alpha), facing)
+		move(self, cast, target, Shapes.lerp(d.from, d.to, alpha), facing)
 		return
 	end
 	if not d.pulled then
 		d.pulled = true
-		self.world.moveTo(target, d.to, facing)
+		move(self, cast, target, d.to, facing)
 	end
 	if now >= d.grabAt + ability.PullDuration + ability.HeadbuttDelay then
 		unpin(self, cast, target)
@@ -384,10 +466,10 @@ Behaviors.LeapSlam = function(self: any, cast: any, now: number)
 	end
 	local alpha = (now - cast.activeAt) / ability.LeapAirTime
 	if alpha < 1 then
-		self.world.moveTo(cast.key, Shapes.arc(d.from, d.to, ability.LeapArcHeight, alpha), cast.aim)
+		move(self, cast, cast.key, Shapes.arc(d.from, d.to, ability.LeapArcHeight, alpha), cast.aim)
 		return
 	end
-	self.world.moveTo(cast.key, d.to, cast.aim)
+	move(self, cast, cast.key, d.to, cast.aim)
 	unpin(self, cast, cast.key)
 	local list = {}
 	for _, candidate in Runtime._targets(self, cast.key) do
@@ -515,7 +597,9 @@ Behaviors.Teleport = function(self: any, cast: any, now: number)
 	end
 	local origin = self.world.position(cast.key) or cast.origin
 	local landing = self:teleportDestination(origin, cast.aim, ability)
-	self.world.moveTo(cast.key, landing, cast.aim)
+	if not move(self, cast, cast.key, landing, cast.aim) then
+		landing = origin -- S-04 : lanceur tenu par une autre action (saisie, cinématique) : il ne se téléporte pas
+	end
 	emit(self, cast, "Teleport", { from = origin, to = landing })
 	local backstab = ability.Backstab
 	if backstab then
@@ -535,9 +619,21 @@ Behaviors.Teleport = function(self: any, cast: any, now: number)
 end
 
 -- Point visé borné à `maxDist`, au sol (Fracture, Implosion). Sans point : direction × maxDist.
+-- S-05 (§3.6 règle 4, aucune capacité `ignoreWalls`) : le point s'arrête au premier obstacle entre le lanceur et
+-- lui, reculé de AimWallMargin, comme le point d'arrivée du Pas du Néant (teleportDestination).
 function Runtime.aimPoint(self: any, origin: Vec, aim: Vec, point: Vec?, maxDist: number): Vec
 	local target = if point then withHeight(point, origin.Y) else Shapes.add(origin, Shapes.scale(aim, maxDist))
 	target = Shapes.clampHorizontal(origin, target, maxDist)
+	local delta = Geometry.flat(Geometry.sub(target, origin))
+	local dist = Geometry.length(delta)
+	if dist > 0 then
+		local dir = Shapes.scale(delta, 1 / dist)
+		local margin = self.tech.AimWallMargin
+		local wall = self.world.obstacle(origin, Shapes.add(origin, Shapes.scale(dir, dist + margin)))
+		if wall ~= nil then
+			target = Shapes.add(origin, Shapes.scale(dir, math.max(0, math.min(dist, wall - margin))))
+		end
+	end
 	return (snapToGround(self, target, self.tech.GroundSearchDepth))
 end
 
@@ -618,10 +714,12 @@ end
 
 -- Effets persistants (projectile, zone, marquage) --------------------------------------------------------------
 
+-- Membres de la zone : dans la sphère ET en ligne de vue du centre (§3.6 règle 4, S-07 de la revue AG-10) ;
+-- un membre caché derrière un mur n'est ni attiré, ni frappé, ni maintenu. Les plus proches d'abord.
 local function zoneMembers(self: any, eff: any, center: Vec, radius: number, maxTargets: number): { any }
 	local list = {}
 	for _, candidate in Runtime._targets(self, eff.owner) do
-		if Shapes.inSphere(center, radius, candidate.position) then
+		if Shapes.inSphere(center, radius, candidate.position) and self.world.lineOfSight(center, candidate.key) then
 			table.insert(list, candidate)
 		end
 	end
@@ -645,21 +743,29 @@ local function updateOrb(self: any, eff: any, now: number, dt: number)
 		local from = Shapes.add(eff.origin, Shapes.scale(eff.dir, eff.traveled))
 		local to = Shapes.add(eff.origin, Shapes.scale(eff.dir, s))
 		local contact = nil
+		local onWall = false
 		local wall = self.world.obstacle(from, to)
 		if wall ~= nil then
 			contact = eff.traveled + wall
+			onWall = true
 		end
 		for _, candidate in Runtime._targets(self, eff.owner) do
 			local ok, along = Shapes.lineHit(eff.origin, eff.dir, s, ability.ProjectileRadius, candidate.position)
 			if ok and (contact == nil or along < contact) then
 				contact = along
+				onWall = false
 			end
 		end
 		if contact == nil and s < ability.ProjectileMaxRange then
 			eff.traveled = s
 			return
 		end
-		local center = Shapes.add(eff.origin, Shapes.scale(eff.dir, contact or ability.ProjectileMaxRange))
+		local reach = contact or ability.ProjectileMaxRange
+		if onWall then
+			-- S-07 : contre un mur, le centre recule du rayon du projectile ; posé sur la surface, il verrait à travers.
+			reach = math.max(0, reach - ability.ProjectileRadius)
+		end
+		local center = Shapes.add(eff.origin, Shapes.scale(eff.dir, reach))
 		eff.zone = { center = center, startAt = now, nextTick = 1 }
 		emit(self, cast, "Zone", { position = center, radius = ability.ZoneRadius, duration = ability.ZoneDuration })
 	end
@@ -684,26 +790,35 @@ local function updateOrb(self: any, eff: any, now: number, dt: number)
 		then
 			local step = math.min(ability.PullSpeed * dt, dist - ability.PullStopDistance)
 			local dir = Shapes.scale(toCenter, 1 / dist)
-			self.world.moveTo(member.key, Shapes.add(member.position, Shapes.scale(dir, step)), nil)
+			-- S-07 : le pas s'arrête devant un obstacle (demi-largeur du corps comprise), jamais à travers.
+			local clearance = CombatConfig.Tech.HurtboxBodyRadius
+			local probe = Shapes.add(member.position, Shapes.scale(dir, step + clearance))
+			local blocked = self.world.obstacle(member.position, probe)
+			if blocked ~= nil then
+				step = math.min(step, blocked - clearance)
+			end
+			if step > 0 then
+				-- S-04 : un membre tenu par une action (saisie, saut, cinématique) n'est pas attiré.
+				move(self, eff, member.key, Shapes.add(member.position, Shapes.scale(dir, step)), nil)
+			end
 		end
 	end
-	-- Coups de zone (IC-10 : garde −GuardDamageOnce une seule fois par cible et par activation).
+	-- Coups de zone (IC-10 : garde −GuardDamageOnce une seule fois par cible et par activation). Ligne de vue
+	-- déjà vérifiée par zoneMembers.
 	while zone.nextTick <= #ability.ZoneTickTimes and t >= ability.ZoneTickTimes[zone.nextTick] do
 		local activation = {}
 		for _, member in members do
-			if self.world.lineOfSight(zone.center, member.key) then
-				local spec = Rules.hitSpec(ability, activation, zone.center, {
-					damage = ability.DamagePerTick,
-					guardDamage = if eff.guardTaken[member.key] then 0 else ability.GuardDamageOnce,
-					reaction = { Type = "Stun", Duration = ability.ZoneStunDuration },
-					hitStop = ability.TickHitStop,
-				})
-				local result = self.api.applyHit(eff.owner, member.key, spec)
-				if result.blocked or result.guardBroken then
-					eff.guardTaken[member.key] = true
-				end
-				eff.lastHold[member.key] = now
+			local spec = Rules.hitSpec(ability, activation, zone.center, {
+				damage = ability.DamagePerTick,
+				guardDamage = if eff.guardTaken[member.key] then 0 else ability.GuardDamageOnce,
+				reaction = { Type = "Stun", Duration = ability.ZoneStunDuration },
+				hitStop = ability.TickHitStop,
+			})
+			local result = self.api.applyHit(eff.owner, member.key, spec)
+			if result.blocked or result.guardBroken then
+				eff.guardTaken[member.key] = true
 			end
+			eff.lastHold[member.key] = now
 		end
 		zone.nextTick += 1
 	end
@@ -792,7 +907,7 @@ local function endCinematic(self: any, cast: any, now: number)
 			place = (snapToGround(self, front, self.tech.GroundSearchDepth))
 		end
 		if place then
-			self.world.moveTo(target, place, nil)
+			move(self, cast, target, place, nil)
 		end
 		local source = casterPos or place
 		if casterIn then
@@ -817,11 +932,11 @@ local function ultCandidates(self: any, cast: any): ({ any }, Vec?)
 	local ult = cast.ability
 	local d = cast.data
 	local list = {}
-	local origin = self.world.position(cast.key)
-	if origin == nil then
-		return list, nil
+	if self.world.position(cast.key) == nil then
+		return list, nil -- lanceur absent
 	end
-	local center = if ult.Behavior == "PointCinematic" then d.center else origin
+	-- S-01 : Poing Colosse évalué depuis le point figé au lancement (cast.origin), Implosion depuis son centre figé.
+	local center = if ult.Behavior == "PointCinematic" then d.center else cast.origin
 	for _, candidate in Runtime._targets(self, cast.key) do
 		if ultContains(self, cast, candidate.position) and self.world.lineOfSight(center, candidate.key) then
 			table.insert(list, candidate)
@@ -841,7 +956,7 @@ local function evaluateUlt(self: any, cast: any, now: number)
 		if caught == nil then
 			-- Conflit A3 : la cible a lancé son ultime AVANT nous et sa hitbox nous contient : seul le sien s'applique.
 			local rival = activeUltOf(self, candidate.key)
-			local origin = self.world.position(cast.key)
+			local origin = cast.origin -- S-01 : lanceur immobile pendant l'activation, position figée au lancement
 			if rival and rival.startAt < cast.startAt and origin and ultContains(self, rival, origin) then
 				cast.conflict = true
 				cast.ultResolved = true
@@ -902,6 +1017,8 @@ local function prepare(self: any, cast: any, origin: Vec, intent: Intent)
 	elseif ability.Behavior == "PointCinematic" then
 		-- Point figé au début de l'activation : cible verrouillée (≤ PointMaxDistance, dans le cône de visée),
 		-- sinon point visé borné. Le Remote UltimateCast ne porte que `aim` : la cible est déduite côté serveur.
+		-- S-05 : une cible hors de vue du lanceur n'est pas verrouillable ; on passe au candidat suivant, sinon le
+		-- point droit devant, borné au mur par aimPoint (défaut retenu par AG-00, à confirmer par AG-02 avec I-4).
 		local best, bestDist = nil, math.huge
 		for _, candidate in Runtime._targets(self, cast.key) do
 			local dist = Shapes.flatDistance(origin, candidate.position)
@@ -912,7 +1029,7 @@ local function prepare(self: any, cast: any, origin: Vec, intent: Intent)
 				CombatConfig.LockOn.ConeDeg,
 				candidate.position
 			)
-			if inCone and dist < bestDist then
+			if inCone and dist < bestDist and self.world.lineOfSight(origin, candidate.key) then
 				best, bestDist = candidate, dist
 			end
 		end
@@ -1013,27 +1130,73 @@ local function watch(self: any, cast: any, now: number): string?
 	return nil
 end
 
+local function stepCast(self: any, cast: any, now: number)
+	local reason = watch(self, cast, now)
+	if reason ~= nil and not (cast.isUlt and cast.data.target ~= nil) then
+		cancel(self, cast, reason)
+	else
+		Behaviors[cast.ability.Behavior](self, cast, now)
+	end
+end
+
+local function stepEffect(self: any, eff: any, now: number, dt: number)
+	if eff.kind == "Orb" then
+		updateOrb(self, eff, now, dt)
+	elseif eff.kind == "Marking" then
+		updateMarking(self, eff, now)
+	end
+end
+
+-- S-06 : une erreur dans une action (comportement ou appel au monde) n'arrête ni les autres actions, ni les effets,
+-- et ne laisse personne ancré ni figé en cinématique. L'action est journalisée, ses épinglages rendus, les deux
+-- participants d'une cinématique libérés, l'annulation diffusée (le client coupe animation et caméra) ; elle est
+-- retirée au même pas. La jauge d'Éveil n'est pas touchée : l'erreur vient du serveur, pas du joueur.
+local function abortCast(self: any, cast: any, err: any)
+	report(
+		self,
+		string.format("[Fighters] erreur dans %s (%s) : %s", cast.ability.Id, cast.ability.Behavior, tostring(err))
+	)
+	cast.done = true
+	cast.ultResolved = true
+	for key in table.clone(cast.pins) do
+		cast.pins[key] = nil
+		local ok, failure = pcall(self.world.setPinned, key, false)
+		if not ok then
+			report(self, "[Fighters] désépinglage impossible : " .. tostring(failure))
+		end
+	end
+	local ok, failure = pcall(releaseCinematic, self, cast)
+	if not ok then
+		report(self, "[Fighters] sortie de cinématique impossible : " .. tostring(failure))
+	end
+	pcall(emit, self, cast, "Cancel", { reason = "error" })
+end
+
+local function abortEffect(self: any, eff: any, err: any)
+	report(self, string.format("[Fighters] erreur dans l'effet %s (%s) : %s", eff.ability.Id, eff.kind, tostring(err)))
+	eff.done = true
+	pcall(emit, self, eff.cast, "ZoneEnd", { despawn = true })
+end
+
 function Runtime.step(self: any)
 	local now = self.api.now()
 	local dt = if self.lastStep then math.max(0, now - self.lastStep) else 0
 	self.lastStep = now
 	-- Ordre de lancement (horloge serveur) : l'ultime lancé en premier est évalué en premier à égalité (A3).
+	-- Chaque action et chaque effet est isolé (S-06).
 	for _, cast in table.clone(self.casts) do
 		if not cast.done then
-			local reason = watch(self, cast, now)
-			if reason ~= nil and not (cast.isUlt and cast.data.target ~= nil) then
-				cancel(self, cast, reason)
-			else
-				Behaviors[cast.ability.Behavior](self, cast, now)
+			local ok, err = pcall(stepCast, self, cast, now)
+			if not ok then
+				abortCast(self, cast, err)
 			end
 		end
 	end
 	for _, eff in table.clone(self.effects) do
 		if not eff.done then
-			if eff.kind == "Orb" then
-				updateOrb(self, eff, now, dt)
-			elseif eff.kind == "Marking" then
-				updateMarking(self, eff, now)
+			local ok, err = pcall(stepEffect, self, eff, now, dt)
+			if not ok then
+				abortEffect(self, eff, err)
 			end
 		end
 	end
@@ -1079,7 +1242,8 @@ function Runtime.cinematicCount(self: any): number
 end
 
 -- Début de round (RG-PVP-01, T-011) ou départ d'un combattant : ses capacités, saisies et cinématiques sont
--- arrêtées (sans toucher à la jauge d'Éveil, conservée), ses orbes et marquages supprimés.
+-- arrêtées (sans toucher à la jauge d'Éveil, conservée), ses orbes et marquages supprimés. Une cinématique arrêtée
+-- libère ses DEUX participants (S-06, via cancel) et rend ses épinglages.
 function Runtime.clearFor(self: any, key: any)
 	for _, cast in self.casts do
 		local d = cast.data

@@ -405,11 +405,14 @@ local UI = {
 		VitalsTouchWithHubY = 0.17, -- cohabitation hub (Training, Fosse)
 		Awakening = { AP = { 0.5, 0 }, Pos = { 0.5, 0 }, Size = { 0.9, 0.20 }, Z = 3 },
 		AwakeningTouch = { AP = { 0.5, 0 }, Pos = { 0.5, 0.5 }, Size = { 0.9, 0.20 }, Z = 3 },
-		AwakeningKey = { AP = { 0.5, 0.5 }, Pos = { 0.5, 0.5 }, Size = { 0.6, 1.6 }, Z = 4, MaxText = 20 },
+		-- Z 5 : au-dessus du remplissage de la jauge (Kit.bar pose le remplissage à Z + 1 = 4).
+		AwakeningKey = { AP = { 0.5, 0.5 }, Pos = { 0.5, 0.5 }, Size = { 0.6, 1.6 }, Z = 5, MaxText = 20 },
 		Health = { AP = { 0.5, 0 }, Pos = { 0.5, 0.28 }, Size = { 1, 0.42 }, Z = 3 },
 		HealthTouch = { AP = { 0.5, 0 }, Pos = { 0.5, 0 }, Size = { 1, 0.42 }, Z = 3 },
 		HealthText = { AP = { 0.5, 0.5 }, Pos = { 0.5, 0.5 }, Size = { 0.5, 0.8 }, Z = 6, MaxText = 24 },
 		Guard = { AP = { 0.5, 0 }, Pos = { 0.5, 0.78 }, Size = { 0.7, 0.16 }, Z = 3 },
+		Glow = { AP = { 0.5, 0.5 }, Pos = { 0.5, 0.5 }, Size = { 1.1, 2.4 }, Z = 2 }, -- lueur d'Éveil plein
+		GlowPulse = 0.6, -- s : demi-période de la lueur pulsée
 		TrailDelay = 0.5,
 		GaugeTween = 0.2,
 		BlinkTween = 0.3,
@@ -424,6 +427,7 @@ local UI = {
 		},
 		SlotPaddingPx = 8,
 		Slots = { "Heavy", "Ability1", "Ability2", "Ability3", "Ability4", "Dash" },
+		DashSlot = "Dash", -- emplacement du dash (3 types, points, touche E ou Q)
 		SlotIcon = { AP = { 0.5, 0.5 }, Pos = { 0.5, 0.5 }, Size = { 0.82, 0.82 }, Z = 4 },
 		SlotTimer = { AP = { 0.5, 0.5 }, Pos = { 0.5, 0.5 }, Size = { 0.7, 0.5 }, Z = 6, MaxText = 28 },
 		SlotKey = { AP = { 1, 1 }, Pos = { 1, 1 }, Size = { 0.38, 0.38 }, Z = 6, MaxText = 16 },
@@ -437,6 +441,10 @@ local UI = {
 			MaxText = 28,
 		},
 		RoundInfoTouch = { AP = { 0.5, 0 }, Pos = { 0.5, 0.02 }, Size = { 0.24, 0.08 }, Z = 2, MaxText = 24 },
+		RoundScore = { AP = { 0.5, 0 }, Pos = { 0.5, 0 }, Size = { 1, 0.6 }, Z = 3, MaxText = 28 }, -- « 1 – 0 · 01:12 »
+		RoundLabel = { AP = { 0.5, 0 }, Pos = { 0.5, 0.6 }, Size = { 1, 0.4 }, Z = 3, MaxText = 18 }, -- match.round
+		TimerTick = 1, -- s : rafraîchissement du chrono (task.delay en chaîne, pas de boucle par image)
+		RoundMode = "Duel", -- Config.Pvp.Modes.<RoundMode>.RoundDuration : chrono affiché pendant la préparation
 		KillFeed = { AP = { 1, 0 }, Pos = { 0.98, 0.02 }, Size = { 0.22, 0.16 }, Z = 2, MaxText = 18 },
 		KillFeedWithHubY = 0.12,
 		KillFeedTouch = { AP = { 1, 0 }, Pos = { 0.98, 0.16 }, Size = { 0.26, 0.12 }, Z = 2, MaxText = 16 },
@@ -463,12 +471,17 @@ local UI = {
 			Min = { 44, 44 },
 		},
 		Perf = { AP = { 0, 0 }, Pos = { 0.07, 0.025 }, Size = { 0.12, 0.04 }, Z = 3, MaxText = 16 },
+		-- Mobile : §3.10 ne place pas PerfLabel ; proposé sous le compteur de combo (centre haut, hors bloc tactile
+		-- et hors Vitals). À confirmer par AG-08.
+		PerfTouch = { AP = { 0.5, 0 }, Pos = { 0.5, 0.19 }, Size = { 0.16, 0.05 }, Z = 3, MaxText = 14 },
 		PerfInterval = 1,
 		MsPerSecond = 1000,
 		StatusFlash = { AP = { 0.5, 0.5 }, Pos = { 0.5, 0.62 }, Size = { 0.3, 0.06 }, Z = 4, MaxText = 36 },
 		StatusFlashDuration = 0.8,
 		NarrowRatio = 0.65, -- §3.9 règle « écran étroit » : bord gauche < 0,65 × largeur + 16 px
 		NarrowMarginPx = 16,
+		SettingsMenu = "Settings", -- menu ouvert par SettingsButton (nom enregistré par SettingsMenuController)
+		CinematicReason = "Cinematic", -- motif UIState posé quand UB_State = "Cinematic" (RG-NAV-12)
 		VisibleContexts = { "Match", "Pit", "Training" },
 		HubContexts = { "Training", "Pit" },
 		-- AN-05 : sur mobile, le fil des KO est masqué si le haut du bloc tactile passe au-dessus de son bas.
@@ -555,10 +568,16 @@ local UI = {
 		MinButtonPx = 56, -- CA-NAV-010-2
 		MinAttackPx = 80,
 		UltimateAppear = 0.2,
+		UltimateId = "Ultimate", -- bouton visible seulement à Éveil plein (§3.10)
+		JumpId = "Jump", -- bouton soumis au plan PO-08
 		JumpButtonWait = 5, -- PO-08 : attente du bouton de saut Roblox avant repli
 		TouchGuiName = "TouchGui",
 		JumpPath = { "TouchControlFrame", "JumpButton" },
-		JumpButtonName = "JumpButton",
+		JumpButtonName = "JumpButton", -- PO-08 : recherche par nom dans TouchGui si le chemin exact a changé
+		JumpFallbackKeepOurs = true, -- PO-08 repli : bouton Roblox introuvable => notre Saut reste affiché
+		ActiveStrokePx = 3, -- Course active : contour accent (§3.10)
+		Glow = { AP = { 0.5, 0.5 }, Pos = { 0.5, 0.5 }, Size = { 1.4, 1.4 }, Z = 2 }, -- lueur de l'Ultime prêt
+		Tooltip = { AP = { 0.5, 1 }, Pos = { 0.5, -0.05 }, Size = { 2.2, 0.45 }, Z = 6, MaxText = 18 },
 	},
 
 	-- §3.11 E-11

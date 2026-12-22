@@ -36,7 +36,7 @@
 **Règles métier**
 - **RG-CHR-01** — Tous les combattants V1 sont **gratuits** et disponibles dès la première session `[HYP]` (D-02).
 - **RG-CHR-02** — Un combattant `bientôt` est affiché grisé et ne peut pas être équipé.
-- **RG-CHR-03** — Changement de combattant : uniquement dans le hub, hors file, au plus une fois toutes les 5 s.
+- **RG-CHR-03** — Changement de combattant : uniquement dans le hub, hors file, au plus une fois toutes les 5 s, et seulement si le combattant est libre de toute action. *(v0.2, décision du propriétaire du 20/12/2026.)*
 - **RG-CHR-04** — Chaque combattant a ses propres animations M1, garde, dash et capacités (exigence d'identité). Seules les animations de réaction aux coups, de ragdoll et de relevé sont communes.
 - **RG-CHR-05** — Les écarts de statistiques entre combattants sont bornés (vitesse ±15 %, M1 ×0,9–1,1) ; l'équilibrage passe d'abord par les capacités.
 - **RG-CHR-06** — Toute valeur numérique d'un combattant (dégâts, cooldowns, portées) est en configuration, modifiable sans toucher au code.
@@ -104,7 +104,7 @@ Règles communes à toutes les capacités :
 | Validation serveur | Cooldown, état, trajectoire (ligne de vue) | Cooldown, état, cible dans le cône à chaque coup | Cooldown, ligne de vue, distance ≤ 25 + tolérance | Cooldown, point d'atterrissage ≤ 20 studs, collision |
 
 **Ultime — « Poing Colosse »** (voir FON-ULT-001 pour le déroulé commun)
-- Activation 0,6 s : le bras droit gonfle démesurément (pièce de bras agrandie progressivement), aura orange, son de gonflement.
+- Activation 0,7 s *(v0.2, décision du propriétaire du 20/12/2026 ; 0,6 s en v0.1)* : le bras droit gonfle démesurément (pièce de bras agrandie progressivement), aura orange, son de gonflement.
 - Hitbox : cône de 18 studs, 70°, une cible.
 - En cas de touche : cinématique 2,5 s — la cible est projetée en l'air, le géant poing la rattrape et l'écrase au sol (caméra en contre-plongée, ralenti au moment de l'impact, onde de choc, cratère).
 - Dégâts : 30. En cas d'échec : coup dans le vide, récupération 1,0 s, jauge à 25 (RG-CBT-23).

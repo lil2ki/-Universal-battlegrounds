@@ -9,7 +9,7 @@
 | **Plateforme** | Roblox (Roblox Studio, Luau) |
 | **Document** | Cahier des Charges Fonctionnel |
 | **Référence** | UB-CDCF |
-| **Version** | 0.1 — Brouillon |
+| **Version** | 0.2 (20/12/2026) — voir l'historique des versions |
 | **Date** | 11/12/2026 |
 | **Équipe** | Lil2ki, Léo |
 | **Rédaction** | Claude (IA), à partir de la vision et des réponses de Léo |
@@ -22,7 +22,8 @@
 
 | Version | Date | Auteur | Modifications | Statut |
 |---|---|---|---|---|
-| 0.1 | 11/12/2026 | Claude (IA) pour Léo | Création initiale à partir du master prompt et des décisions validées le 11/12/2026 | Brouillon |
+| 0.1 | 11/12/2026 | Claude (IA) pour Léo | Création initiale à partir du master prompt et des décisions validées le 11/12/2026 | Brouillon ; validé en l'état par le propriétaire le 15/12/2026 (E-06) |
+| 0.2 | 20/12/2026 | AG-00 (IA), sur décision du propriétaire du 20/12/2026 | 3 modifications (journal des décisions du 20/12/2026) : (1) FON-CHR-002, ultime « Poing Colosse » : activation de 0,6 s à 0,7 s (HYP-T006-03, marge pour CA-ULT-001-3) ; (2) 10.0.3, état « Attaque — récupération » : le dash, les capacités et l'ultime n'annulent que la récupération d'un M1 (HYP-T006-04) ; (3) RG-CHR-03 : changement de combattant seulement si le combattant est libre de toute action (C-4, garde-fou I-6 de T-010). Les exports DOCX et PDF ne sont pas régénérés. | Validé (décisions du propriétaire) |
 
 ## Validation
 

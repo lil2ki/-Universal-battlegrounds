@@ -239,11 +239,11 @@ add(f"UB_Anim_{RB}MeteorSpring_Land", "P1", 18, "Action", [
     K(6, **crouch_pose(1.3, ra=(60, 70), la=(60, 70), lean=30)),
     K(18, **guard()),
 ], [(0, "Impact"), (18, "RecoveryEnd")], fighter=RB, desc="Reception, impact a la frame 0 de la phase (0,3 s de recuperation)")
-add(f"UB_Anim_{RB}ColossusFist_Cast", "P1", 36, "Action", [
+add(f"UB_Anim_{RB}ColossusFist_Cast", "P1", 42, "Action", [
     K(0, **guard()),
-    K(24, lean=-12, twist=-30, ra=(-70, 0), la=(70, -30), fwd=0.5, up=-0.2),
-    K(36, lean=10, twist=-35, ra=(-80, 0), la=(70, -30), fwd=0.6, up=-0.3),
-], [(36, "Impact")], fighter=RB, desc="Activation 0,6 s : le bras droit se charge (poing geant = mesh, T-015)")
+    K(28, lean=-12, twist=-30, ra=(-70, 0), la=(70, -30), fwd=0.5, up=-0.2),
+    K(42, lean=10, twist=-35, ra=(-80, 0), la=(70, -30), fwd=0.6, up=-0.3),
+], [(42, "Impact")], fighter=RB, desc="Activation 0,7 s (42 f, decision proprietaire du 20/12/2026, CdCF v0.2) : le bras droit se charge (poing geant = mesh, T-015)")
 add(f"UB_Anim_{RB}ColossusFist_Whiff", "P2", 60, "Action", [
     K(0, lean=10, twist=-35, ra=(-80, 0), la=(70, -30), fwd=0.6, up=-0.3),
     K(6, lean=40, twist=35, ra=(100, 0), la=(60, -40), fwd=-1.2),

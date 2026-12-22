@@ -4,14 +4,14 @@
 |---|---|
 | Tâche | T-006 (AG-02) ; contributeur AG-01 (critères d'acceptation) |
 | Exigences | FON-CBT-001 à 008, FON-CBT-010, FON-DSH-001 à 004, FON-CHR-001 à 003, FON-ULT-001, FON-PVP-001 à 006, FON-MVP-001, FON-MVP-002 |
-| Statut | NON TESTÉ, prêt pour validation AG-00 après relecture AG-09 |
-| Date | 15/12/2026 |
+| Statut | ACCEPTÉ avec réserves (AG-00, 21/12/2026), voir `docs/03-Suivi/taches/T-006.md`. Réserves R-01, R-03, R-04, R-05, R-08 traitées par AG-02 le 21/12/2026 (`docs/03-Suivi/rapports/T-006-reserves-AG-02.md`), vérification AG-09 attendue ; R-02 et R-06 en réserve |
+| Date | 15/12/2026 (révision du 20/12/2026) |
 | Sources | CdCF `04-*` (10.4, 10.5), `05-*` (10.6, 10.7), `06-*` (10.9, 10.10), `03-*` (10.0.2, 10.0.3, FON-CTL-001), `10-*` (ENF, CTR-PI, RSK) |
 | Documents liés | `alpha-config.md` (valeurs), `fighters/rubber-brawler.md`, `fighters/void-sorcerer.md`, `alpha-assets.md` |
 
 ## 0. Conventions
 
-- **Valeurs.** Toute valeur chiffrée est notée avec sa clé de configuration entre crochets, par exemple « 0,45 s `[Combat.M1.HitStun]` ». Le code lit la clé et ne connaît jamais la valeur (RG-CHR-06, ENF-MNT-004).
+- **Valeurs.** Toute valeur chiffrée est notée avec sa clé de configuration entre crochets, par exemple « 0,45 s `[Combat.M1.HitStun]` ». Le code lit la clé et ne connaît jamais la valeur (RG-CHR-06, ENF-MNT-004). Les noms de fichiers de configuration cités (`Match1v1`, `MVP`, `Fighters.<Id>`) sont des chemins de rédaction ; leur correspondance avec le code (`Pvp.luau`, `Mvp.luau`, `Fighters.luau`) est dans `alpha-config.md` §0 (AN-06). Les clés ajoutées par le code sont listées dans `alpha-config.md` §8 (AN-04).
 - **Temps.** t = 0 est l'instant où le serveur accepte l'intention. Le client lance l'animation localement dès l'appui (ENF-PERF-007). Les frames sont indiquées à 60 FPS, pour l'animation seulement : 0,05 s = 3 f, 0,10 s = 6 f, 0,15 s = 9 f, 0,20 s = 12 f, 0,25 s = 15 f, 0,35 s = 21 f, 0,45 s = 27 f, 0,50 s = 30 f, 1,0 s = 60 f.
 - **Autorité.** Le client envoie des intentions (action, direction, cible visée). Le serveur valide l'état, le cooldown et la portée, puis décide du résultat (RG-GEN-01, RG-CBT-11, ENF-SEC-001).
 - **Durée d'une capacité.** La « Durée » du tableau 10.6.1 du CdCF est le temps total pendant lequel le lanceur est occupé, **activation comprise** (point P-07). Le cooldown démarre à la fin de cette durée (RG-CHR-09).
@@ -43,13 +43,13 @@ Le serveur tient **un seul** état principal par combattant. Le tableau 10.0.3 d
 | `Attaque` | `Startup` (démarrage ou activation), `Active`, `Recovery` | Fin de récupération → `Neutre` ; coup reçu en `Startup` → `Stun` ; dash en `Recovery` d'un M1 → `Dash` |
 | `Blocage` | — | Relâchement → `Neutre` ; garde brisée → `Stun` |
 | `Dash` | — | Fin → `Neutre`, ou `Attaque` (frappe d'élan) ; coup reçu hors invulnérabilité → `Stun` |
-| `Stun` | `Flinch`, `Stun`, `Knockback` (déplacement forcé), `Grabbed` (saisi) | Fin du minuteur → `Neutre` ; réaction ragdoll → `Ragdoll` |
-| `Ragdoll` | — | Fin → `Relevé` |
+| `Stun` | `Flinch`, `Stun`, `Knockback` (déplacement forcé), `Grabbed` (saisi) | Fin du minuteur → `Neutre` ; réaction ragdoll → `Ragdoll`. Un coup, une capacité ou une libération peuvent aussi mener directement à `Ragdoll` depuis plusieurs états touchables (I-2 de T-009) |
+| `Ragdoll` | — | Fin → `Relevé`. Libération anti-combo pendant un ragdoll : relevé **obligatoire** de 0,4 s, puis invulnérabilité de 1,0 s à partir de la libération (I-1 de T-009, RG-CBT-18, §3.8) |
 | `Relevé` | — | Après 0,4 s `[Combat.Reactions.WakeUpDuration]` → `Neutre` avec invulnérabilité de 0,5 s `[Combat.Reactions.WakeUpInvulnerability]` |
-| `Cinématique` | — | Fin de la cinématique → `Neutre` (lanceur) ou `Relevé` (cible) |
+| `Cinématique` | — | Accessible depuis **tout état touchable** (la cible d'un ultime), et depuis l'activation (le lanceur) : le diagramme 10.0.3 est élargi (I-2 de T-009, correction de cohérence tranchée par le propriétaire le 17/12/2026). Pendant la cinématique, seul le partenaire peut toucher, et seulement par l'ultime. Fin → `Neutre` (lanceur) ou `Relevé` (cible) |
 | `Emote`, `Apparition`, `Mort` | — | Selon 10.0.3 |
 
-Le knockback et la saisie sont des sous-phases de `Stun` : la cible ne peut pas agir, comme dans le tableau 10.0.3.
+Le knockback et la saisie sont des sous-phases de `Stun` : la cible ne peut pas agir, comme dans le tableau 10.0.3. Le tableau ci-dessus a **9 lignes** pour **11 états** (la dernière ligne réunit `Emote`, `Apparition` et `Mort`). Le tableau 10.0.3 du CdCF a **12 lignes** pour ces mêmes 11 états, car il sépare `Attaque` en deux lignes (démarrage/actif, récupération).
 
 ### 2.2 Drapeaux orthogonaux (minuteurs serveur)
 
@@ -60,7 +60,7 @@ Ils s'ajoutent à l'état principal. Chacun est un instant de fin, en temps serv
 | `InvulnerableUntil` | Aucun coup ne s'applique (ni dégâts, ni réaction, ni garde) | Relevé, libération, dash latéral, fin d'ultime |
 | `UngrabbableUntil` | Les attaques `IsGrab` l'ignorent | Libération (RG-CBT-18) |
 | `AntiRagdollUntil` | Une réaction ragdoll devient un flinch de 0,2 s `[Combat.Reactions.AntiReRagdollFlinch]`, sans knockback | Fin de relevé (RG-CBT-19) |
-| `ParryLockoutUntil` | Pas de parade possible ; le blocage normal fonctionne | Anti-spam de parade (RG-CBT-07) |
+| `ParryLockoutUntil` | Pas de parade possible ; le blocage normal fonctionne | Anti-spam de parade (RG-CBT-07, IC-11) |
 | `M1EndLagUntil` | M1 refusé, le reste autorisé | 4ᵉ coup M1 |
 | `BackstabBuffUntil` | Prochain M1 ×1,5 | Pas du Néant (Void Sorcerer) |
 | `AirDashUsed` | Dash aérien refusé jusqu'à l'atterrissage | Dash aérien |
@@ -69,11 +69,11 @@ Ils s'ajoutent à l'état principal. Chacun est un instant de fin, en temps serv
 ### 2.3 Entrées acceptées par état
 
 Le tableau 10.0.3 fait foi, avec deux précisions :
-- **Annulation de récupération.** Pendant la `Recovery` d'un **M1** : capacités, ultime et dash sont acceptés et coupent la récupération. Pendant la `Recovery` d'une lourde ou d'une capacité : rien n'est accepté (IC-08). `[Dash.CancelableFrom]`
-- **Buffer M1.** Un appui M1 est mémorisé s'il arrive au plus 0,2 s `[Combat.M1.InputBuffer]` avant la fin de la récupération du coup en cours. Il s'exécute à la fin de cette récupération. Un appui plus précoce est ignoré.
+- **Annulation de récupération.** Pendant la `Recovery` d'un **M1** : capacités, ultime et dash sont acceptés et coupent la récupération. Pendant la `Recovery` d'une lourde ou d'une capacité : **rien** n'est accepté, ni dash, ni capacité, ni ultime (IC-08, étendue aux capacités et à l'ultime : voir §11.1, AN-05). `[Dash.CancelableFrom]` pour le dash. Règle tranchée par la décision du propriétaire du 20/12/2026 (HYP-T006-04) et inscrite au CdCF v0.2 (10.0.3) ; le code l'applique dans `Fighter.canAct`, la clé `[Combat.Abilities.RecoveryCancelableFrom]` n'est pas créée.
+- **Buffer M1** (AN-01). Un appui M1 est mémorisé s'il arrive au plus 0,2 s `[Combat.M1.InputBuffer]` avant la fin de la récupération du coup en cours, donc à partir de 0,15 s après le début du coup (récupération terminée à 0,35 s). Il s'exécute à la fin de cette récupération. Un appui plus précoce est refusé. **L'intervalle minimal de 0,30 s `[Combat.M1.ServerMinInterval]` s'applique à l'instant d'exécution** (début du coup suivant), non à l'instant d'arrivée de l'appui : un appui mémorisé s'exécute à 0,35 s, donc toujours ≥ 0,30 s après le début du coup précédent (règle §3.1.1, HYP-T006-02 : retenue par AG-00 le 20/12/2026 comme défaut réversible ; le code actuel applique encore l'intervalle à l'arrivée, adaptation sous T-018).
 
 **Critères d'acceptation**
-- TA-ETAT-1 — Pour chaque état du tableau 10.0.3, une intention interdite (par exemple « capacité » en `Stun`) est refusée par le serveur et ne produit aucun effet (test Lune sur la table des transitions, 12 états × 8 entrées).
+- TA-ETAT-1 — Pour chaque état du tableau 10.0.3, une intention interdite (par exemple « capacité » en `Stun`) est refusée par le serveur et ne produit aucun effet (test Lune sur la table des transitions : les 12 lignes du CdCF 10.0.3 (11 états, `Attaque` comptée en deux lignes) × 8 entrées = 96 cas. Les 8 entrées sont : Bouger, M1, Lourd, Capacités, Bloquer, Dash, Ultime, Emote. **M1 et Lourd sont comptés à part** (la colonne « M1 / Lourd » du CdCF en fait deux entrées ; avec elle comptée pour une seule, il y aurait 7 entrées et 84 cas). La colonne « Touchable » est un attribut des états, pas une entrée).
 - TA-ETAT-2 — Un combattant n'est jamais dans deux états principaux à la fois (assertion serveur journalisée pendant TS-FON-02).
 
 ## 3. Combat
@@ -89,7 +89,8 @@ Le tableau 10.0.3 fait foi, avec deux précisions :
 | Récupération | 0,20 | 0,35 | `Combat.M1.Recovery` |
 
 **Règles**
-1. Le serveur accepte un M1 si l'état est `Neutre`, `Recovery` d'un M1 ou fin de dash offensif (§4.2), si `M1EndLagUntil` est passé, et si au moins 0,30 s `[Combat.M1.ServerMinInterval]` se sont écoulées depuis le début du M1 précédent. Sinon : refus (E1 du CdCF). Un intervalle inférieur à 0,30 s ajoute un point de suspicion (FON-ADM-002).
+1. Le serveur accepte un M1 si l'état est `Neutre`, `Recovery` d'un M1 ou fin de dash offensif (§4.2), si `M1EndLagUntil` est passé, et si au moins 0,30 s `[Combat.M1.ServerMinInterval]` se sont écoulées depuis le début du M1 précédent, **à l'instant où le coup démarre** (AN-01, §2.3). Un appui qui arrive pendant la récupération, dans la fenêtre du buffer (au plus 0,2 s avant la fin de récupération), est mémorisé et exécuté à la fin de la récupération, sans refus ni suspicion. Un appui arrivé plus tôt que la fenêtre du buffer (moins de 0,15 s après le début du coup en cours), ou alors qu'un appui est déjà mémorisé, est refusé (E1 du CdCF). Si l'intervalle entre cet appui et l'appui M1 précédent reçu par le serveur est inférieur à 0,30 s `[Combat.M1.ServerMinInterval]`, le refus ajoute les points de la catégorie « intention refusée » de FON-ADM-002 : `Security.Points.IntentRefused`, soit 2 points `[EQ]` (R-05). **L'intervalle se mesure depuis l'appui M1 précédent reçu par le serveur, quel qu'ait été son sort** (accepté, mémorisé ou refusé), et non depuis le début du dernier coup. HYP-T006-02 : cette lecture rend effectif le buffer de 0,2 s du CdCF (10.4.1) ; le code actuel (`Fighter.tryM1`) teste l'intervalle à l'arrivée, ce qui ramène le buffer à 0,05 s : adaptation par AG-04 sous T-018 (HYP-T006-02 retenue par AG-00 le 20/12/2026).
+   Numéro de coup annoncé par le client discordant avec celui du serveur : il n'est pas refusé ; le serveur impose le sien et resynchronise le client (I-3 de T-009, `CombatEvent AttackStarted`).
 2. **Index de chaîne.** Si l'appui arrive au plus 0,5 s `[Combat.M1.ChainWindow]` après la fin de récupération du coup précédent, l'index passe à n + 1. Sinon il revient à 1. La chaîne avance même si le coup rate `[Combat.M1.ContinueChainOnWhiff]`.
 3. **Hitbox** : boîte de 4 × 5 × 5 studs centrée à 2,5 studs devant le `HumanoidRootPart` `[Combat.M1.Hitbox]`, soit une portée de 5 studs `[Combat.M1.Range]`. Jusqu'à 3 cibles `[Combat.M1.MaxTargets]`, une fois chacune par coup (RG-CBT-01, RG-CBT-02).
 4. **Dégâts** : 3 / 3 / 3 / 5 `[Combat.M1.Damage]`, multipliés par `Fighters.<Id>.Stats.M1DamageMultiplier`.
@@ -102,11 +103,11 @@ Le tableau 10.0.3 fait foi, avec deux précisions :
 
 **Critères d'acceptation**
 - CA-CBT-001-1 — Le combo complet inflige 14 dégâts à un mannequin Statique.
-- CA-CBT-001-2 — Avec 150 ms de latence simulée, la cible ne peut ni bloquer ni dasher entre les coups 1 et 4 au rythme optimal.
+- CA-CBT-001-2 — Avec 150 ms de latence simulée, la cible ne peut ni bloquer ni dasher entre les coups 1 et 4 au rythme optimal. *Protocole (AN-09) :* « rythme optimal » = chaque appui M1 est donné dans la fenêtre du buffer, 0,15 à 0,35 s après le début du coup précédent (idéalement à 0,30 s) ; latence de 150 ms ajoutée à l'aller et au retour (Studio, émulation réseau), gigue nulle ; la marge théorique est de 0,10 s (stun de 0,45 s plus hit-stop de 0,05 s, pour 0,40 s entre impacts), donc la mesure se fait sur 20 combos et le critère est satisfait si 20 sur 20 se terminent sans blocage ni dash de la cible.
 - CA-CBT-001-3 — L'animation locale démarre à la frame suivant l'appui.
 - TA-CBT-001-1 — Un appui M1 0,6 s après la fin de récupération du coup 2 lance le coup 1 (retour de chaîne).
 - TA-CBT-001-2 — Après le coup 4, un M1 pressé 0,9 s après la fin de sa récupération est refusé ; à 1,1 s, il est accepté.
-- TA-CBT-001-3 — Un client modifié qui envoie 2 M1 à 0,2 s d'intervalle : le second est refusé et la suspicion augmente.
+- TA-CBT-001-3 — (AN-01) (a) Deux M1 à 0,2 s d'intervalle (le second arrive dans la fenêtre du buffer, 0,15 à 0,35 s) : le second est **mémorisé** et ne démarre qu'à 0,35 s, soit ≥ 0,30 s après le premier ; il n'est jamais exécuté avant 0,30 s. (b) Deux M1 à 0,10 s d'intervalle (avant la fenêtre du buffer) : le second est refusé et la suspicion augmente de 2 points (`Security.Points.IntentRefused`). (c) (R-05) Un client modifié envoie 5 M1 aux instants 0,00 / 0,10 / 0,20 / 0,30 / 0,40 s (latence nulle). Résultat attendu : **2 coups démarrés**, à 0,00 s et à 0,35 s ; **3 refus**, **6 points** de suspicion ajoutés (3 × 2). Détail : 0,00 s accepté (démarre à 0,00 s) ; 0,10 s refusé (avant la fenêtre du buffer, intervalle 0,10 s depuis l'appui de 0,00 s), +2 ; 0,20 s mémorisé (dans la fenêtre 0,15 à 0,35 s, aucun appui mémorisé, pas de refus, pas de point), démarre à 0,35 s ; 0,30 s refusé (un appui est déjà mémorisé ; intervalle 0,10 s depuis l'appui de 0,20 s), +2 ; 0,40 s refusé (le coup de 0,35 s est en démarrage, 0,05 s après son début, avant sa fenêtre de buffer ; intervalle 0,10 s depuis l'appui de 0,30 s), +2. Aucun coup ne démarre moins de 0,30 s après le précédent.
 - TA-CBT-001-4 — Avec 4 mannequins dans la hitbox, exactement 3 sont touchés.
 
 ### 3.2 FON-CBT-002 — Attaque lourde
@@ -135,8 +136,8 @@ Le tableau 10.0.3 fait foi, avec deux précisions :
 
 **Règles**
 1. Entrée maintenue « Garde » depuis `Neutre` → `Blocage`. Vitesse 8 `[Combat.Movement.GuardWalkSpeed]`. Relâcher → `Neutre` à l'instant (RG-CBT-05). Pas d'attaque ni de dash en `Blocage`.
-2. **De face** : l'angle entre le `LookVector` du défenseur et le vecteur défenseur → source est ≤ 90° `[Combat.Guard.FrontHalfAngleDeg]`. La source est l'attaquant (mêlée), le projectile (projectile) ou le centre de la zone (zone). Si ce centre est à moins de 1 stud du défenseur, le coup compte comme de face.
-3. Coup bloqué de face : dégâts × 0,2 `[Combat.Guard.DamageMultiplier]`, garde −15 pour un M1 ou −25 pour une capacité `[Combat.Guard.DamageM1, DamageAbility]` (sauf valeur propre à la capacité), recul de 1 stud, pas de stun, VFX « étincelle de garde ».
+2. **De face** : l'angle entre le `LookVector` du défenseur et le vecteur défenseur → source est ≤ 90° `[Combat.Guard.FrontHalfAngleDeg]`. La source est l'attaquant (mêlée), le projectile (projectile) ou le centre de la zone (zone). Si ce centre est à moins de 1 stud `[Combat.Guard.FrontCenterRadius]` du défenseur, le coup compte comme de face.
+3. Coup bloqué de face : dégâts × 0,2 `[Combat.Guard.DamageMultiplier]`, garde −15 pour un M1 ou −25 pour une capacité `[Combat.Guard.DamageM1, DamageAbility]` (sauf valeur propre à la capacité), recul de 1 stud `[Combat.Guard.PushbackStuds]` en 0,1 s `[Combat.Guard.PushbackDuration]`, pas de stun, VFX « étincelle de garde ».
 4. Coup de dos : dégâts pleins et réaction normale (A1).
 5. Garde ≤ 0 → **garde brisée** : stun de 1,5 s, VFX et SFX distincts. À la fin du stun, la garde revient à 100 `[Combat.Guard.RestoreAfterBreak]` (IC-06).
 6. Régénération : +20 par seconde `[Combat.Guard.RegenPerSecond]` après 1,5 s sans coup bloqué `[Combat.Guard.RegenDelay]`, que la garde soit levée ou non.
@@ -161,13 +162,21 @@ Le tableau 10.0.3 fait foi, avec deux précisions :
    - `ParryLockoutUntil` est passé.
 3. Effet : le défenseur ne subit ni dégâts ni perte de garde et reste en `Blocage`. L'attaquant voit son action annulée et passe en `Stun` 1,0 s `[Combat.Parry.AttackerStun]`. Flash blanc et SFX « parade » sur tous les clients proches.
 4. Anti-spam : si la garde est relâchée moins de 0,3 s `[Combat.Parry.AntiSpamMinHold]` après `t_g`, alors `ParryLockoutUntil` = instant du relâchement + 1,0 s `[Combat.Parry.AntiSpamLockout]`.
+   **Trou constaté (AN-03, IC-11).** Cette règle ne couvre pas un joueur qui maintient la garde 0,30 s, la relâche 0,02 s et recommence : plus de 3 appuis par seconde, aucun verrou, et une fenêtre de parade de 0,20 s sur chaque cycle de 0,32 s (environ 60 % du temps). CA-CBT-004-1 (« > 3 appuis/s : aucune parade ») n'est alors pas garanti par RG-CBT-07. Règle `[EQ-proposé IC-11]`, **retenue par AG-00 le 20/12/2026 (HYP-T006-02, défaut réversible), précisée par AG-00 le 21/12/2026 (R-03), à appliquer au code sous T-018** : en plus de la règle ci-dessus, au-delà de 3 appuis de garde `[Combat.Parry.AntiSpamMaxPresses]` dans une fenêtre glissante de 1,0 s `[Combat.Parry.AntiSpamPressWindow]`, la parade est verrouillée, quelle que soit la durée de maintien. Jusqu'à la livraison de T-018, le code applique la seule règle du maintien inférieur à 0,3 s.
+   - **Appui.** Un appui est une entrée en `Blocage` **acceptée par le serveur** : passage de `Neutre` à `Blocage`, avec un nouveau `t_g`. Une intention de garde refusée ne compte pas. Une intention reçue alors que la garde est déjà tenue ne compte pas non plus.
+   - **Datation.** L'appui est daté à son **arrivée au serveur**, sans la compensation de latence de la règle 1 (la compensation ne sert qu'à `t_g`).
+   - **Appuis pendant le verrou.** Ils comptent dans la fenêtre glissante. Chaque appui au-delà du 3ᵉ dans les 1,0 s qui le précèdent (lui compris) porte `ParryLockoutUntil` à max(valeur actuelle ; instant de l'appui + `AntiSpamLockout`). Le verrou est comparé à l'instant de l'impact `t_i` (règle 2).
+   - **Portée du verrou.** Il bloque la parade, **jamais le blocage** : une garde levée pendant le verrou protège normalement (dégâts × 0,2).
+   - **Raison.** Si les appuis faits pendant le verrou ne comptaient pas, la série (b) de CA-CBT-004-1 (appuis aux instants 0 / 0,32 / 0,64 / 0,96 s) rouvrirait trois fenêtres de parade à la fin de chaque verrou, à partir de 1,96 s. Avec la règle, le 5ᵉ appui (1,28 s) porte le verrou à 2,28 s, le 6ᵉ (1,60 s) à 2,60 s, et ainsi de suite.
 5. Non parables : lourde, saisies, projectiles, ultimes, et toute capacité `Parryable = false`.
+6. **Attaque à plusieurs cibles** (AN-10), par exemple l'Onde de Répulsion sur 4 cibles : la parade est évaluée **cible par cible**. Une cible qui pare annule l'effet sur elle-même seule : les autres cibles de la même activation subissent l'attaque normalement. Le lanceur passe en `Stun` 1,0 s dès qu'au moins une cible pare. `[EQ-proposé]`, à confirmer par AG-00 (§11.2, P-08).
 
 **Critères d'acceptation**
-- CA-CBT-004-1 — Appuyer sur Garde de façon répétée (> 3 fois/s) ne produit aucune parade. *Protocole :* le testeur commence à marteler Garde 1 s avant la première attaque du mannequin Contre-attaquant et continue pendant 10 attaques.
+- CA-CBT-004-1 — Appuyer sur Garde de façon répétée (> 3 fois/s) ne produit aucune parade. *Protocole :* le testeur commence à marteler Garde 1 s avant la première attaque du mannequin Contre-attaquant et continue pendant 10 attaques. Deux séries : (a) appuis courts de 0,1 s ; (b) **maintien de 0,30 s, relâchement de 0,02 s** (3,1 appuis par seconde). La série (b) ne satisfait le critère qu'avec la règle d'anti-spam par nombre d'appuis (IC-11, HYP-T006-02), appuis faits pendant le verrou compris (règle 4, TA-CBT-004-4) : sans elle, la série (b) est un cas **connu en échec** jusqu'à la livraison de T-018.
 - TA-CBT-004-1 — Garde levée 0,15 s avant l'impact d'un M1 : parade, 0 dégât, attaquant en stun 1,0 s (± 0,05 s).
 - TA-CBT-004-2 — Garde levée 0,30 s avant l'impact : blocage normal (dégâts × 0,2, garde −15).
 - TA-CBT-004-3 — Garde levée 0,10 s avant une lourde : garde brisée, pas de parade.
+- TA-CBT-004-4 — (R-03) Série (b) tenue 3 s (maintien 0,30 s, relâchement 0,02 s, premier appui à t = 0) : aucune parade après le 4ᵉ appui (0,96 s), y compris pour un impact à 1,96 s ou après ; un impact de face sur une garde tenue pendant le verrou est bloqué normalement (dégâts × 0,2), non paré.
 
 ### 3.5 FON-CBT-005 — Réactions : flinch, stun, knockback, ragdoll
 
@@ -193,10 +202,11 @@ Chaque attaque déclare une `Reaction` en configuration : `{ Type = "Stun" | "Kn
 
 **Règles**
 1. Chaque attaque déclare `Hitbox` (`Box`, `Sphere`, `Cone`, `Cylinder`, `MovingBox`), dimensions, décalage, fenêtre active et `MaxTargets`.
-2. **Hurtbox** : corps R6 plus une marge de 0,5 stud `[Combat.Hitbox.HurtboxMargin]`.
+2. **Hurtbox** : corps R6 plus une marge de 0,5 stud `[Combat.Hitbox.HurtboxMargin]`. Pour les M1 et la lourde, le test est « point dans la boîte » ; la demi-largeur du torse R6 (1 stud `[Combat.Tech.HurtboxBodyRadius]`) s'ajoute à la marge.
+   **Mesure des portées de capacité (C-1, I-1 de T-010).** Les portées et rayons des **capacités** et des ultimes sont mesurés au **centre** de la cible, sans marge de corps : `[Fighters.Tech.AbilityHurtboxMargin = 0]`. Le bord exact est inclus (≤). Aucun critère n'asserte le bord exact ; par exemple TA-CHR-002-1 (29 studs touché, 31 studs manqué pour une portée de 30) ne distingue que 29 et 31. Les M1 gardent la marge corps + 0,5. Conséquence à revoir en playtest : une cible dont le corps chevauche l'anneau visible d'une capacité sans que son centre y soit n'est pas touchée (réglage `[EQ]` possible). Écart vertical maximal entre une forme de capacité et la racine de la cible : 6 studs `[Fighters.Tech.VerticalTolerance]` (AN-08). Convention d'angle : `AngleDeg` d'un cône est l'ouverture **totale** (demi-angle = 0,5 × valeur).
 3. Le serveur évalue le chevauchement à chaque pas de simulation pendant la fenêtre active. L'annonce de touche du client (« hit claim ») est acceptée seulement si la distance attaquant–cible ≤ portée + 4 studs `[Combat.Hitbox.ClaimRangeTolerance]`, avec ligne de vue. Sinon : refus et point de suspicion (RG-CBT-12). Le rembobinage éventuel relève du CdCT (T-005).
-4. **Ligne de vue** : un rayon du centre de la hitbox vers la cible ne doit pas traverser la géométrie statique. Aucune capacité Alpha n'est `ignoreWalls`.
-5. **Projectiles** (Orbe d'Attraction) : simulés par le serveur et affichés par les clients. Ils disparaissent au premier contact (cible ou obstacle).
+4. **Ligne de vue** : un rayon du centre de la hitbox vers la cible ne doit pas traverser la géométrie statique. Aucune capacité Alpha n'est `ignoreWalls`. **Visée et obstacles (R-01, S-05).** Pour les capacités à point visé (Fracture, Implosion), le point visé s'arrête au premier obstacle sur le trajet, reculé de 1,5 stud `[Fighters.Tech.AimWallMargin]`. Une cible hors de vue (obstacle entre le lanceur et elle) ne peut pas être verrouillée : le serveur retient le candidat suivant, sinon le point droit devant le lanceur, borné au mur.
+5. **Projectiles** (Orbe d'Attraction) : simulés par le serveur et affichés par les clients. Ils disparaissent au premier contact (cible ou obstacle). **Contact** (AN-08) : le projectile touche une cible quand le **centre** de celle-ci passe à au plus le rayon du projectile (2 studs) de sa trajectoire ; la sphère de rayon 2 n'est pas comparée au corps. Une cible à 40 studs n'est donc pas touchée plus tôt que la fin de course (0,89 s).
 6. **Échange de coups** : si A touche B pendant que l'attaque de B est déjà en phase `Active`, l'attaque de B reste évaluée encore 0,05 s `[Combat.Hitbox.TradeWindow]` avant d'être annulée. Les deux coups s'appliquent. Si B était encore en `Startup`, son attaque est annulée sans effet.
 7. **Training** : l'option « afficher les hitboxes » dessine exactement le volume de configuration utilisé par le serveur (CA-CBT-006-1, à réaliser dans la tâche Training).
 
@@ -234,11 +244,11 @@ Compteurs par cible : `hitsInChain` (coups non bloqués subis) et `lockedTime` (
 **Règles**
 1. **Pause** : 0,8 s consécutives `[Combat.AntiCombo.PauseReset]` hors `Stun`, `Knockback` et `Ragdoll` remettent les deux compteurs à 0. Le relevé (0,4 s) suivi de l'invulnérabilité (0,5 s) dure 0,9 s : il remet donc toujours les compteurs à 0.
 2. **Atténuation** (RG-CBT-17, IC-07, additive) : `attenuation(n) = max(0,5 ; 1 − 0,10 × (n − 6))` pour n ≥ 7, sinon 1 `[Combat.AntiCombo.*]`. Chaque coup de multi-coups (Rafale, Orbe) compte pour 1. Les coups bloqués ne comptent pas `[Combat.AntiCombo.CountBlockedHits = false]`.
-3. **Libération** (RG-CBT-18) : dès que `lockedTime` ≥ 3,0 s `[Combat.AntiCombo.ReleaseThreshold]`, la réaction en cours s'arrête. La cible est repoussée de 10 studs en 0,2 s à l'opposé du dernier attaquant, devient invulnérable 1,0 s et insaisissable pendant la même durée. Une onde blanche et un SFX la signalent. Les compteurs reviennent à 0.
+3. **Libération** (RG-CBT-18) : dès que `lockedTime` ≥ 3,0 s `[Combat.AntiCombo.ReleaseThreshold]`, la réaction en cours s'arrête. La cible est repoussée de 10 studs en 0,2 s à l'opposé du dernier attaquant, devient invulnérable 1,0 s et insaisissable pendant la même durée. Une onde blanche et un SFX la signalent. Les compteurs reviennent à 0. **Libération pendant un ragdoll** (I-1 de T-009, tranchée par le propriétaire le 17/12/2026) : le relevé de 0,4 s reste obligatoire (diagramme 10.0.3), puis l'invulnérabilité de 1,0 s court **à partir de la libération** ; elle n'est pas prolongée par celle du relevé (0,5 s).
 4. Les dégâts d'ultime subissent l'atténuation (RG-ULT-05). L'ultime compte pour un coup.
 
 **Critères d'acceptation**
-- CA-CBT-008-1 — Sur un mannequin, aucune séquence d'un même combattant ne maintient le stun au-delà de 3,0 s (± 0,05 s). Séquences à tester par combattant, listées dans chaque fiche (§ « Combos de test »).
+- CA-CBT-008-1 — Sur un mannequin, aucune séquence d'un même combattant ne maintient le stun au-delà de 3,0 s (± 0,05 s). Séquences à tester par combattant, listées dans chaque fiche (§ « Combos de test »). Précisions (AN-10) : le critère garantit un plafond, pas le déclenchement d'une libération. L'état `Cinématique` ne compte pas dans `lockedTime` ; un Grappin (1,7 s) suivi d'un ultime peut donc laisser plus de 3 s sans agir, ce qui est un point à confirmer (§11.2, P-09). Les ultimes ne figurent pas dans les combos de test des fiches.
 - CA-CBT-008-2 — Un combo de 12 coups voit les coups 7 à 12 multipliés par 0,9 ; 0,8 ; 0,7 ; 0,6 ; 0,5 ; 0,5.
 - TA-CBT-008-1 — Test Lune : `attenuation(6) = 1`, `attenuation(7) = 0,9`, `attenuation(11) = 0,5`, `attenuation(20) = 0,5`.
 
@@ -316,7 +326,7 @@ Compteurs par cible : `hitsInChain` (coups non bloqués subis) et `lockedTime` (
 
 ## 5. FON-CHR-001 — Cadre modulaire des combattants
 
-1. Un combattant = un module `src/shared/Config/Fighters/<Id>.lua` (`alpha-config.md` §3 et §4) + des assets listés par clé de manifeste. Aucun code système ne teste l'`Id` d'un combattant. Les slots sont nommés `Abilities.Ability1` à `Abilities.Ability4` (touches 1 à 4) et `Ultimate` (touche G).
+1. Un combattant = une entrée du registre `src/shared/Config/Fighters.luau` (`Roster` et `Kits.<Id>` ; `alpha-config.md` §3 et §4, correspondance en §0) + des assets listés par clé de manifeste. Aucun code système ne teste l'`Id` d'un combattant. Les slots sont nommés `Abilities.Ability1` à `Abilities.Ability4` (touches 1 à 4) et `Ultimate` (touche G).
    - Application de RG-CHR-04 à RG-CHR-10 dans l'Alpha :
      - RG-CHR-04 : chaque combattant a ses propres animations de M1, garde, dash et capacités. Seules les réactions, le ragdoll et le relevé sont communs (voir `alpha-assets.md`).
      - RG-CHR-05 : multiplicateurs bornés, vérifiés au chargement (point 4).
@@ -329,7 +339,7 @@ Compteurs par cible : `hitsInChain` (coups non bloqués subis) et `lockedTime` (
 3. Champs communs d'une capacité (CdCF 10.6.1, en configuration) : `Id`, `Behavior`, `CanCastInAir`, `Activation`, `Duration`, `Cooldown`, `Damage`, `Hitbox`, `MaxTargets`, `Reaction`, `Blockable`, `Parryable`, `Unblockable`, `GuardDamage`, `CancelOnHit` (`"Activation"`, `"Whole"` ou `"None"`), `HitStop`.
 4. **Validation de chargement** (test Lune) : refuser un combattant dont une capacité a `Damage ≥ 10` ou `Unblockable = true` avec `Activation < 0,35` (RG-CHR-08) ; refuser des multiplicateurs hors bornes (RG-CHR-05).
 5. RG-CHR-07 : le serveur vérifie toujours l'état et le cooldown. RG-CHR-09 : le cooldown démarre à la fin, ou à l'interruption. RG-CHR-10 : un coup non bloqué reçu pendant la phase indiquée par `CancelOnHit` annule la capacité.
-6. RG-CHR-03 : changement de combattant dans le hub seulement, hors file, au plus une fois toutes les 5 s. RG-CHR-01 : combattants gratuits (défaut D-02 appliqué, `[HYP]` non tranché ici).
+6. RG-CHR-03 : changement de combattant dans le hub, zone Training comprise, hors file, au plus une fois toutes les 5 s `[Fighters.ChangeCooldown]`. Garde-fou serveur (I-6 de T-010, retenu le 18/12/2026) : le changement est aussi refusé si le combattant n'est pas à l'état `Neutre` (refus `not_ready`, distinct du refus de délai). Le terrain d'entraînement est une zone du hub (FON-HUB-001) et le changement y est autorisé, avec réapparition au point de la zone Training (FON-NAV-003 A2) : `[Fighters.Tech.SwapContexts]` = { "Hub", "Training" } (R-08). RG-CHR-01 : combattants gratuits (défaut D-02 appliqué, `[HYP]` non tranché ici).
 
 **Critères d'acceptation**
 - CA-CHR-001-1 — Un combattant de test « Mannequin », créé uniquement par configuration et avec des assets existants, est jouable sans modification du code des systèmes.
@@ -344,7 +354,7 @@ Fiches détaillées : `fighters/rubber-brawler.md` (FON-CHR-002) et `fighters/vo
 1. Intention Ultime acceptée si la jauge vaut 100, si l'état est `Neutre` ou `Recovery` d'un M1, et si le personnage est au sol `[Combat.Ultimate.CanCastInAir = false]`. La jauge n'est pas consommée à cet instant.
 2. **Activation** (0,6 à 0,8 s selon le combattant, RG-ULT-01) : événement diffusé à **tous** les clients de l'arène, avec l'aura, le SFX et le marquage. Un coup non bloqué reçu pendant l'activation annule l'ultime ; la jauge passe à 25 (A2).
 3. **Fin d'activation** : évaluation unique de la hitbox. Plusieurs cibles : la plus proche (du lanceur pour un cône, du centre pour une sphère) entre en cinématique ; les autres subissent 10 dégâts et un knockback de 12 studs `[Combat.Ultimate.Secondary*]` (A1).
-4. **Touché** : lanceur et cible passent en `Cinématique`, invulnérables aux tiers. La caméra cinématique est imposée **au lanceur et à la cible seulement** ; l'option « secousses réduites » la remplace par un zoom (RG-ULT-04). Les autres clients voient la scène en vue normale. Durée ≤ 3,0 s `[Combat.Ultimate.CinematicMax]`.
+4. **Touché** : lanceur et cible passent en `Cinématique` (état accessible depuis tout état touchable, I-2 de T-009), invulnérables aux tiers. La caméra cinématique est imposée **au lanceur et à la cible seulement** ; l'option « secousses réduites » la remplace par un zoom (RG-ULT-04). Les autres clients voient la scène en vue normale. Durée ≤ 3,0 s `[Combat.Ultimate.CinematicMax]`.
 5. **Fin de cinématique** : dégâts appliqués en une fois (30, atténuation comprise, garde ignorée). Jauge du lanceur → 0. Le lanceur passe en `Neutre`, la cible en `Relevé` puis en invulnérabilité de 0,5 s (si elle est encore en vie).
 6. **Manqué** : récupération de 1,0 s `[Combat.Ultimate.MissRecovery]`, jauge → 25.
 7. **Conflit** (A3) : deux ultimes qui se touchent mutuellement — seul celui dont l'activation a commencé en premier (horloge serveur) s'applique. L'autre lanceur retrouve une jauge à 100.
@@ -355,7 +365,7 @@ Fiches détaillées : `fighters/rubber-brawler.md` (FON-CHR-002) et `fighters/vo
 **Critères d'acceptation**
 - CA-ULT-001-1 — Un 3ᵉ joueur ne peut ni toucher ni être touché par le lanceur et la cible pendant la cinématique. En Alpha (sans FFA), ce test se fait dans la fosse ou avec un mannequin tiers.
 - CA-ULT-001-2 — La cinématique ne dure jamais plus de 3,0 s (10 déclenchements par combattant).
-- CA-ULT-001-3 — Avec 200 ms de latence, l'avertissement est visible par la cible au moins 0,4 s avant l'impact. Avec les valeurs Alpha : 0,6 − 0,2 = 0,4 s (Rubber Brawler, à la limite) ; 0,8 − 0,2 = 0,6 s (Void Sorcerer).
+- CA-ULT-001-3 — Avec 200 ms de latence, l'avertissement est visible par la cible au moins 0,4 s avant l'impact. *Protocole (AN-09) :* 200 ms = latence **aller simple** du serveur vers la cible (cas défavorable, aller-retour de 400 ms), émulée en Studio ; l'événement d'activation est diffusé par le serveur à t = 0 et l'impact évalué à la fin de l'activation. Avec les valeurs Alpha : 0,7 − 0,2 = 0,5 s (Rubber Brawler : marge de 0,1 s sur le seuil de 0,4 s) ; 0,8 − 0,2 = 0,6 s (Void Sorcerer : marge de 0,2 s). L'activation du Poing Colosse passe de 0,6 s à 0,7 s (borne 0,6 à 0,8 de RG-ULT-01) par la décision du propriétaire du 20/12/2026 (HYP-T006-03, CdCF v0.2, FON-CHR-002) ; à 0,6 s, la marge était nulle.
 - TA-ULT-001-1 — Ultime annulé par un M1 pendant l'activation : jauge à 25, aucune cinématique.
 - TA-ULT-001-2 — Ultime réussi sur un mannequin plein : la cible perd 30 PV exactement à la fin de la cinématique, pas avant.
 
@@ -368,7 +378,7 @@ Fiches détaillées : `fighters/rubber-brawler.md` (FON-CHR-002) et `fighters/vo
 3. Non inscrit : joueur mort, en `Apparition`, déjà en file ou en match (RG-PVP-03), ou disque plein. Si le disque est plein : message « Disque complet » et poussée douce hors du disque à 6 studs/s `[Match1v1.Disc.FullDiscPushSpeed]`.
 
 **Critères d'acceptation**
-- CA-PVP-001-1 — Traverser un disque en courant (24 studs/s, 12 studs de diamètre, soit 0,5 s de présence au plus) ne déclenche pas d'inscription.
+- CA-PVP-001-1 — Traverser un disque en courant (24 studs/s, 12 studs de diamètre, soit 0,5 s de présence au plus) ne déclenche pas d'inscription. *Protocole (AN-09) :* la traversée par le diamètre dure exactement 0,5 s, égale au seuil d'inscription (0,5 s) ; le critère se mesure donc sur 20 traversées à vitesse de course, par le diamètre, et exige 0 inscription ; avec un sondage toutes les 0,25 s, deux détections espacées d'au moins 0,5 s en dedans sont impossibles pendant une traversée de 0,5 s sans détection intermédiaire hors du cylindre ; une traversée plus lente que 24 studs/s n'est pas couverte. *Décision du propriétaire du 20/12/2026 (AN-01 du contrôle de T-011) : rien à changer. À la marche, le joueur peut être inscrit un court instant, mais le décompte de 5 s ne peut pas aller au bout. À vérifier en Studio.*
 - CA-PVP-001-2 — Rester 0,5 s sur le disque inscrit le joueur ; le panneau affiche « 1/2 » en ≤ 0,5 s.
 
 ### 7.2 FON-PVP-002 — File et compte à rebours
@@ -499,9 +509,10 @@ Aucun cosmétique dans l'Alpha (vague B). Règle pour la suite : un skin ne modi
 | IC-05 | Lourde sur une garde : le knockback s'applique-t-il ? | Non : la cible reste à portée de punition | `Combat.Heavy.KnockbackOnGuardBreak` |
 | IC-06 | Valeur de garde après une garde brisée : non définie | 100 à la fin du stun | `Combat.Guard.RestoreAfterBreak` |
 | IC-07 | « −10 % cumulatif » : additif ou multiplicatif ? | Additif (CA-CBT-008-2 lisible) | `Combat.AntiCombo.AttenuationStep` |
-| IC-08 | Tableau 10.0.3 : dash depuis toute récupération ; FON-DSH-001 : depuis la récupération d'un M1 seulement | M1 seulement (la fiche est plus précise) | `Dash.CancelableFrom` |
+| IC-08 | Tableau 10.0.3 : dash depuis toute récupération ; FON-DSH-001 : depuis la récupération d'un M1 seulement. **Extension (AN-05)** : la spec va plus loin que le dash. Pendant la récupération d'une lourde ou d'une capacité, **rien** n'est accepté, y compris les capacités et l'ultime, que 10.0.3 autorise (« Capacités : Oui, annulation de récupération »). Le code applique cette restriction (`Fighter.canAct`) | M1 seulement, pour le dash, les capacités et l'ultime (la fiche est plus précise ; extension aux capacités et à l'ultime tranchée par la décision du propriétaire du 20/12/2026, HYP-T006-04, CdCF v0.2 10.0.3) | `Dash.CancelableFrom` pour le dash ; règle codée dans `Fighter.canAct` pour l'ensemble (clé `Combat.Abilities.RecoveryCancelableFrom` non créée) |
 | IC-09 | Verrou global de 0,4 s : depuis le début ou la fin du dash ? | Depuis la fin | `Dash.GlobalLock` (doc) |
 | IC-10 | Orbe : « garde −25 » ; on ne sait pas si c'est par coup ou une fois | Une fois par activation | `…VoidSorcerer.Abilities.Ability1.GuardDamageOnce` |
+| IC-11 | CA-CBT-004-1 (« > 3 appuis/s : aucune parade ») n'est pas garanti par RG-CBT-07 : un maintien de 0,30 s suivi d'un relâchement de 0,02 s évite le verrou (AN-03) | Verrou après plus de 3 appuis de garde acceptés en 1,0 s, quelle que soit la durée de maintien ; appuis faits pendant le verrou comptés ; verrou = max(valeur actuelle ; appui + 1,0 s) ; il bloque la parade, jamais le blocage (HYP-T006-02, précisée le 21/12/2026, R-03) | `Combat.Parry.AntiSpamMaxPresses`, `AntiSpamPressWindow` (proposées, non appliquées) |
 
 ### 11.2 Points ouverts (décision AG-00 ou propriétaire)
 
@@ -514,11 +525,19 @@ Aucun cosmétique dans l'Alpha (vague B). Règle pour la suite : un skin ne modi
 | P-05 | Musique MVP (FON-AUD-002) hors Alpha | Cérémonie sans musique en Alpha |
 | P-06 | Écran de fin (FON-NAV-009) et apparition et mort (FON-SPD-001/002) sont utilisés par le 1v1 mais n'appartiennent pas à T-006 | À couvrir par T-007 (UI) et par une fiche SPD ; les assets sont listés ici en P2 |
 | P-07 | Convention « Durée = activation comprise » déduite du tableau 10.6.1 | À confirmer par AG-00 |
+| P-08 | Parade d'une attaque à plusieurs cibles (Onde sur 4 cibles) : annulée pour toutes les cibles ou pour la seule cible qui pare ? (AN-10) | Cible par cible (§3.4 règle 6) ; le lanceur est en stun 1,0 s dès qu'une cible pare |
+| P-09 | Règles `[EQ-proposé]` non signalées en §11 par la version initiale (AN-10) : (a) ultime au sol seulement `[Combat.Ultimate.CanCastInAir = false]`, le CdCF ne l'impose pas ; (b) `CanCastInAir = false` pour les 4 capacités du Void Sorcerer ; (c) Grappin suivi d'un ultime : plus de 3 s sans agir, car `Cinématique` ne compte pas dans le temps bloqué (CA-CBT-008-1) | Conserver (a) et (b) comme défauts réversibles ; décision d'AG-00 sur (c) |
+| P-10 | Cas limite de FON-PVP-004 : un joueur mène 1 à 0, puis quatre égalités donnent un match nul au 5ᵉ round (AN-10) | Conforme à la règle écrite (TA-PVP-006-2) ; à confirmer comme voulu par AG-00 |
 
 ### 11.3 Hypothèses
 
 - **Aucun `[HYP]` du CdCF n'est tranché ici** en dehors des défauts du plan accéléré §6 : A-05 (parade incluse, aériens exclus), A-06 (MVP simple), A-07 (FFA exclu), D-02 (combattants gratuits), D-13 (dash sur E).
 - Les identités visuelles `[HYP]` de FON-CHR-002 et FON-CHR-003 sont reprises telles quelles.
+- **Nouvelles hypothèses du 20/12/2026** (corrections du contrôle AG-09), toutes tranchées le 20/12/2026 (journal des décisions) :
+  - **HYP-T006-02** : (a) l'intervalle minimal du M1 s'applique à l'exécution, ce qui rend le buffer de 0,2 s effectif (AN-01, adaptation de `Fighter.tryM1` par AG-04) ; (b) l'anti-spam de parade compte les appuis (IC-11, AN-03). **Retenue** par AG-00 comme défaut réversible ; code adapté sous T-018.
+  - **HYP-T006-03** : activation du Poing Colosse à 0,7 s au lieu de 0,6 s pour donner une marge à CA-ULT-001-3 (AN-09). **Retenue** par la décision du propriétaire du 20/12/2026 : FON-CHR-002 modifié (CdCF v0.2).
+  - **HYP-T006-04** : l'annulation de récupération est limitée à la récupération d'un M1 pour le dash, les capacités et l'ultime (IC-08 étendue, AN-05). **Retenue** par la décision du propriétaire du 20/12/2026 (règle du code conservée) : tableau 10.0.3 aligné (CdCF v0.2).
+  - P-08 à P-10 ci-dessus : P-08 et P-09 (a) (b) retenus par AG-00 comme défauts réversibles ; P-09 (c) et P-10 conformes au CdCF (RG-CBT-18, tableau 1v1).
 - **Nouvelle hypothèse HYP-T006-01** : les garde-fous visuels PI proposés dans les fiches (motifs, couleurs, gestes interdits). Ils ne changent aucune règle de jeu. À valider en revue PI.
 
 ## 12. Table de couverture des IDs
@@ -528,7 +547,7 @@ Aucun cosmétique dans l'Alpha (vague B). Règle pour la suite : un skin ne modi
 | FON-CBT-001 | §3.1 | CA-CBT-001-1 à 3 ; TA-CBT-001-1 à 4 |
 | FON-CBT-002 | §3.2 | CA-CBT-002-1, 2 ; TA-CBT-002-1, 2 |
 | FON-CBT-003 | §3.3 | CA-CBT-003-1, 2 ; TA-CBT-003-1 à 3 |
-| FON-CBT-004 | §3.4 | CA-CBT-004-1 ; TA-CBT-004-1 à 3 |
+| FON-CBT-004 | §3.4 | CA-CBT-004-1 ; TA-CBT-004-1 à 4 |
 | FON-CBT-005 | §3.5 | CA-CBT-005-1, 2 ; TA-CBT-005-1 à 3 |
 | FON-CBT-006 | §3.6 | CA-CBT-006-1 à 3 ; TA-CBT-006-1 |
 | FON-CBT-007 | §3.7 | CA-CBT-007-1, 2 ; TA-CBT-007-1 |

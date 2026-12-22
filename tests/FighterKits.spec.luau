@@ -5,6 +5,7 @@
 local Combat = require("../src/shared/Config/Combat")
 local Damage = require("../src/shared/Combat/Damage")
 local Fighters = require("../src/shared/Config/Fighters")
+local PinCounter = require("../src/shared/Fighters/PinCounter")
 local Runtime = require("../src/shared/Fighters/Runtime")
 local Session = require("../src/shared/Combat/Session")
 
@@ -57,7 +58,17 @@ local function newWorld(config: any?): any
 		events = {},
 		motions = {},
 		pinned = {},
+		broken = {}, -- S-06 : personnages dont le déplacement scripté lève une erreur
+		logs = {},
 	}
+	-- Même compteur que le module serveur Services/Fighters/Pin (S-04) : `pinned` reflète l'ancrage réel.
+	local reasons = Fighters.Tech.PinReasons
+	w.pins = PinCounter.new({
+		apply = function(key, pinned)
+			w.pinned[key] = pinned
+		end,
+		reasons = reasons,
+	})
 	w.session = Session.new({
 		now = function()
 			return w.now
@@ -154,18 +165,28 @@ local function newWorld(config: any?): any
 				return 0
 			end,
 			moveTo = function(key, pos, look)
+				if w.broken[key] then
+					error("moveTo en panne (doublure S-06) : " .. tostring(key))
+				end
 				w.pos[key] = pos
 				if look then
 					w.look[key] = look
 				end
 			end,
+			-- Adaptateur identique à FighterService : une demande d'épinglage d'action = motif FighterPin.
 			setPinned = function(key, pinned)
-				w.pinned[key] = pinned
+				if pinned then
+					w.pins:acquire(key, reasons.FighterPin)
+				else
+					w.pins:release(key, reasons.FighterPin)
+				end
 			end,
 			emit = function(key, event, data)
 				table.insert(w.events, { key = key, event = event, data = data, at = w.now })
 			end,
-			log = function() end,
+			log = function(message)
+				table.insert(w.logs, message)
+			end,
 		},
 	})
 	return w
@@ -188,6 +209,13 @@ local function run(w: any, duration: number)
 	end
 end
 
+-- Avance jusqu'à l'instant absolu `t` (première frame telle que now ≥ t).
+local function runUntil(w: any, t: number)
+	while w.now < t - EPS do
+		run(w, DT)
+	end
+end
+
 local function hp(w: any, key: string): number
 	return w.session:get(key).hp
 end
@@ -203,6 +231,16 @@ local function firstEvent(w: any, name: string): any
 		end
 	end
 	return nil
+end
+
+local function eventsOf(w: any, name: string): { any }
+	local out = {}
+	for _, e in w.events do
+		if e.event == name then
+			table.insert(out, e)
+		end
+	end
+	return out
 end
 
 local function journalFor(w: any, attackId: string): { any }
@@ -484,21 +522,25 @@ return function(t: any)
 	t.test(
 		"TA-CHR-002-4 : Poing Colosse : 17 studs à 30° -> touché, 30 dégâts ; 19 studs -> manqué, jauge 25",
 		function()
+			-- Instants lus dans la configuration (activation 0,7 s depuis le 20/12/2026, aucune valeur en dur).
+			local ult = RB.Ultimate
 			local r = math.rad(30)
 			local w = vsDummy("RubberBrawler", math.sin(r) * 17, -math.cos(r) * 17)
 			w.session:setAwakening("A", Combat.Awakening.Max)
 			t.ok((cast(w, "A", "Ultimate")), "ultime accepté")
-			run(w, 3.2)
-			t.eq(hp(w, "D"), Combat.Health.Max - RB.Ultimate.Damage)
+			run(w, ult.Activation + ult.CinematicDuration + 0.1)
+			t.eq(hp(w, "D"), Combat.Health.Max - ult.Damage)
 			t.eq(w.session:get("A").awakening, Combat.Awakening.AfterHit)
 			local w2 = vsDummy("RubberBrawler", 0, -19)
 			w2.session:setAwakening("A", Combat.Awakening.Max)
 			cast(w2, "A", "Ultimate")
-			run(w2, 1.0)
+			run(w2, ult.Activation + 0.05)
 			t.eq(hp(w2, "D"), Combat.Health.Max)
 			t.eq(w2.session:get("A").awakening, Combat.Awakening.AfterMiss)
 			t.ok(firstEvent(w2, "UltWhiff") ~= nil, "échec diffusé")
-			run(w2, 0.7)
+			runUntil(w2, ult.Activation + ult.MissRecovery - 0.05)
+			t.ok(state(w2, "A") ~= "Neutral", "encore en récupération juste avant la fin")
+			run(w2, 0.1)
 			t.eq(state(w2, "A"), "Neutral", "récupération d'1,0 s terminée")
 		end
 	)
@@ -530,7 +572,10 @@ return function(t: any)
 		run(w, 0.1)
 		w.look.B = V(0, 0, 1)
 		t.ok((w.session:intentM1("B", 1)), "M1 de B")
-		run(w, 0.8)
+		run(w, RB.Ultimate.Activation + 0.1)
+		local m1 = journalFor(w, "M1_1")
+		t.eq(#m1, 1, "M1 porté")
+		t.ok(m1[1].t < RB.Ultimate.Activation, "M1 reçu pendant l'activation (lue dans la configuration)")
 		t.eq(w.session:get("A").awakening, Combat.Awakening.AfterMiss)
 		t.ok(firstEvent(w, "UltCinematic") == nil, "pas de cinématique")
 		t.ok(firstEvent(w, "Cancel") ~= nil, "annulation diffusée")
@@ -541,7 +586,7 @@ return function(t: any)
 		addFighter(w, "E", "RubberBrawler", 2, -12, { dummy = true })
 		w.session:setAwakening("A", Combat.Awakening.Max)
 		cast(w, "A", "Ultimate")
-		run(w, 0.7)
+		run(w, RB.Ultimate.Activation + 0.05)
 		t.eq(state(w, "D"), "Cinematic")
 		t.eq(hp(w, "E"), Combat.Health.Max - Combat.Ultimate.SecondaryTargetDamage)
 	end)
@@ -551,7 +596,7 @@ return function(t: any)
 		addFighter(w, "E", "VoidSorcerer", 6, -6, { dummy = true })
 		w.session:setAwakening("A", Combat.Awakening.Max)
 		cast(w, "A", "Ultimate")
-		run(w, 0.7)
+		run(w, RB.Ultimate.Activation + 0.05)
 		local result = w.session:applyHit("E", "D", { attackId = "Test", damage = 5 })
 		t.eq(result.outcome, "ignored")
 		result = w.session:applyHit("E", "A", { attackId = "Test", damage = 5 })
@@ -561,17 +606,41 @@ return function(t: any)
 	t.test(
 		"FON-ULT-001 A3 : deux ultimes qui se touchent : le premier lancé s'applique, l'autre récupère 100",
 		function()
-			local w = duel("VoidSorcerer", "RubberBrawler", 6)
-			w.session:setAwakening("A", Combat.Awakening.Max)
-			w.session:setAwakening("B", Combat.Awakening.Max)
-			t.ok((cast(w, "A", "Ultimate")), "Implosion de A (0,8 s)")
-			run(w, 0.1)
-			t.ok((cast(w, "B", "Ultimate", V(0, 0, 1))), "Poing Colosse de B (0,6 s), lancé après")
-			run(w, 0.65) -- B évalue à 0,70 s : conflit, A s'applique à 0,80 s
-			t.eq(w.session:get("B").awakening, Combat.Awakening.Max)
-			run(w, 0.1)
-			t.eq(state(w, "B"), "Cinematic")
-			t.eq(state(w, "A"), "Cinematic")
+			-- AN-01 (contrôle AG-09) : le test doit distinguer l'ultime qui s'applique. A (Implosion) est lancé en
+			-- premier ; B (Poing Colosse, activation plus courte) est lancé après. Deux départs de B, lus dans la
+			-- configuration : B évalue AVANT A (conflit constaté par B), puis au MÊME instant que A (départage par
+			-- l'ordre de lancement). Dans les deux cas : seul A inflige des dégâts, jauge de A à 0 à la fin, jauge de
+			-- B à 100 après la fin, aucun dégât de B.
+			local implosion, colossus = VS.Ultimate, RB.Ultimate
+			local gap = implosion.Activation - colossus.Activation
+			for _, delay in { gap / 2, gap } do
+				local label = string.format("départ de B à %.2f s : ", delay)
+				local w = duel("VoidSorcerer", "RubberBrawler", 6)
+				w.session:setAwakening("A", Combat.Awakening.Max)
+				w.session:setAwakening("B", Combat.Awakening.Max)
+				t.ok((cast(w, "A", "Ultimate")), label .. "Implosion de A")
+				run(w, delay)
+				t.ok((cast(w, "B", "Ultimate", V(0, 0, 1))), label .. "Poing Colosse de B, lancé après")
+				run(w, colossus.Activation + DT) -- B a évalué
+				t.eq(w.session:get("B").awakening, Combat.Awakening.Max, label .. "B garde sa jauge")
+				runUntil(w, implosion.Activation + 0.05)
+				t.eq(state(w, "B"), "Cinematic", label .. "B pris")
+				t.eq(state(w, "A"), "Cinematic", label .. "A lanceur")
+				runUntil(w, implosion.Activation + implosion.CinematicDuration + 0.2)
+				t.eq(hp(w, "B"), Combat.Health.Max - implosion.Damage, label .. "seul A inflige des dégâts")
+				t.eq(hp(w, "A"), Combat.Health.Max, label .. "B n'inflige aucun dégât")
+				t.eq(#journalFor(w, implosion.Id), 1, label .. "dégâts finaux de A")
+				local fromB = 0
+				for _, entry in w.session:getJournal() do
+					if string.sub(entry.attackId, 1, #colossus.Id) == colossus.Id then
+						fromB += 1
+					end
+				end
+				t.eq(fromB, 0, label .. "aucun coup du Poing Colosse au journal")
+				t.ok(firstEvent(w, "UltEnd") ~= nil and firstEvent(w, "UltEnd").key == "A", label .. "fin de A")
+				t.eq(w.session:get("A").awakening, Combat.Awakening.AfterHit, label .. "jauge de A à 0")
+				t.eq(w.session:get("B").awakening, Combat.Awakening.Max, label .. "jauge de B à 100")
+			end
 		end
 	)
 
@@ -951,6 +1020,436 @@ return function(t: any)
 			run(w2, 0.1)
 			t.eq(#w2.runtime:activeCasts(), 0)
 			t.eq(w2.session:get("A").awakening, Combat.Awakening.Max, "jauge conservée")
+		end
+	)
+
+	-- Corrections du 20/12/2026 (revue AG-10 S-01 à S-07, contrôle AG-09 AN-01, décision HYP-T006-03) ------------
+
+	t.test("S-07 : Orbe contre un mur fin : la cible derrière n'est ni attirée, ni frappée, ni maintenue", function()
+		local orb = VS.Abilities.Ability1
+		local wallAt = -10
+		-- Cible à 4 studs derrière le point d'impact (dans le rayon de 8 d'une zone posée sur la surface).
+		local w = vsDummy("VoidSorcerer", 0, wallAt - 4)
+		table.insert(w.walls, { axis = "Z", at = wallAt })
+		local start = w.pos.D
+		cast(w, "A", "Ability1")
+		local stunned = false
+		for _ = 1, math.floor(3.0 / DT + 0.5) do
+			run(w, DT)
+			if state(w, "D") ~= "Neutral" then
+				stunned = true
+			end
+		end
+		local zone = firstEvent(w, "Zone")
+		t.ok(zone ~= nil, "zone créée au mur")
+		t.ok(near(zone.data.position.Z, wallAt + orb.ProjectileRadius, EPS), "centre reculé du rayon du projectile")
+		t.eq(hp(w, "D"), Combat.Health.Max, "aucun coup de zone à travers le mur")
+		t.eq(#journalFor(w, orb.Id), 0, "aucun coup de zone au journal")
+		t.eq(#journalFor(w, orb.Id .. Fighters.Tech.HoldSuffix), 0, "aucun maintien")
+		t.ok(not stunned, "jamais en stun")
+		t.ok(near(w.pos.D.X, start.X, EPS) and near(w.pos.D.Z, start.Z, EPS), "pas attirée")
+		-- Témoin : une cible du même côté que le lanceur, hors de la ligne du projectile, est attirée et frappée.
+		local w2 = vsDummy("VoidSorcerer", 5, wallAt + 1)
+		table.insert(w2.walls, { axis = "Z", at = wallAt })
+		cast(w2, "A", "Ability1")
+		run(w2, 3.0)
+		t.eq(#journalFor(w2, orb.Id), #orb.ZoneTickTimes, "témoin frappé à chaque coup de zone")
+		t.ok(w2.pos.D.X < 5 - 1, "témoin attiré vers le centre")
+		t.ok(w2.pos.D.Z > wallAt, "témoin toujours devant le mur")
+	end)
+
+	t.test("S-07 : le pas d'attraction s'arrête devant un obstacle (ligne de vue forcée)", function()
+		-- Ligne de vue forcée à vrai (mur bas, par exemple) : seul l'arrêt du pas empêche la traversée.
+		local wallAt = -10
+		local w = vsDummy("VoidSorcerer", 0, wallAt - 4)
+		table.insert(w.walls, { axis = "Z", at = wallAt })
+		w.runtime.world.lineOfSight = function()
+			return true
+		end
+		cast(w, "A", "Ability1")
+		local crossed = false
+		for _ = 1, math.floor(3.0 / DT + 0.5) do
+			run(w, DT)
+			if w.pos.D.Z > wallAt then
+				crossed = true
+			end
+		end
+		t.ok(firstEvent(w, "Zone") ~= nil, "zone créée")
+		t.ok(not crossed, "jamais de l'autre côté du mur")
+		t.ok(w.pos.D.Z <= wallAt - Combat.Tech.HurtboxBodyRadius + EPS, "arrêt à une demi-largeur du mur")
+		t.ok(w.pos.D.Z > wallAt - 4 + EPS, "attirée jusqu'au mur")
+	end)
+
+	t.test(
+		"S-05 : Implosion : cible derrière un mur : ni verrou ni dégâts ; point droit devant, borné au mur",
+		function()
+			local wallAt = -10
+			local w = vsDummy("VoidSorcerer", 0, -30)
+			table.insert(w.walls, { axis = "Z", at = wallAt })
+			w.session:setAwakening("A", Combat.Awakening.Max)
+			t.ok((cast(w, "A", "Ultimate")), "ultime accepté")
+			local castEvent = firstEvent(w, "Cast")
+			t.ok(castEvent and castEvent.data.position, "point diffusé")
+			t.ok(
+				near(castEvent.data.position.Z, wallAt + Fighters.Tech.AimWallMargin, EPS),
+				"point reculé devant le mur : " .. tostring(castEvent.data.position.Z)
+			)
+			run(w, VS.Ultimate.Activation + VS.Ultimate.CinematicDuration + 0.2)
+			t.ok(firstEvent(w, "UltCinematic") == nil, "aucune cinématique à travers le mur")
+			t.ok(firstEvent(w, "UltWhiff") ~= nil, "échec diffusé")
+			t.eq(hp(w, "D"), Combat.Health.Max, "aucun dégât")
+			t.eq(w.session:get("A").awakening, Combat.Awakening.AfterMiss)
+		end
+	)
+
+	t.test("S-05 : Implosion : la cible la plus proche est cachée -> verrou sur la cible visible suivante", function()
+		local w = vsDummy("VoidSorcerer", 5, -15) -- D : la plus proche, derrière le mur x = 3
+		addFighter(w, "E", "RubberBrawler", 0, -25, { dummy = true }) -- E : visible, plus loin
+		table.insert(w.walls, { axis = "X", at = 3 })
+		w.session:setAwakening("A", Combat.Awakening.Max)
+		cast(w, "A", "Ultimate")
+		local castEvent = firstEvent(w, "Cast")
+		t.ok(near(castEvent.data.position.X, 0, EPS) and near(castEvent.data.position.Z, -25, EPS), "verrou sur E")
+		run(w, VS.Ultimate.Activation + 0.05)
+		t.eq(state(w, "E"), "Cinematic")
+		t.ok(state(w, "D") ~= "Cinematic", "D (cachée) épargnée")
+		run(w, VS.Ultimate.CinematicDuration + 0.1)
+		t.eq(hp(w, "E"), Combat.Health.Max - VS.Ultimate.Damage)
+		t.eq(hp(w, "D"), Combat.Health.Max)
+	end)
+
+	t.test("S-05 : Fracture : point derrière un mur -> rupture devant le mur, cible derrière épargnée", function()
+		local frac = VS.Abilities.Ability4
+		local wallAt = -8
+		local w = vsDummy("VoidSorcerer", 0, -12)
+		table.insert(w.walls, { axis = "Z", at = wallAt })
+		cast(w, "A", "Ability4", FORWARD, V(0, ROOT_Y, -12))
+		run(w, frac.Activation + 0.05)
+		local marking = firstEvent(w, "Marking")
+		t.ok(marking ~= nil, "marquage diffusé")
+		t.ok(near(marking.data.position.Z, wallAt + Fighters.Tech.AimWallMargin, EPS), "marquage devant le mur")
+		run(w, frac.MarkingDuration + 0.1)
+		local rupture = firstEvent(w, "Rupture")
+		t.ok(rupture ~= nil and rupture.data.position.Z > wallAt, "rupture devant le mur")
+		t.eq(hp(w, "D"), Combat.Health.Max, "cible derrière le mur épargnée")
+		t.eq(#journalFor(w, frac.Id), 0)
+		-- Témoin : un point devant le mur (au-delà de la marge) n'est pas déplacé.
+		local w2 = vsDummy("VoidSorcerer", 0, -5)
+		table.insert(w2.walls, { axis = "Z", at = wallAt })
+		cast(w2, "A", "Ability4", FORWARD, V(0, ROOT_Y, -5))
+		run(w2, frac.Activation + frac.MarkingDuration + 0.1)
+		t.ok(near(firstEvent(w2, "Marking").data.position.Z, -5, EPS), "point inchangé")
+		t.eq(hp(w2, "D"), Combat.Health.Max - frac.Damage, "témoin touché")
+	end)
+
+	t.test(
+		"S-06 : une action qui lève une erreur est isolée : les autres continuent au même pas, tout est désépinglé",
+		function()
+			local grapple = RB.Abilities.Ability3
+			local w = newWorld()
+			addFighter(w, "A", "RubberBrawler", 0, 0)
+			addFighter(w, "D", "RubberBrawler", 0, -10, { dummy = true, look = V(0, 0, 1) })
+			addFighter(w, "B", "RubberBrawler", 40, 0)
+			addFighter(w, "E", "RubberBrawler", 40, -10, { dummy = true, look = V(0, 0, 1) })
+			w.broken.D = true -- tout déplacement scripté de D lève une erreur (world.moveTo)
+			t.ok((cast(w, "A", "Ability3")), "Grappin de A sur D")
+			t.ok((cast(w, "B", "Ability3")), "Grappin de B sur E, même chronologie, lancé après")
+			local startZ = w.pos.E.Z
+			local sameStep = nil
+			for _ = 1, math.floor(1.5 / DT + 0.5) do
+				local before = #w.logs
+				run(w, DT) -- l'erreur ne doit pas sortir du pas
+				if sameStep == nil and #w.logs > before then
+					sameStep = w.pos.E.Z ~= startZ
+				end
+			end
+			t.eq(sameStep, true, "B tire E au pas même de l'erreur de A")
+			t.ok(string.find(w.logs[1], grapple.Id, 1, true) ~= nil, "erreur journalisée : " .. tostring(w.logs[1]))
+			t.ok(not w.pinned.D, "D désépinglé")
+			t.eq(w.pins:count("D"), 0, "aucune demande d'épinglage restante")
+			t.eq(hp(w, "D"), Combat.Health.Max, "pas de coup de tête sur D")
+			t.eq(hp(w, "E"), Combat.Health.Max - grapple.Damage, "le Grappin de B va au bout")
+			t.eq(#w.runtime:activeCasts(), 0, "action fautive retirée")
+			local cancelled = false
+			for _, e in eventsOf(w, "Cancel") do
+				if e.key == "A" and e.data.reason == "error" then
+					cancelled = true
+				end
+			end
+			t.ok(cancelled, "annulation diffusée (le client coupe animation et caméra)")
+		end
+	)
+
+	t.test(
+		"S-06 : un effet qui lève une erreur est retiré seul ; les autres effets continuent au même pas",
+		function()
+			local orb = VS.Abilities.Ability1
+			local w = newWorld()
+			table.insert(w.walls, { axis = "Z", at = -12 }) -- les deux orbes s'arrêtent au mur, zones à z = −10
+			addFighter(w, "C", "VoidSorcerer", 0, 0)
+			addFighter(w, "D", "RubberBrawler", 4, -10, { dummy = true, look = V(0, 0, 1) })
+			addFighter(w, "B", "VoidSorcerer", 40, 0)
+			addFighter(w, "E", "RubberBrawler", 44, -10, { dummy = true, look = V(0, 0, 1) })
+			w.broken.D = true
+			t.ok((cast(w, "C", "Ability1")), "Orbe de C (attire D, en panne)")
+			t.ok((cast(w, "B", "Ability1")), "Orbe de B (attire E), lancée après")
+			local startX = w.pos.E.X
+			local sameStep = nil
+			for _ = 1, math.floor(3.0 / DT + 0.5) do
+				local before = #w.logs
+				run(w, DT)
+				if sameStep == nil and #w.logs > before then
+					sameStep = w.pos.E.X ~= startX
+				end
+			end
+			t.eq(sameStep, true, "l'Orbe de B attire E au pas même de l'erreur")
+			t.ok(string.find(w.logs[1], orb.Id, 1, true) ~= nil, "erreur journalisée : " .. tostring(w.logs[1]))
+			t.eq(hp(w, "D"), Combat.Health.Max, "effet fautif retiré avant tout coup")
+			t.eq(hp(w, "E"), Combat.Health.Max - #orb.ZoneTickTimes * orb.DamagePerTick, "l'autre zone va au bout")
+			t.eq(#w.runtime:activeEffects(), 0)
+			local despawned = false
+			for _, e in eventsOf(w, "ZoneEnd") do
+				if e.key == "C" and e.data.despawn then
+					despawned = true
+				end
+			end
+			t.ok(despawned, "fin de zone diffusée")
+		end
+	)
+
+	t.test("S-06 : une cinématique dont la fin lève une erreur : participants libérés, inCinematic faux", function()
+		local implosion = VS.Ultimate
+		local w = vsDummy("VoidSorcerer", 0, -10)
+		w.broken.D = true -- la pose finale de la cible lève une erreur
+		w.session:setAwakening("A", Combat.Awakening.Max)
+		cast(w, "A", "Ultimate")
+		run(w, implosion.Activation + 0.1)
+		t.ok(w.runtime:inCinematic("D") and w.pinned.D and w.pinned.A, "cinématique en cours, épinglés")
+		run(w, implosion.CinematicDuration + 0.1)
+		t.ok(#w.logs > 0, "erreur journalisée")
+		t.ok(not w.runtime:inCinematic("A") and not w.runtime:inCinematic("D"), "inCinematic faux")
+		t.eq(w.runtime:cinematicCount(), 0)
+		t.ok(state(w, "A") ~= "Cinematic", "lanceur sorti : " .. state(w, "A"))
+		t.ok(state(w, "D") ~= "Cinematic", "cible sortie : " .. state(w, "D"))
+		t.ok(not w.pinned.A and not w.pinned.D, "désépinglés")
+	end)
+
+	t.test("S-06 : clearFor pendant une cinématique libère les deux participants (lanceur ou cible)", function()
+		for _, who in { "A", "D" } do
+			local w = vsDummy("VoidSorcerer", 0, -10)
+			w.session:setAwakening("A", Combat.Awakening.Max)
+			cast(w, "A", "Ultimate")
+			run(w, VS.Ultimate.Activation + 0.2)
+			t.eq(state(w, "D"), "Cinematic", who .. " : cinématique en cours")
+			w.runtime:clearFor(who)
+			t.eq(state(w, "A"), "Neutral", who .. " : lanceur libéré")
+			t.eq(state(w, "D"), "Neutral", who .. " : cible libérée")
+			t.ok(not w.runtime:inCinematic("A") and not w.runtime:inCinematic("D"), who .. " : inCinematic faux")
+			t.ok(not w.pinned.A and not w.pinned.D, who .. " : désépinglés")
+			t.eq(w.session:get("A").awakening, Combat.Awakening.Max, who .. " : jauge conservée")
+			run(w, VS.Ultimate.CinematicDuration)
+			t.eq(hp(w, "D"), Combat.Health.Max, who .. " : aucun dégât après la remise à zéro")
+		end
+	end)
+
+	t.test(
+		"S-04 (a) : Grappin puis Implosion d'un tiers sur la même cible : saisie arrêtée, épinglage maintenu",
+		function()
+			local grapple, implosion = RB.Abilities.Ability3, VS.Ultimate
+			local w = newWorld()
+			addFighter(w, "A", "RubberBrawler", 0, 0) -- saisit D
+			addFighter(w, "D", "RubberBrawler", 0, -6, { dummy = true, look = V(0, 0, 1) })
+			addFighter(w, "C", "VoidSorcerer", 10, -6, { look = V(-1, 0, 0) }) -- tiers : Implosion sur D
+			w.session:setAwakening("C", Combat.Awakening.Max)
+			t.ok((cast(w, "C", "Ultimate", V(-1, 0, 0))), "Implosion de C (verrou sur D)")
+			-- Grappin lancé pour que la capture de C tombe au milieu de la traction.
+			local reachTime = 6 / (grapple.Range / grapple.ExtendTime)
+			run(w, implosion.Activation - grapple.PullDuration / 2 - grapple.Activation - reachTime)
+			t.ok((cast(w, "A", "Ability3")), "Grappin de A")
+			local caughtPos, pinnedAll, still, frames = nil, true, true, 0
+			for _ = 1, math.floor((implosion.Activation + implosion.CinematicDuration + 0.2) / DT + 0.5) do
+				run(w, DT)
+				if state(w, "D") == "Cinematic" then
+					frames += 1
+					caughtPos = caughtPos or w.pos.D
+					pinnedAll = pinnedAll and w.pinned.D == true
+					still = still and w.pos.D == caughtPos
+				end
+			end
+			local grab, catch = firstEvent(w, "Grab"), firstEvent(w, "UltCinematic")
+			t.ok(grab ~= nil and catch ~= nil and grab.at < catch.at, "saisie puis capture pendant la traction")
+			t.ok(catch.at < grab.at + grapple.PullDuration, "capture avant la fin de la traction")
+			t.ok(frames > 0, "cinématique observée")
+			t.ok(pinnedAll, "D reste épinglé pendant toute la cinématique")
+			t.ok(still, "le Grappin ne déplace plus D pendant la cinématique")
+			t.ok(firstEvent(w, "Headbutt") == nil, "pas de coup de tête")
+			t.eq(#journalFor(w, grapple.Id), 0, "aucun dégât du Grappin")
+			local stopped = false
+			for _, e in eventsOf(w, "Cancel") do
+				if e.key == "A" and e.data.reason == "target_cinematic" then
+					stopped = true
+				end
+			end
+			t.ok(stopped, "saisie arrêtée (motif target_cinematic)")
+			t.eq(hp(w, "D"), Combat.Health.Max - implosion.Damage, "dégâts de l'Implosion seulement")
+			t.ok(not w.pinned.D and not w.pinned.C, "désépinglés à la fin")
+			t.eq(w.pins:count("D"), 0)
+		end
+	)
+
+	t.test(
+		"S-04 (b) : Ressort Météore capturé en l'air par un ultime : épinglage maintenu, saut arrêté",
+		function()
+			local meteor, implosion = RB.Abilities.Ability4, VS.Ultimate
+			-- Deux ordres de lancement (ordre des actions dans le pas) : l'ultime puis le saut (capture à 20 % du
+			-- vol), puis le saut puis l'ultime (capture à 80 % du vol). A est un mannequin (aucune cible de référence
+			-- pour son saut) et un mur est juste devant lui : saut vertical, toujours dans la sphère de l'Implosion.
+			local plans = {
+				{ first = "C", delay = implosion.Activation - meteor.Activation - meteor.LeapAirTime * 0.2 },
+				{ first = "A", delay = meteor.Activation + meteor.LeapAirTime * 0.8 - implosion.Activation },
+			}
+			for _, plan in plans do
+				local label = "ordre " .. plan.first .. " : "
+				local w = newWorld()
+				table.insert(w.walls, { axis = "Z", at = -1.5 })
+				addFighter(w, "A", "RubberBrawler", 0, 0, { dummy = true, look = FORWARD })
+				addFighter(w, "C", "VoidSorcerer", 0, 10)
+				w.session:setAwakening("C", Combat.Awakening.Max)
+				local second = if plan.first == "C" then "A" else "C"
+				local function launch(key: string)
+					if key == "C" then
+						t.ok((cast(w, "C", "Ultimate")), label .. "Implosion de C (verrou sur A)")
+					else
+						t.ok((cast(w, "A", "Ability4")), label .. "Ressort Météore de A")
+					end
+				end
+				launch(plan.first)
+				run(w, plan.delay)
+				launch(second)
+				local caughtPos, pinnedAll, still, frames = nil, true, true, 0
+				for _ = 1, math.floor((implosion.Activation + implosion.CinematicDuration + 0.4) / DT + 0.5) do
+					run(w, DT)
+					if state(w, "A") == "Cinematic" then
+						frames += 1
+						caughtPos = caughtPos or w.pos.A
+						pinnedAll = pinnedAll and w.pinned.A == true
+						still = still and w.pos.A == caughtPos
+					end
+				end
+				t.ok(firstEvent(w, "Leap") ~= nil and frames > 0, label .. "saut puis capture")
+				t.ok(caughtPos.Y > ROOT_Y + 1, label .. "capturé en l'air")
+				t.ok(pinnedAll, label .. "A reste épinglé pendant toute la cinématique")
+				t.ok(still, label .. "le saut ne déplace plus A")
+				t.ok(firstEvent(w, "Impact") == nil, label .. "pas d'atterrissage du saut")
+				t.eq(hp(w, "A"), Combat.Health.Max - implosion.Damage, label .. "dégâts de l'Implosion")
+				t.ok(near(w.pos.A.Y, ROOT_Y, EPS), label .. "posé au sol au point de l'Implosion")
+				t.ok(not w.pinned.A and not w.pinned.C, label .. "désépinglés à la fin")
+			end
+		end
+	)
+
+	t.test("S-04 (c) : l'Orbe n'attire pas une cible tenue par le Grappin (déplacement d'une autre action)", function()
+		local grapple = RB.Abilities.Ability3
+		local w = newWorld()
+		addFighter(w, "A", "RubberBrawler", 0, 0)
+		addFighter(w, "D", "RubberBrawler", 0, -6, { dummy = true, look = V(0, 0, 1) })
+		addFighter(w, "C", "VoidSorcerer", 0, -30, { look = V(0, 0, 1) })
+		t.ok((cast(w, "C", "Ability1", V(0, 0, 1))), "Orbe de C sur D")
+		while firstEvent(w, "Zone") == nil and w.now < 2 do
+			run(w, DT)
+		end
+		t.ok(firstEvent(w, "Zone") ~= nil, "zone posée sur D")
+		t.ok((cast(w, "A", "Ability3")), "Grappin de A sur D, dans la zone")
+		local holds = 0
+		for _ = 1, math.floor(1.5 / DT + 0.5) do
+			run(w, DT)
+			local grab = firstEvent(w, "Grab")
+			if grab and firstEvent(w, "Headbutt") == nil and w.now >= grab.at + grapple.PullDuration then
+				holds += 1
+				t.ok(near(w.pos.D.Z, -grapple.PullEndDistance, EPS), "tenue par le Grappin : " .. tostring(w.pos.D.Z))
+			end
+		end
+		t.ok(holds > 0, "phase de maintien observée")
+		t.ok(firstEvent(w, "Headbutt") ~= nil, "coup de tête porté")
+	end)
+
+	t.test(
+		"S-01 : Poing Colosse : dérive de 5 studs pendant l'activation, la cible à 19 studs n'est pas prise",
+		function()
+			local ult = RB.Ultimate
+			local w = vsDummy("RubberBrawler", 0, -19)
+			w.session:setAwakening("A", Combat.Awakening.Max)
+			t.ok((cast(w, "A", "Ultimate")), "ultime accepté")
+			run(w, ult.Activation / 2)
+			w.pos.A = V(0, ROOT_Y, -5) -- client modifié : la racine avance de 5 studs malgré l'immobilisation
+			run(w, ult.Activation)
+			t.ok(firstEvent(w, "UltCinematic") == nil, "pas de cinématique")
+			t.ok(firstEvent(w, "UltWhiff") ~= nil, "échec")
+			t.eq(hp(w, "D"), Combat.Health.Max)
+			t.eq(w.session:get("A").awakening, Combat.Awakening.AfterMiss)
+		end
+	)
+
+	t.test("S-01 : Grappin : dérive de 5 studs pendant l'activation, la cible à 28 studs n'est pas saisie", function()
+		local grapple = RB.Abilities.Ability3
+		local w = vsDummy("RubberBrawler", 0, -28)
+		t.ok((cast(w, "A", "Ability3")), "Grappin accepté")
+		run(w, grapple.Activation / 2)
+		w.pos.A = V(0, ROOT_Y, -5)
+		run(w, grapple.Duration)
+		t.ok(firstEvent(w, "Grab") == nil, "pas de saisie")
+		t.eq(hp(w, "D"), Combat.Health.Max)
+		-- Témoin : sans dérive, une cible à portée est saisie.
+		local w2 = vsDummy("RubberBrawler", 0, -(grapple.Range - 1))
+		cast(w2, "A", "Ability3")
+		run(w2, grapple.Duration + 0.1)
+		t.ok(firstEvent(w2, "Grab") ~= nil, "témoin saisi")
+	end)
+
+	t.test(
+		"Poing Colosse : activation à 0,70 s (décision du propriétaire du 20/12/2026, HYP-T006-03, CA-ULT-001-3)",
+		function()
+			-- Instants de la décision, écrits en clair : ce test contrôle la configuration elle-même.
+			local w = vsDummy("RubberBrawler", 0, -10)
+			w.session:setAwakening("A", Combat.Awakening.Max)
+			t.ok((cast(w, "A", "Ultimate")), "ultime accepté")
+			local announce = firstEvent(w, "Cast")
+			t.ok(announce ~= nil and announce.at == 0, "annonce Cast diffusée à t = 0")
+			runUntil(w, 0.65)
+			t.ok(firstEvent(w, "UltCinematic") == nil and state(w, "D") ~= "Cinematic", "rien n'est évalué à 0,60 s")
+			runUntil(w, 0.70 + DT)
+			local impact = firstEvent(w, "UltCinematic")
+			t.ok(
+				impact ~= nil and impact.at >= 0.70 - EPS and impact.at <= 0.70 + DT + EPS,
+				"impact évalué à 0,70 s : " .. tostring(impact and impact.at)
+			)
+			local lead = impact.at - announce.at
+			t.ok(lead >= 0.70 - EPS, "au moins 0,7 s entre l'annonce et l'impact")
+			t.ok(
+				lead - 0.20 >= 0.40 + 0.10 - EPS,
+				"CA-ULT-001-3 : 0,5 s après 200 ms de latence (0,4 s + marge 0,1 s)"
+			)
+			runUntil(w, 3.15)
+			t.eq(hp(w, "D"), Combat.Health.Max, "pas de dégâts avant 3,20 s")
+			runUntil(w, 3.25)
+			local finals = journalFor(w, RB.Ultimate.Id)
+			t.eq(#finals, 1, "dégâts finaux")
+			t.ok(finals[1].t >= 3.20 - EPS and finals[1].t <= 3.20 + 2 * DT, "dégâts à 3,20 s : " .. finals[1].t)
+			t.eq(finals[1].final, 30)
+			-- Échec : évalué à 0,70 s, récupération d'1,0 s jusqu'à 1,70 s.
+			local w2 = vsDummy("RubberBrawler", 0, -19)
+			w2.session:setAwakening("A", Combat.Awakening.Max)
+			cast(w2, "A", "Ultimate")
+			runUntil(w2, 0.70 + DT)
+			local whiff = firstEvent(w2, "UltWhiff")
+			t.ok(
+				whiff ~= nil and whiff.at >= 0.70 - EPS and whiff.at <= 0.70 + DT + EPS,
+				"échec évalué à 0,70 s : " .. tostring(whiff and whiff.at)
+			)
+			runUntil(w2, 1.65)
+			t.ok(state(w2, "A") ~= "Neutral", "récupération en cours à 1,65 s")
+			runUntil(w2, 1.75)
+			t.eq(state(w2, "A"), "Neutral", "récupération terminée à 1,70 s")
 		end
 	)
 end

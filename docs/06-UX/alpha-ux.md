@@ -13,6 +13,8 @@ Les noms de capacités ne sont pas encore fixés (T-006). Ce document utilise `A
 
 Révision r2 (15/12/2026, décisions AG-00) : 4 capacités + 1 ultime par combattant (CdCF 10.6, PO-01 tranché) ; bloc tactile redessiné en 12 boutons (§3.10) ; barre de capacités PC à 6 emplacements avec variante écran étroit (§3.9) ; PO-02, PO-03 et PO-04 acceptés ; PO-05 et PO-08 confiés à AG-04 ; PO-06, PO-07 et PO-09 conservés, valeurs en configuration.
 
+Note du 20/12/2026 (AG-08, correction AN-04 de T-012) : les textes provisoires des combattants de `strings.md` (noms de capacités et d'ultimes, surnom et archétype du Void Sorcerer, descriptions) sont remplacés par ceux des fiches de design de T-006. Les libellés `hud.slot.*` restent génériques. L'ultime du Rubber Brawler s'active en 0,7 s (décision du propriétaire) : aucune chaîne ne cite cette durée. Détail : `docs/03-Suivi/rapports/T-012-AN-04-textes-AG-08.md`.
+
 ---
 
 ## 0. Couverture des exigences

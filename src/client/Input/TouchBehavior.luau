@@ -25,6 +25,7 @@ local TouchBehavior = {}
 TouchBehavior.__index = TouchBehavior
 
 local REPEAT_ACTION = "M1"
+TouchBehavior.RepeatAction = REPEAT_ACTION -- action répétée quand Attaque est maintenue (PO-09)
 
 function TouchBehavior.new(config: Config, longPress: number): Behavior
 	local self = setmetatable({

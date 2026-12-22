@@ -12,6 +12,23 @@ local C = Kit.C
 local HUD = C.Hud
 local DOUBLE = 1 / C.Half -- l'image du masque couvre tout l'emplacement depuis une moitié
 
+local shaking: { [Instance]: boolean } = setmetatable({}, { __mode = "k" }) :: any
+
+-- §3.10 « Erreur » : refus serveur => le bouton vibre (décalage de ShakePx pendant ShakeDuration).
+-- Utilisable pour tout bouton (emplacement ou bouton tactile simple).
+function Slot.shake(button: any)
+	if shaking[button] then
+		return
+	end
+	shaking[button] = true
+	local base = button.Position
+	button.Position = base + UDim2.fromOffset(C.ShakePx, 0)
+	task.delay(C.ShakeDuration, function()
+		button.Position = base
+		shaking[button] = nil
+	end)
+end
+
 local function half(parent: any, name: string, rightSide: boolean): any
 	local clip = Kit.new("Frame", {
 		Name = name,
@@ -123,18 +140,8 @@ function Slot.decorate(button: any, iconId: string?, withPips: boolean): any
 		wasReady = view.ready
 	end
 
-	local shaking = false
 	function slot.shake()
-		if shaking then
-			return
-		end
-		shaking = true
-		local base = button.Position
-		button.Position = base + UDim2.fromOffset(C.ShakePx, 0)
-		task.delay(C.ShakeDuration, function()
-			button.Position = base
-			shaking = false
-		end)
+		Slot.shake(button)
 	end
 
 	function slot.setIcon(id: string?)

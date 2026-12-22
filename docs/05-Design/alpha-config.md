@@ -3,8 +3,8 @@
 | Champ | Valeur |
 |---|---|
 | Tâche | T-006 (AG-02) |
-| Statut | NON TESTÉ, proposé pour validation AG-00 |
-| Date | 15/12/2026 |
+| Statut | ACCEPTÉ avec réserves (AG-00, 21/12/2026), voir `docs/03-Suivi/taches/T-006.md` |
+| Date | 15/12/2026 (révision du 20/12/2026) |
 | Destination | `src/shared/Config/` (un module par bloc ci-dessous) |
 | Règles liées | `alpha-gameplay.md`, `fighters/rubber-brawler.md`, `fighters/void-sorcerer.md`, `alpha-assets.md` |
 
@@ -16,9 +16,22 @@
   - `-- [EQ-proposé IC-xx]` : la valeur diffère du CdCF pour lever une incohérence (voir `alpha-gameplay.md` §11).
 - Unités : secondes (s), studs, points de vie (PV), degrés (°), studs/s. Pas de frames dans la configuration. Les équivalences en frames (60 FPS) sont données dans les fiches, pour l'animation seulement.
 - Les vecteurs sont des tables simples `{ X =, Y =, Z = }`, sans `Vector3`, pour que les tests Lune puissent les charger. Convention : X = largeur, Y = hauteur, Z = profondeur vers l'avant.
+- `AngleDeg` d'un cône est l'ouverture **totale** (le demi-angle de chaque côté de l'axe vaut 0,5 × `AngleDeg`). Les portées de capacité sont mesurées au centre de la cible (`Fighters.Tech.AbilityHurtboxMargin = 0`, bord inclus).
 - `OffsetForward` / `OffsetUp` sont des décalages en studs depuis le `HumanoidRootPart` de l'attaquant, selon son `LookVector` et l'axe vertical.
 - Les références d'assets sont des **clés** du manifeste (`UB_<Type>_<Nom>_<Variante>`), résolues via `ReplicatedStorage.Shared.Assets`. Jamais de `rbxassetid://` (plan accéléré §5.2).
 - Le code ne contient aucune de ces valeurs en dur (RG-CHR-06, ENF-MNT-004). Un test Lune doit vérifier que les modules se chargent et que toutes les clés listées existent.
+- **Correspondance avec le code (AN-06).** Les blocs de ce document sont rangés par thème ; le code les range ainsi (valeurs identiques, contrôle AG-09 CT-07) :
+
+| Bloc du document | Fichier du code | Écart de forme |
+|---|---|---|
+| §1 `Combat` | `src/shared/Config/Combat.luau` | Aucun ; clés techniques ajoutées (§8) |
+| §2 `Dash` | `src/shared/Config/Dash.luau` | Clés techniques `Tech.*` ajoutées (§8) |
+| §3 et §4 `Fighters/<Id>` | `src/shared/Config/Fighters.luau` : registre unique, `Roster` (Status, vitesses, `M1DamageMultiplier`), `Kits.<Id>` (Identity, Dash, Abilities, Ultimate) | `Id`, `Status` et `Stats` déplacés dans `Roster` ; statuts `active` / `soon` / `retired` ; ajout de `ChangeCooldown`, `Bounds`, `Tech` |
+| §5 `Match1v1` | `src/shared/Config/Pvp.luau` : `Disc` devient `Discs`, `Arena` devient `Arenas`, `Rounds`, `Rewards` et `Forfeit` sont sous `Modes.Duel` | `RingColors` à 6 états en anglais (`Free`, `Waiting`, `Countdown`, `ArenaWait`, `Launch`, `Soon`) ; l'état `Soon` (gris) s'ajoute aux 5 états de §5 |
+| §6 `MVP` | `src/shared/Config/Mvp.luau` | `Ceremony.SkipAvailableAfter` devient `Ceremony.SkipAfter` ; ajout de `CameraDistance` et `CameraHeight` |
+
+  Les chemins `Match1v1.lua`, `MVP.lua` et `Fighters/<Id>.lua` des blocs de code ci-dessous sont des chemins de rédaction ; le code fait foi pour les noms. Les extensions `.lua` des blocs sont en réalité `.luau`.
+- **Identifiants d'assets.** Casse du manifeste : `UB_Vfx_`, `UB_Sfx_`, `UB_Texture_` (décisions du 15 et du 16/12/2026).
 
 ## 1. `Combat.lua`
 
@@ -114,6 +127,13 @@ return {
 		AntiSpamLockout = 1.0, -- [EQ] RG-CBT-07
 		LatencyCompensationMax = 0.15, -- [EQ-proposé] borne de la correction de latence (détail CdCT)
 		RequiresFront = true, -- [EQ-proposé]
+		-- [EQ-proposé IC-11, PROPOSITION NON APPLIQUÉE : absente du code, retenue par AG-00 le 20/12/2026 (HYP-T006-02), à appliquer sous T-018]
+		-- Anti-spam par nombre d'appuis (comble le trou de AN-03) : un appui est une entrée en Blocage acceptée par le serveur,
+		-- datée à son arrivée. Au-delà de 3 appuis dans une fenêtre glissante de 1,0 s, appuis faits pendant le verrou compris,
+		-- ParryLockoutUntil = max(valeur actuelle ; appui + AntiSpamLockout), quelle que soit la durée de maintien.
+		-- Le verrou bloque la parade, jamais le blocage.
+		AntiSpamMaxPresses = 3,
+		AntiSpamPressWindow = 1.0,
 	},
 
 	Reactions = {
@@ -184,6 +204,10 @@ return {
 		CooldownStartsAtEnd = true, -- [EQ] RG-CHR-09
 		CooldownStartsOnInterrupt = true, -- [EQ] RG-CHR-09
 		DefaultHitStop = 0.05, -- [EQ] FON-CBT-005
+		-- [IC-08, CLÉ NON CRÉÉE : la règle reste codée dans Fighter.canAct, code inchangé]
+		-- Récupérations qui acceptent une annulation par une capacité, l'ultime ou un dash : M1 seulement.
+		-- Règle tranchée par la décision du propriétaire du 20/12/2026 (HYP-T006-04), inscrite au CdCF v0.2 (10.0.3).
+		RecoveryCancelableFrom = { "M1" },
 	},
 }
 ```
@@ -299,7 +323,7 @@ return {
 			Activation = 0.35, -- [EQ-proposé IC-02] CdCF : 0,25 (contraire à RG-CHR-08)
 			TickInterval = 0.15, -- [EQ]
 			TickCount = 8, -- [EQ]
-			DamagePerTick = 1.25, -- [EQ] (total 10)
+			DamagePerTick = 1.25, -- [EQ] (total 10 avant arrondi ; 10,4 après arrondi à 0,1 par application : 8 × 1,3)
 			Duration = 1.55, -- [EQ-proposé IC-03] CdCF : 1,2 (8 coups / 0,15 s impossibles en 1,2 s)
 			Cooldown = 10, -- [EQ]
 			Hitbox = { Shape = "Cone", Range = 10, AngleDeg = 60 }, -- [EQ]
@@ -369,7 +393,7 @@ return {
 
 	Ultimate = {
 		Id = "ColossusFist", -- « Poing Colosse »
-		Activation = 0.60, -- [EQ]
+		Activation = 0.70, -- [EQ] CdCF v0.2, décision du propriétaire du 20/12/2026 (HYP-T006-03) ; 0.60 avant
 		Hitbox = { Shape = "Cone", Range = 18, AngleDeg = 70 }, -- [EQ]
 		MaxTargets = 1, -- [EQ]
 		CinematicDuration = 2.5, -- [EQ]
@@ -630,4 +654,49 @@ return {
 
 ## 7. Contrôle « aucune valeur absente » (critère 2 de T-006)
 
-Toute valeur chiffrée citée dans `alpha-gameplay.md` et dans les fiches combattants renvoie à une clé ci-dessus, par son chemin (par exemple `Combat.Guard.BreakStun`). Les seules constantes non configurables sont structurelles : le nombre d'états, le nombre de slots de capacités (4) et l'ordre de résolution (§10 de `alpha-gameplay.md`).
+Toute valeur chiffrée citée dans `alpha-gameplay.md` et dans les fiches combattants renvoie à une clé de ce document, par son chemin (par exemple `Combat.Guard.BreakStun`), y compris les clés du §8. Les seules constantes non configurables sont structurelles : le nombre d'états, le nombre de slots de capacités (4) et l'ordre de résolution (§10 de `alpha-gameplay.md`).
+
+## 8. Clés ajoutées par le code (T-009 à T-012), reportées ici (AN-04)
+
+Ces clés existent déjà dans `src/shared/Config/`. Elles étaient absentes du document : il redevient la source unique des valeurs. Marqueur `[proposé]` : défaut réversible gardé par le propriétaire le 17/12/2026 (I-4 de T-009), à régler après l'essai Studio. « Technique » : pas d'équilibrage.
+
+### 8.1 Valeurs qui précisent une règle de la spec
+
+| Clé (chemin du code) | Valeur | Marqueur | Règle de la spec qui l'utilise |
+|---|---|---|---|
+| `Combat.Guard.FrontCenterRadius` | 1 stud | `[EQ]` précise `alpha-gameplay.md` §3.3 règle 2 | Source d'une zone à moins de 1 stud du défenseur : comptée de face |
+| `Combat.Guard.PushbackDuration` | 0,1 s | technique, `[proposé]` | Durée du recul de 1 stud d'un coup bloqué (§3.3 règle 3) |
+| `Fighters.ChangeCooldown` | 5 s | `[EQ]` RG-CHR-03 | Changement de combattant au plus toutes les 5 s (§5 point 6) |
+| `Fighters.Kits.RubberBrawler.Abilities.Ability3.GrabRangeTolerance` | 4 studs | `[EQ]` RG-CBT-12 | Saisie du Grappin acceptée jusqu'à 25 + 4 studs |
+| `Fighters.Kits.VoidSorcerer.Abilities.Ability1.ZoneStunDuration` | 0,25 s | `[EQ-proposé]` T-010 | Durée de chaque stun renouvelé de l'Orbe (supérieure à `ZoneStunRefresh` = 0,2 s pour un stun continu) |
+| `Fighters.Tech.AbilityHurtboxMargin` | 0 stud | `[EQ-proposé]` I-1 de T-010 | Portées de capacité mesurées au centre de la cible (§3.6) |
+| `Fighters.Tech.VerticalTolerance` | 6 studs | technique | Écart vertical maximal entre une forme de capacité et la racine de la cible (AN-08) |
+| `Fighters.Tech.AimWallMargin` | 1,5 stud | `[EQ-proposé T-010]` (décision S-05 d'AG-00, 20/12/2026) | Le point visé de la Fracture et de l'Implosion s'arrête au premier obstacle, reculé de cette marge (§3.6 règle 4 ; `fighters/void-sorcerer.md` §2.4 et §3) |
+| `Security.Points.IntentRefused` | 2 points | `[EQ]` FON-ADM-002 | Points de suspicion d'un refus d'intention dont l'intervalle est inférieur à 0,30 s (§3.1 règle 1, TA-CBT-001-3) |
+| `Combat.Tech.ClaimVerticalTolerance` | 6 studs | technique | Écart vertical maximal accepté pour une annonce de coup |
+| `Combat.Tech.ClaimFrontHalfAngleDeg` | 90° | technique (AG-10 S-04.5) | Annonce de coup : cible dans le demi-espace avant de l'attaquant |
+| `Combat.Tech.ClaimLateGrace` | 0,25 s | technique (AG-10 S-04.4) | Annonce acceptée jusqu'à la fin de la fenêtre active + min(ping, 0,25 s) |
+| `Combat.Parry.OneWayLatencyFactor` | 0,5 | technique | Latence aller = ping aller-retour × 0,5 (§3.4 règle 1) |
+| `Combat.LockOn.MaxDistance`, `ConeDeg`, `LineOfSightBreak` | 60 studs, 90°, 2 s | `[EQ]` FON-CTL-001 | Verrouillage de cible (cible de référence du dash, visée M1) |
+
+### 8.2 Clés techniques de I-4 (T-009), `[proposé]`
+
+| Clé | Valeur | Rôle |
+|---|---|---|
+| `Combat.Tech.HurtboxBodyRadius` | 1 stud | Demi-largeur du torse R6 ajoutée à `Hitbox.HurtboxMargin` (hurtbox des M1 = corps + 0,5) ; sert aussi au « point libre » du Ressort Météore |
+| `Combat.Tech.KnockbackLaunchFactor` | 2 | Vitesse verticale initiale = `LaunchHeight` × facteur / durée (parabole de la Fracture) |
+| `Combat.Tech.DummyResetDelay` | 3 s | Mannequin KO : remis à neuf après ce délai (Training, hub) |
+| `Combat.Tech.CharacterPartWait` | 5 s | Attente maximale du Humanoid d'un personnage ou d'un mannequin |
+| `Combat.Tech.ParryFlashReducedLifetime` | 0,05 s | Flash de parade raccourci si « flashs réduits » (ENF-ACC-002) |
+| `Combat.Tech.BindPriority` | 2000 | Priorité des actions de combat dans ContextActionService |
+| `Combat.Tech.WallCraterMinDistance` | 0,05 stud | En deçà, le knockback est considéré comme bloqué d'emblée |
+| `Combat.Tech.MotionEndGrace` | 0,15 s | Délai avant le contrôle de position de fin de knockback |
+| `Dash.Tech.EndCheckGrace` | 0,15 s | Délai avant le contrôle de position de fin de dash |
+| `Dash.Tech.ServerAerialProbe` | 3,5 studs | Longueur du rayon vers le sol qui classe un dash comme aérien |
+| `Fighters.Tech.SwapContexts` | `{ "Hub", "Training" }` | Contextes où le changement de combattant est autorisé (§5 point 6 : le Training est une zone du hub ; FON-HUB-001, FON-NAV-003 A2) |
+
+Les autres clés de `Combat.Tech`, `Dash.Tech`, `Fighters.Tech` et `Pvp` (noms d'attributs, touches de repli, pas de réplication, plafonds de journal, bornes de boucle, paramètres de caméra d'orbite et de placeholders, `Combat.Fx`) sont purement techniques ou d'affichage : elles n'ont aucune valeur d'équilibrage. Le fichier de code fait foi pour elles.
+
+### 8.3 Propositions non appliquées au code (à valider)
+
+`Combat.Parry.AntiSpamMaxPresses`, `Combat.Parry.AntiSpamPressWindow` (IC-11, AN-03) et `Combat.Abilities.RecoveryCancelableFrom` (IC-08, AN-05) sont ci-dessus marquées « proposition non appliquée ». Elles n'existent pas dans le code. Décisions du 20/12/2026 : les deux clés d'anti-spam sont retenues par AG-00 comme défauts réversibles (HYP-T006-02) et seront créées par AG-04 sous T-018 ; pour `RecoveryCancelableFrom`, le propriétaire a gardé la règle du code (HYP-T006-04, CdCF v0.2), la clé n'est pas créée.

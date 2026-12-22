@@ -105,17 +105,17 @@
  },
  "UB_Anim_RubberBrawlerColossusFist_Cast": {
   "boucle": false,
-  "duree_fbx_s": 0.6,
-  "duree_s": 0.6,
-  "frames": 36,
+  "duree_fbx_s": 0.7,
+  "duree_s": 0.7,
+  "frames": 42,
   "marqueurs": [
    [
-    36,
+    42,
     "Impact"
    ]
   ],
   "priorite_roblox": "Action",
-  "taille_octets": 69420
+  "taille_octets": 72348
  },
  "UB_Anim_RubberBrawlerColossusFist_Caster": {
   "boucle": false,

@@ -1,0 +1,31 @@
+{
+  "description": "Mise à jour du 20/12/2026 (T-014, AG-05) : REMPLACER l'entrée existante UB_Anim_RubberBrawlerColossusFist_Cast de assets/manifest.json par celle-ci (Poing Colosse : activation 0,7 s, CdCF v0.2, HYP-T006-03). Seuls mesures.duree_s, frames_60fps, duree_fbx_relue_s et marqueurs_frames changent ; les autres champs sont inchangés. Fusion par AG-15.",
+  "assets": [
+    {
+      "id": "UB_Anim_RubberBrawlerColossusFist_Cast",
+      "type": "animation",
+      "fichier": "assets/export/animation/UB_Anim_RubberBrawlerColossusFist_Cast.fbx",
+      "source": "blender",
+      "agent": "AG-05",
+      "tache": "T-014",
+      "prompt_ou_script": "blender -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_RubberBrawlerColossusFist_Cast (catalogue tools/anim/ub_anim_catalog.py)",
+      "licence": "Création originale (keyframes générées par script, rig R6 Blender ; CTR-PI-01 et CTR-PI-02 : aucune capture, aucune pose emblématique)",
+      "statut": "exporte",
+      "roblox_asset_id": null,
+      "placeholder": "UB_Anim_Placeholder_Default",
+      "mesures": {
+        "duree_s": 0.7,
+        "frames_60fps": 42,
+        "duree_fbx_relue_s": 0.7,
+        "boucle": false,
+        "priorite_roblox": "Action",
+        "marqueurs_frames": [
+          [
+            42,
+            "Impact"
+          ]
+        ]
+      }
+    }
+  ]
+}

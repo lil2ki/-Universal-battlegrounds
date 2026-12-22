@@ -16,7 +16,7 @@
 5. Langue choisie au démarrage : `Player.LocaleId` qui commence par `fr` donne FR, sinon EN (D-01). Le paramètre `Langue` (Paramètres) la remplace ensuite. Une clé absente en FR retombe sur EN, puis sur la clé elle-même.
 6. Les nombres sont formatés par le code : séparateur décimal `.` en EN et `,` en FR ; espace avant `%` et `s` en FR (déjà dans les chaînes).
 7. Les prix en Robux ne sont jamais écrits ici (RG-NAV-08) : `{price}` vient de `MarketplaceService:GetProductInfo`.
-8. Les noms de capacités sont génériques (`Ability 1`, etc.) en attendant T-006. Les clés `fighter.<id>.ability<n>.*` seront remplies par AG-02.
+8. Les noms, surnoms, archétypes et descriptions des combattants viennent des fiches `docs/05-Design/fighters/*.md` (T-006), remplis le 20/12/2026 (T-012, AN-04). Les descriptions de capacités ne citent aucun chiffre `[EQ]` (dégâts, portées, durées, cooldowns) : ils vivent en configuration et changent. Les libellés `hud.slot.*` et `touch.*` restent génériques (emplacements communs à tous les combattants).
 9. Les textes FR sont en moyenne 25 % plus longs : les maquettes de `alpha-ux.md` sont dimensionnées pour le FR.
 
 Exemple de module attendu (pour AG-04, structure seulement) :
@@ -125,31 +125,31 @@ return {
 | fighter.rubber_brawler.name | Rubber Brawler | Rubber Brawler |
 | fighter.rubber_brawler.nickname | The Elastic Fist | Le Poing Élastique |
 | fighter.rubber_brawler.archetype | Elastic brawler, close range and reach | Bagarreur élastique, corps à corps et allonge |
-| fighter.rubber_brawler.description | Description to be provided by T-006. | Description à fournir par T-006. |
-| fighter.rubber_brawler.ability1.name | Ability 1 | Capacité 1 |
-| fighter.rubber_brawler.ability2.name | Ability 2 | Capacité 2 |
-| fighter.rubber_brawler.ability3.name | Ability 3 | Capacité 3 |
-| fighter.rubber_brawler.ability4.name | Ability 4 | Capacité 4 |
-| fighter.rubber_brawler.ultimate.name | Ultimate | Ultime |
-| fighter.rubber_brawler.ability1.desc | Short description (T-006). | Description courte (T-006). |
-| fighter.rubber_brawler.ability2.desc | Short description (T-006). | Description courte (T-006). |
-| fighter.rubber_brawler.ability3.desc | Short description (T-006). | Description courte (T-006). |
-| fighter.rubber_brawler.ability4.desc | Short description (T-006). | Description courte (T-006). |
-| fighter.rubber_brawler.ultimate.desc | Short description (T-006). | Description courte (T-006). |
+| fighter.rubber_brawler.description | Elastic brawler in docker gear. Stretches his bandaged arms to strike from afar and grab foes. | Bagarreur élastique en tenue de docker. Étire ses bras bandés pour frapper de loin et saisir ses adversaires. |
+| fighter.rubber_brawler.ability1.name | Sling Fist | Poing Fronde |
+| fighter.rubber_brawler.ability2.name | Spring Barrage | Rafale Caoutchouc |
+| fighter.rubber_brawler.ability3.name | Elastic Grapple | Grappin Élastique |
+| fighter.rubber_brawler.ability4.name | Meteor Spring | Ressort Météore |
+| fighter.rubber_brawler.ultimate.name | Colossus Fist | Poing Colosse |
+| fighter.rubber_brawler.ability1.desc | Launches a stretched fist in a straight line and knocks the target back. | Lance un poing étiré en ligne droite et repousse la cible. |
+| fighter.rubber_brawler.ability2.desc | Rapid piston punches in a cone. Wears down guard. | Rafale de coups de piston en cône. Entame la garde. |
+| fighter.rubber_brawler.ability3.desc | Grabs a foe with both arms, then headbutts. Cannot be blocked. | Saisit un adversaire à deux bras, puis coup de tête. Ne peut pas être bloqué. |
+| fighter.rubber_brawler.ability4.desc | Leaps and slams the ground, knocking down nearby foes. | Bondit et écrase le sol, ce qui projette à terre les ennemis proches. |
+| fighter.rubber_brawler.ultimate.desc | Bandages coil into a giant fist that crushes one target. Cannot be blocked. | Les bandages forment un poing géant qui écrase une cible. Ne peut pas être bloqué. |
 | fighter.void_sorcerer.name | Void Sorcerer | Void Sorcerer |
-| fighter.void_sorcerer.nickname | Nickname (T-006) | Surnom (T-006) |
-| fighter.void_sorcerer.archetype | Archetype (T-006) | Archétype (T-006) |
-| fighter.void_sorcerer.description | Description to be provided by T-006. | Description à fournir par T-006. |
-| fighter.void_sorcerer.ability1.name | Ability 1 | Capacité 1 |
-| fighter.void_sorcerer.ability2.name | Ability 2 | Capacité 2 |
-| fighter.void_sorcerer.ability3.name | Ability 3 | Capacité 3 |
-| fighter.void_sorcerer.ability4.name | Ability 4 | Capacité 4 |
-| fighter.void_sorcerer.ultimate.name | Ultimate | Ultime |
-| fighter.void_sorcerer.ability1.desc | Short description (T-006). | Description courte (T-006). |
-| fighter.void_sorcerer.ability2.desc | Short description (T-006). | Description courte (T-006). |
-| fighter.void_sorcerer.ability3.desc | Short description (T-006). | Description courte (T-006). |
-| fighter.void_sorcerer.ability4.desc | Short description (T-006). | Description courte (T-006). |
-| fighter.void_sorcerer.ultimate.desc | Short description (T-006). | Description courte (T-006). |
+| fighter.void_sorcerer.nickname | The Sorcerer of the Void | Le Sorcier du Néant |
+| fighter.void_sorcerer.archetype | Space manipulator, mid-range zone control | Manipulateur de l'espace, contrôle de zone à moyenne portée |
+| fighter.void_sorcerer.description | Space manipulator in a starry coat. Pulls, pushes and teleports to control the fight. | Manipulateur de l'espace en manteau étoilé. Attire, repousse et se téléporte pour contrôler le combat. |
+| fighter.void_sorcerer.ability1.name | Pull Orb | Orbe d'Attraction |
+| fighter.void_sorcerer.ability2.name | Repulse Wave | Onde de Répulsion |
+| fighter.void_sorcerer.ability3.name | Void Step | Pas du Néant |
+| fighter.void_sorcerer.ability4.name | Fracture | Fracture |
+| fighter.void_sorcerer.ultimate.name | Implosion | Implosion |
+| fighter.void_sorcerer.ability1.desc | Throws an orb that pulls foes to its center and stuns them. | Lance un orbe qui attire les ennemis en son centre et les étourdit. |
+| fighter.void_sorcerer.ability2.desc | Shockwave around you that pushes foes away. | Onde de choc autour de vous qui repousse les ennemis. |
+| fighter.void_sorcerer.ability3.desc | Teleports forward. Behind a foe, your next basic hit is stronger. | Téléportation vers l'avant. Dans le dos d'un ennemi, votre prochain coup simple est renforcé. |
+| fighter.void_sorcerer.ability4.desc | Marks the ground; after a delay it ruptures and launches foes upward. | Marque le sol ; après un délai, il se fracture et projette les ennemis en l'air. |
+| fighter.void_sorcerer.ultimate.desc | Collapses space on a target area. Cannot be blocked; leave the circle to dodge it. | Replie l'espace sur une zone. Ne peut pas être bloqué ; sortez du cercle pour l'éviter. |
 | fighter.shade_lord.name | Shade Lord | Shade Lord |
 
 ## 7. Paramètres (E-05)

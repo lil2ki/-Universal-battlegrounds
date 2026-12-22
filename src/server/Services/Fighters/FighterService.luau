@@ -10,6 +10,7 @@
 -- Attributs posés sur le Player : UB_FighterId (combattant équipé), UB_FighterSwapReadyAt (RG-CHR-03).
 -- API pour T-011 : FighterService.inCinematic(player) -> boolean (A4) ; FighterService.clearFor(player)
 -- (début de round RG-PVP-01, à appeler avec CombatApi.resetCombatant) ; FighterService.fighterOf(player).
+-- Ancrage : uniquement par le module Pin (motif FighterPin, compté ; propriété réseau rendue au désancrage final).
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
@@ -26,6 +27,7 @@ local Runtime = require(FightersFolder:WaitForChild("Runtime")) :: any
 local Services = script.Parent.Parent
 local CombatApi = require(Services:WaitForChild("Combat"):WaitForChild("CombatApi")) :: any
 local ProfileService = require(Services:WaitForChild("Profile"):WaitForChild("ProfileService")) :: any
+local Pin = require(script.Parent:WaitForChild("Pin")) :: any
 
 local Fighters = Config.Fighters
 local Tech = Fighters.Tech
@@ -195,13 +197,12 @@ local function buildWorld(): any
 			end
 			character:PivotTo(CFrame.lookAt(p, p + facing.Unit))
 		end,
+		-- S-04 / S-03 : une demande par action, comptée par Pin (désancrage et propriété réseau à la dernière).
 		setPinned = function(key, pinned)
-			local root = rootOf(key)
-			if root then
-				root.Anchored = pinned
-				if not pinned then
-					root.AssemblyLinearVelocity = Vector3.zero
-				end
+			if pinned then
+				Pin.acquire(key, Pin.Reasons.FighterPin)
+			else
+				Pin.release(key, Pin.Reasons.FighterPin)
 			end
 		end,
 		emit = emit,
@@ -341,8 +342,19 @@ function FighterService.Start(_self: any)
 
 	-- Un pas par frame, après les connexions de CombatService. Départ d'un joueur (E1) : le Runtime constate
 	-- l'état nil au pas suivant, termine la cinématique et retire ses orbes (DespawnOnCasterDeath).
+	-- S-06 : chaque action et chaque effet est isolé dans Runtime.step ; ce pcall externe couvre le reste du pas
+	-- (horloge, purge) et journalise au plus une fois par StepErrorLogInterval une même erreur répétée.
+	local lastError, lastErrorAt = nil, -math.huge
 	RunService.Heartbeat:Connect(function()
-		runtime:step()
+		local ok, err = pcall(runtime.step, runtime)
+		if not ok then
+			local message = tostring(err)
+			local now = os.clock()
+			if message ~= lastError or now - lastErrorAt >= Tech.StepErrorLogInterval then
+				lastError, lastErrorAt = message, now
+				warn("[Fighters] erreur du pas serveur : " .. message)
+			end
+		end
 	end)
 end
 

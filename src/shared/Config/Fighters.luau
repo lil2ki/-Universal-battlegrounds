@@ -201,7 +201,9 @@ local Fighters = {
 			Ultimate = {
 				Id = "ColossusFist", -- « Poing Colosse »
 				Behavior = "ConeCinematic",
-				Activation = 0.60, -- [EQ]
+				-- [EQ] CdCF v0.2, FON-CHR-002 : décision du propriétaire du 20/12/2026 (HYP-T006-03), 0.60 avant.
+				-- Marge de 0,1 s pour CA-ULT-001-3 : 0,7 s d'annonce, soit 0,5 s après 200 ms de latence aller.
+				Activation = 0.70,
 				Hitbox = { Shape = "Cone", Range = 18, AngleDeg = 70 }, -- [EQ]
 				MaxTargets = 1, -- [EQ]
 				CinematicDuration = 2.5, -- [EQ]
@@ -410,6 +412,13 @@ local Fighters = {
 		GroundProbeUp = 4, -- départ du rayon de sol au-dessus du point testé (studs)
 		GroundSearchDepth = 12, -- recherche du sol sous un point d'arrivée ou un point visé (studs)
 		TeleportSearchStep = 1, -- recul par pas lors de la recherche d'un point d'arrivée valide (studs)
+		-- [EQ-proposé T-010] S-05 (revue AG-10, décision AG-00 du 20/12/2026) : le point visé de la Fracture et de
+		-- l'Implosion s'arrête au premier obstacle, reculé de cette marge (même valeur que VoidStep.WallMargin).
+		AimWallMargin = 1.5,
+		-- S-03 / S-04 (décision AG-00 du 20/12/2026) : motifs des demandes d'épinglage comptées par
+		-- Services/Fighters/Pin, seul point d'ancrage serveur (capacités T-010, gel du match T-011).
+		PinReasons = { FighterPin = "FighterPin", MatchFreeze = "MatchFreeze" },
+		StepErrorLogInterval = 5, -- S-06 : intervalle min entre deux journaux d'une même erreur du pas serveur (s)
 		GrabHoldMargin = 0.1, -- marge du stun de saisie au-delà de traction + délai du coup de tête (s)
 		GrabSuffix = "_Grab", -- attackId du coup de saisie (0 dégât) dans le journal
 		HoldSuffix = "_Hold", -- attackId du maintien du stun de zone (0 dégât)

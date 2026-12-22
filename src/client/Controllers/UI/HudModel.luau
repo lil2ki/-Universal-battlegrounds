@@ -23,20 +23,28 @@ function HudModel.healthFraction(health: number?, maxHealth: number?): number
 	return Layout.clamp(health / maxHealth, 0, 1)
 end
 
+-- Maximum d'une jauge : valeur de Config.Combat (Guard.Max, Awakening.Max) si fournie, sinon Thresholds.GaugeFull.
+local function gaugeMax(max: number?, ui: any): number
+	return if type(max) == "number" and max > 0 then max else ui.Thresholds.GaugeFull
+end
+
 -- §3.9 : garde visible si le joueur bloque ou si elle n'est pas pleine ; « basse » sous 25.
-function HudModel.guard(state: string?, guard: number?, ui: any)
-	local value = if type(guard) == "number" then guard else ui.Thresholds.GaugeFull
+-- `max` = Config.Combat.Guard.Max (valeur [EQ] lue en configuration, jamais dans l'UI).
+function HudModel.guard(state: string?, guard: number?, ui: any, max: number?)
+	local full = gaugeMax(max, ui)
+	local value = if type(guard) == "number" then guard else full
 	return {
-		fraction = Layout.clamp(value / ui.Thresholds.GaugeFull, 0, 1),
-		visible = state == ui.States.Blocking or value < ui.Thresholds.GaugeFull,
+		fraction = Layout.clamp(value / full, 0, 1),
+		visible = state == ui.States.Blocking or value < full,
 		low = value < ui.Thresholds.GuardLow,
 	}
 end
 
--- §3.9 : Éveil ; « G » et lueur seulement à 100.
-function HudModel.awakening(value: number?, ui: any)
+-- §3.9 : Éveil ; « G » et lueur seulement quand la jauge est pleine. `max` = Config.Combat.Awakening.Max.
+function HudModel.awakening(value: number?, ui: any, max: number?)
+	local full = gaugeMax(max, ui)
 	local v = if type(value) == "number" then value else 0
-	return { fraction = Layout.clamp(v / ui.Thresholds.GaugeFull, 0, 1), full = v >= ui.Thresholds.GaugeFull }
+	return { fraction = Layout.clamp(v / full, 0, 1), full = v >= full }
 end
 
 -- §1.1, §3.9 à §3.11, RG-NAV-02, RG-NAV-12 : visibilité des couches et des éléments.
@@ -54,6 +62,180 @@ function HudModel.layers(context: string?, hudHidden: boolean, touchHidden: bool
 		trainingPanel = hud and context == ui.Contexts.Training,
 		settingsButton = hud and not withHub,
 	}
+end
+
+-- §3.9 HealthText « 72 / 100 » : PV arrondis au supérieur (un combattant vivant n'affiche jamais 0) ;
+-- nil si la valeur manque (§3.9.1 « Chargement » : « — »).
+function HudModel.healthText(health: number?, maxHealth: number?): (number?, number?)
+	if type(health) ~= "number" or type(maxHealth) ~= "number" or maxHealth <= 0 then
+		return nil, nil
+	end
+	return math.ceil(Layout.clamp(health, 0, maxHealth)), math.ceil(maxHealth)
+end
+
+-- §3.9 / §3.10 : emplacements des éléments de Vitals selon le profil, la règle « écran étroit » et la
+-- cohabitation avec le hub (mobile : Vitals descend sous la rangée du hub). Retourne des specs de Config.UI.
+function HudModel.vitalsSpecs(isTouch: boolean, narrow: boolean, withHub: boolean, ui: any)
+	local hud = ui.Hud
+	if isTouch then
+		local vitals = hud.VitalsTouch
+		if withHub then
+			vitals = table.clone(hud.VitalsTouch)
+			vitals.Pos = { hud.VitalsTouch.Pos[ui.Axis.X], hud.VitalsTouchWithHubY }
+		end
+		return { vitals = vitals, health = hud.HealthTouch, awakening = hud.AwakeningTouch, guard = hud.Guard }
+	end
+	return {
+		vitals = if narrow then hud.VitalsNarrow else hud.VitalsWide,
+		health = hud.Health,
+		awakening = hud.Awakening,
+		guard = hud.Guard,
+	}
+end
+
+-- §3.9 / §3.10 : fil des KO (spec et nombre de lignes). PC avec hub : descend sous l'en-tête du hub.
+function HudModel.killFeedSpec(isTouch: boolean, withHub: boolean, ui: any): (any, number)
+	local hud = ui.Hud
+	if isTouch then
+		return hud.KillFeedTouch, hud.KillFeedLinesTouch
+	end
+	if withHub then
+		local spec = table.clone(hud.KillFeed)
+		spec.Pos = { hud.KillFeed.Pos[ui.Axis.X], hud.KillFeedWithHubY }
+		return spec, hud.KillFeedLines
+	end
+	return hud.KillFeed, hud.KillFeedLines
+end
+
+-- §3.9 + AN-05 : fil des KO visible si la couche le permet et, sur mobile, s'il ne passe pas sous le bloc tactile
+-- (`clearOfCluster` = Layout.mobileHud(...).killFeedVisible).
+function HudModel.killFeedVisible(layerKillFeed: boolean, isTouch: boolean, clearOfCluster: boolean): boolean
+	return layerKillFeed and (not isTouch or clearOfCluster)
+end
+
+-- §3.9 / §3.10 : disposition complète du HUD (specs de Config.UI) selon le profil, la règle « écran étroit »
+-- (`narrow`, Layout.isNarrow) et la cohabitation avec le hub. Mobile : barre de capacités masquée (les boutons
+-- tactiles portent les temps de recharge), éléments déplacés pour ne jamais recouvrir le bloc tactile.
+function HudModel.hudLayout(isTouch: boolean, narrow: boolean, withHub: boolean, ui: any)
+	local hud = ui.Hud
+	local vitals = HudModel.vitalsSpecs(isTouch, narrow, withHub, ui)
+	local killFeed, lines = HudModel.killFeedSpec(isTouch, withHub, ui)
+	return {
+		vitals = vitals.vitals,
+		health = vitals.health,
+		awakening = vitals.awakening,
+		guard = vitals.guard,
+		killFeed = killFeed,
+		killFeedLines = lines,
+		roundInfo = if isTouch then hud.RoundInfoTouch else hud.RoundInfo,
+		combo = if isTouch then hud.ComboTouch else hud.Combo,
+		settings = if isTouch then hud.SettingsButtonTouch else hud.SettingsButton,
+		perf = if isTouch then hud.PerfTouch else hud.Perf,
+		abilityBar = not isTouch,
+		narrow = narrow and not isTouch,
+		showKeys = not isTouch, -- §1.5 : touches affichées seulement au clavier
+	}
+end
+
+-- §3.9 HealthTrail : après une perte, la traînée reste à l'ancienne valeur puis rattrape (« drop ») ;
+-- un soin ou une nouvelle vie la recale tout de suite (« snap »).
+function HudModel.healthTrail(previous: number, current: number): string
+	return if current < previous then "drop" else "snap"
+end
+
+-- §3.9.1 « Chargement » : HUD masqué tant que le personnage n'est pas chargé.
+function HudModel.hudEnabled(layerHud: boolean, characterReady: boolean): boolean
+	return layerHud and characterReady
+end
+
+-- RG-NAV-12, §3.9 : en cinématique (UB_State = "Cinematic"), HUD et bloc tactile sont masqués.
+function HudModel.isCinematic(state: any, ui: any): boolean
+	return state == ui.States.Cinematic
+end
+
+-- §3.9 Slot.Key : touche affichée ([R], [1] à [4], [E] ou [Q] selon settings.dashKey).
+function HudModel.slotKeyName(slot: string, dashKey: any, keyNames: { [string]: string }, ui: any): string?
+	if slot == ui.Hud.DashSlot then
+		if type(dashKey) == "string" and table.find(ui.DashKeys, dashKey) ~= nil then
+			return dashKey
+		end
+		return ui.Settings.Defaults.dashKey
+	end
+	return keyNames[slot]
+end
+
+-- §3.9 Slot.Icon : UB_Icon_Action_Heavy / _Dash, sinon UB_Icon_<Fighter>_<Slot>.
+function HudModel.slotIconId(fighterId: string?, slot: string, ui: any): string?
+	local actionIcon = ui.Icons[slot]
+	if actionIcon ~= nil then
+		return actionIcon
+	end
+	if fighterId == nil then
+		return nil
+	end
+	return ui.Icons.FighterSlotPrefix .. fighterId .. "_" .. slot
+end
+
+-- Capacités présentes dans le kit d'un combattant ({ [slot] = true }) ; nil si le combattant est inconnu.
+function HudModel.abilitySet(fighterId: any, kits: any, slotNames: { string }): { [string]: boolean }?
+	local kit = if type(fighterId) == "string" and type(kits) == "table" then kits[fighterId] else nil
+	if type(kit) ~= "table" or type(kit.Abilities) ~= "table" then
+		return nil
+	end
+	local set = {}
+	for _, slot in slotNames do
+		if kit.Abilities[slot] ~= nil then
+			set[slot] = true
+		end
+	end
+	return set
+end
+
+-- §3.9.1 « Vide » : emplacements de la barre PC. Une capacité absente du kit est retirée (la barre se resserre).
+function HudModel.pcSlots(abilities: { [string]: boolean }?, ui: any, slotNames: { string }): { string }
+	local out = {}
+	for _, slot in ui.Hud.Slots do
+		local isAbility = table.find(slotNames, slot) ~= nil
+		if not isAbility or abilities == nil or abilities[slot] then
+			table.insert(out, slot)
+		end
+	end
+	return out
+end
+
+-- §3.9 RoundInfo : score (joueur local, adversaire) et chrono restant du round (minutes, secondes).
+-- Sans fin de round connue (préparation) : `idleSeconds` (durée d'un round, Config.Pvp) est affiché, chrono arrêté.
+function HudModel.roundInfo(
+	scores: any,
+	localUserId: number,
+	endsAt: number?,
+	now: number,
+	ui: any,
+	idleSeconds: number?
+)
+	local mine, other = HudModel.scoreLine(scores, localUserId)
+	local hasEnd = type(endsAt) == "number"
+	local remaining = if hasEnd then math.max((endsAt :: number) - now, 0) else math.max(idleSeconds or 0, 0)
+	local minutes, seconds = Layout.minutesSeconds(remaining, ui)
+	return { mine = mine, other = other, minutes = minutes, seconds = seconds, running = hasEnd and remaining > 0 }
+end
+
+-- §3.9 KillFeed : ligne d'un MatchEvent KO { killerUserId?, victimUserId }. nil si la victime manque.
+-- killer nil => KO sans auteur (environnement) : clé hud.ko_env.
+function HudModel.feedEntry(payload: any): { killer: number?, victim: number }?
+	if type(payload) ~= "table" or type(payload.victimUserId) ~= "number" then
+		return nil
+	end
+	local killer = if type(payload.killerUserId) == "number" then payload.killerUserId else nil
+	return { killer = killer, victim = payload.victimUserId }
+end
+
+-- §3.9 StatusFlash : clé à afficher pour un impact, seulement s'il concerne le joueur local (source ou cible).
+function HudModel.flashFor(kind: string?, involved: boolean, ui: any): string?
+	if not involved then
+		return nil
+	end
+	return HudModel.flashKey(kind, ui)
 end
 
 -- §3.9 compteur de combo : +1 par coup confirmé ; remis à 0 après ComboResetAfter sans coup ([EQ] PO-06).

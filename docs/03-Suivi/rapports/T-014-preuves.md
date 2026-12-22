@@ -62,7 +62,7 @@ StyLua `--check src/client/Animation tests/Anim.spec.luau` : OK. Selene sur les 
 | UB_Anim_RubberBrawlerMeteorSpring_Crouch | P1 | 30 | 0.5 | 0.5 | 0.0 | non | Launch@30 | exporte |
 | UB_Anim_RubberBrawlerMeteorSpring_Air | P1 | 30 | 0.5 | 0.5 | 0.0 | non | Land@30 | exporte |
 | UB_Anim_RubberBrawlerMeteorSpring_Land | P1 | 18 | 0.3 | 0.3 | 0.0 | non | Impact@0, RecoveryEnd@18 | exporte |
-| UB_Anim_RubberBrawlerColossusFist_Cast | P1 | 36 | 0.6 | 0.6 | 0.0 | non | Impact@36 | exporte |
+| UB_Anim_RubberBrawlerColossusFist_Cast | P1 | 42 | 0.7 | 0.7 | 0.0 | non | Impact@42 | exporte (repris le 20/12/2026, voir plus bas) |
 | UB_Anim_RubberBrawlerColossusFist_Whiff | P2 | 60 | 1.0 | 1.0 | 0.0 | non | Impact@6, RecoveryEnd@60 | exporte |
 | UB_Anim_RubberBrawlerColossusFist_Caster | P1 | 150 | 2.5 | 2.5 | 0.0 | non | LaunchHit@12, FistForms@24, Slam@84, Impact@114, End@150 | exporte |
 | UB_Anim_RubberBrawlerColossusFist_Victim | P1 | 150 | 2.5 | 2.5 | 0.0 | non | Launched@12, Slam@84, Impact@114, End@150 | exporte |
@@ -90,3 +90,19 @@ Les marqueurs (frames à 60 FPS) ne sont pas portés par le FBX : ils sont dans 
 3. Le torse pivote autour de son centre (RootJoint R6) : les pieds peuvent décoller légèrement en forte inclinaison ; ajustement possible après revue visuelle.
 4. `bash tools/check/run.sh` n'est pas à 0 : StyLua, Selene et 5 tests `FighterKits` échouent sur des fichiers de T-010 (travail en cours d'un autre agent), hors périmètre T-014.
 5. Fusion des ajouts dans `assets/manifest.json` et régénération de `Assets.luau` : AG-15. Les FBX pèsent peu (voir `taille_octets` de measures.json).
+
+## Mise à jour du 20/12/2026 : Poing Colosse à 0,7 s (AG-05)
+
+Décision du propriétaire du 20/12/2026 (CdCF v0.2, FON-CHR-002, HYP-T006-03) : activation de l'ultime du Rubber Brawler de 0,6 s à 0,7 s. Le code passe `Activation` à 0.7 (autre agent). Seule `UB_Anim_RubberBrawlerColossusFist_Cast` est reprise.
+
+- Modification : `tools/anim/ub_anim_catalog.py`, entrée `ColossusFist_Cast` : 36 f -> 42 f ; poses clés conservées, instants proportionnels (24 -> 28, 36 -> 42) ; marqueur `Impact` 36 -> 42 (0,7 s à 60 FPS).
+- Commande : `"C:\Program Files\Blender Foundation\Blender 4.5\blender.exe" -b -P tools/anim/ub_anim_build.py -- --only UB_Anim_RubberBrawlerColossusFist_Cast`
+- Durée mesurée (FBX relu après ré-import) : 0,7000 s, 42 f, écart 0 frame. Plage d'actions relue : 1 à 43 (43 échantillons, 42 intervalles).
+- FBX `assets/export/animation/UB_Anim_RubberBrawlerColossusFist_Cast.fbx` : 72 348 octets, SHA-256 `4b19595dd34f89fe734bf01778708e93a5594b83816a761f3eac79108df9ff27` (ancien : 69 420 octets, `c0a390f05617f608bf7dcd6e00a14d4fbe0e8a6aac7c4a250ce74e15a50110fe`).
+- Reproductibilité : l'octet-à-octet du FBX n'est pas stable (l'en-tête FBX contient un horodatage de création : deux exécutions identiques donnent deux SHA différents, déjà vrai pour l'ancienne version). Contrôle sur le contenu : après ré-import, 69 courbes d'animation, empreinte des valeurs de clés identique entre deux générations successives (`a43f2e1756e5440f`), et, avec l'ancien catalogue à 36 f, identique à l'ancien FBX versionné (`55b93fb8c0b72877`), ce qui confirme que la chaîne reproduit l'existant.
+- `assets/source/animation/measures.json` : entrée mise à jour (42 f, 0,7 s, marqueur Impact@42). `UB_Anim_R6Rig.blend` : le mode `--only` réécrit le .blend avec une seule action ; il a été restauré à l'identique (version du 18/12). Il sera régénéré complet au prochain build intégral (`blender -b -P tools/anim/ub_anim_build.py`).
+- Manifeste : non modifié. Entrée de remplacement dans `docs/03-Suivi/rapports/T-014-maj-PoingColosse-manifest.json` (AG-15).
+- Marqueurs et code : `src/client/Animation/AnimationPlayer.luau` reçoit `onMarker` (noms) et `markerTimes` (instants en s, repli PH-A) de l'appelant ; aucun appelant dans `src/**` ne nomme de marqueur pour ce clip (`FighterController` joue `Anim.play(humanoid, animId, { duration = ability.Activation })`). Le clip est donc étiré à `Activation` : à 0.7 dans la configuration, vitesse 1,0 ; tant que la configuration reste à 0.6, il serait ralenti de 1/7. Le nom `Impact` ne change pas, seule sa position (0,7 s) : aucun changement de code requis.
+- Animations dépendantes, non modifiées : `ColossusFist_Whiff` (60 f) et `_Caster` (150 f) commencent par la pose finale de `_Cast` (inchangée), donc enchaînement sans saut ; elles démarrent maintenant à 0,7 s (échec : récupération 0,70 à 1,70 s, déjà dans la fiche de design) ; pas de boucle de maintien ni de transition propre à ce clip. `UB_Anim_RubberBrawlerColossusFist_Camera` (150 f, a_produire) et l'orbite scriptée de T-010 : cinématique de 2,5 s à partir de 0,7 s (3,2 s au total), à décaler côté T-010. `_Victim` (150 f) idem.
+- Manifeste : `validate_assets.py` sans erreur (manifeste inchangé).
+- Non testé : rendu visuel et import Animation Importer (réserve R1 inchangée).
