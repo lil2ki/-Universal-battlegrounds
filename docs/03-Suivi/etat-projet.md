@@ -4,10 +4,10 @@ Tenu à jour par AG-00.
 
 | Champ | Valeur |
 |---|---|
-| Mise à jour | 21/12/2026 (lignes de T-006, des étapes 1 et 2, et points de suivi) |
+| Mise à jour | 22/12/2026 (champ Dépôt, lignes de T-006, T-014 et T-018, point de suivi de T-018, D-20 retirée des attentes du propriétaire) ; 21/12/2026 (lignes des étapes 1 et 2, autres points de suivi) |
 | Phase | Plan accéléré, vague A (Alpha jouable) en cours (`docs/02-Agents/03-plan-accelere.md`) |
 | Référence | CdCF v0.2 du 20/12/2026 (3 décisions du propriétaire ; `docs/01-CdCF/00-garde-historique.md`) |
-| Dépôt | Branche `dev`. Point de synchronisation du 22/12/2026 : tout le travail en cours est commité (`bash tools/check/run.sh` : 458 tests réussis, build Rojo réussi) ; les statuts des fiches sont inchangés. Pas encore de dépôt distant. Travail à deux : `CLAUDE.md`. |
+| Dépôt | Branche `dev`. Point de synchronisation du 22/12/2026 : tout le travail en cours est commité (`bash tools/check/run.sh` : 458 tests réussis, build Rojo réussi) ; les statuts des fiches sont inchangés. Dépôt distant : GitHub privé `https://github.com/lil2ki/-Universal-battlegrounds` (D-20, décision du propriétaire du 22/12/2026) ; branches `main`, `dev` et `agents-ia` envoyées le 22/12/2026 (`dev` au commit `80d4879`) ; chaque envoi reste soumis à l'accord du propriétaire. Travail à deux : `CLAUDE.md`. |
 | Sources de cet état | Fiches `docs/03-Suivi/taches/T-001` à `T-019` et `journal-decisions.md` |
 
 ## 1. Étapes
@@ -36,7 +36,7 @@ Tenu à jour par AG-00.
 |---|---|---|---|---|---|
 | T-001 à T-004 | Cadrage : inventaire, périmètre, risques, capacité | AG-03, AG-01, AG-12 | ACCEPTÉ | 14/12/2026 | Aucune |
 | T-005 | Architecture courte et socle | AG-03 / AG-04 | ACCEPTÉ avec réserves | 18/12/2026 | Réserves R1 à R3 |
-| T-006 | Spécification jouable de l'Alpha | AG-02 | ACCEPTÉ avec réserves | 21/12/2026 | AG-02 lève R-01, R-03, R-04, R-05 et R-08 (consigne dans la fiche) avant le démarrage de T-018, puis AG-09 vérifie. R-02 et R-06 après les décisions sur T-010 et T-011 |
+| T-006 | Spécification jouable de l'Alpha | AG-02 | ACCEPTÉ avec réserves | 22/12/2026 | R-01, R-03, R-04, R-05 et R-08 levées le 22/12. Restent R-02 et R-06 (après les décisions sur T-010 et T-011) et R-09 (AG-02 : écrire V-01, V-02 et V-04 dans `alpha-gameplay.md`, avec R-02) |
 | T-007 | UX/UI de l'Alpha | AG-08 | ACCEPTÉ avec réserves | 15/12/2026 | Rendu Studio et appareil MOB-A |
 | T-008 | Sauvegarde et profil | AG-04 | ACCEPTÉ avec réserves | 18/12/2026 | Réserve R3 traitée sous T-012 (AN-05, AN-07) |
 | T-009 | Combat et dash | AG-04 | ACCEPTÉ avec réserves | 17/12/2026 | Scénario Studio (R1) ; R4 levée par T-019 |
@@ -44,11 +44,11 @@ Tenu à jour par AG-00.
 | T-011 | Hub, disques, match, MVP (Training complet passé à T-019) | AG-04 | À CORRIGER | 20/12/2026 | Lots 1 à 3 de la fiche, puis recontrôle AG-09 et revue ciblée AG-10 ; AN-01 fermée (propriétaire, 20/12), à vérifier en Studio |
 | T-012 | Interface client de l'Alpha | AG-04 | À CORRIGER | 20/12/2026 | Priorités 1 à 6 de la fiche, puis recontrôle AG-09 |
 | T-013 | Meshes Blender | AG-13 | ACCEPTÉ avec réserves | 16/12/2026 | Import Studio (R1), orientation des bras (R3) |
-| T-014 | Animations R6 | AG-05 | ACCEPTÉ avec réserves | 18/12/2026 | Reprendre `UB_Anim_RubberBrawlerColossusFist_Cast` à 42 f (Poing Colosse à 0,7 s) |
+| T-014 | Animations R6 | AG-05 | ACCEPTÉ avec réserves | 22/12/2026 | Reprise du Poing Colosse à 42 f acceptée le 22/12, R5 levée. R6 : AG-15 remplace l'entrée `_Cast` du manifeste à l'intégration de T-010. R1 (rendu et import Studio, propriétaire) à R4 inchangées |
 | T-015 | VFX | AG-06 | ACCEPTÉ avec réserves | 18/12/2026 | Lisibilité et performance en Studio |
 | T-016 | Sons | AG-07 | ACCEPTÉ avec réserves | 18/12/2026 | Écoute en Studio |
 | T-017 | Icônes, UI, textures | AG-14 | ACCEPTÉ avec réserves | 18/12/2026 | Revue visuelle AG-08, revue PI |
-| T-018 | Combat commun : buffer M1, anti-spam de parade | AG-04 | NON TESTÉ (créée) | 20/12/2026 | À démarrer après les lots 1 et 2 de T-010 |
+| T-018 | Combat commun : buffer M1, anti-spam de parade, filtre M1 du client | AG-04 | NON TESTÉ (fiche alignée) | 22/12/2026 | Rang 8 de l'ordre de travail, après les lots 1 et 2 de T-010 (livrés le 22/12 d'après la fiche T-010, à recontrôler). Fiche exécutable en l'état |
 | T-019 | Training complet et HUD Training | AG-04 | NON TESTÉ (créée) | 20/12/2026 | Dernière de l'ordre de travail d'AG-04 (après les corrections de T-011) |
 
 ## 3. Ordre de travail d'AG-04 (décision AG-00 du 20/12/2026)
@@ -84,7 +84,6 @@ Où en est-on au 20/12/2026 :
 - **D-06**, revue PI (noms, designs, garde-fous HYP-T006-01, identités visuelles `[HYP]`), avant toute publication.
 - **D-09** (groupe Roblox ou compte personnel), avant la fin de la vague A (plan accéléré §7).
 - **D-22** (emails) : connecteur non configuré, aucun email envoyé.
-- **D-20** (dépôt distant) : aucun push.
 - **Hypothèses `[HYP]` du CdCF** appliquées comme défauts réversibles, non tranchées : D-01, D-02 (RG-CHR-01), D-03 / DP-2 (20 joueurs par instance), D-04, D-05, D-12, D-13.
 
 ## 6. Points de suivi
@@ -93,7 +92,7 @@ Où en est-on au 20/12/2026 :
 - Dette I-4 de T-010 : champ `point?` dans `UltimateCast` avant le FFA (vague B).
 - S-02 de T-010 : contrat d'exemption pour l'anti-mouvement, à publier par AG-03 avant la fiche ADM. S-08 à S-14 avant la mesure SM-4.
 - Interface : traduction EN du surnom et de l'archétype du Void Sorcerer, et doute PI sur « giant fist » (AG-08) : à faire valider par AG-02 et en revue PI.
-- T-018 (21/12/2026) : ne pas démarrer avant que R-03 et R-05 de T-006 soient levées par AG-02 et vérifiées par AG-09. Ensuite, AG-00 aligne la fiche T-018 : définition d'un appui, appuis comptés pendant le verrou, points de suspicion (`IntentRefused`).
+- T-018 (22/12/2026) : R-03 et R-05 de T-006 sont levées, et AG-00 a aligné la fiche. Elle couvre la définition d'un appui, les appuis comptés pendant le verrou, les bornes de la fenêtre, les points `IntentRefused`, le cas (c) chiffré, TA-CBT-004-4 et V-01 à V-04 (journal du 22/12/2026). Le démarrage n'attend plus aucun document : il suit l'ordre de travail (§3, rang 8). Deux suites : AG-02 écrit V-01, V-02 et V-04 dans `alpha-gameplay.md` (R-09 de T-006) ; la mesure des points d'un client honnête faite sous T-018 (V-03) servira d'entrée à la future fiche FON-ADM-002 (voir le dernier point).
 - T-010, consigne à ajouter à la fiche par AG-00 après la passe en cours d'AG-04 (21/12/2026) : E-5, lot 3. Dans `Config/Fighters.luau`, remplacer le commentaire « total 10 » de `DamagePerTick` par « 8 × 1,3 = 10,4 après arrondi ». E-1 (`Ultimate.Activation` 0.60 → 0.70) reste au lot 2, point 8.
 - E-6 fermé (21/12/2026) : le Training fait partie du hub au sens du CdCF (FON-HUB-001, FON-HUB-002, UC-11, FON-NAV-003 A2), donc `SwapContexts = { "Hub", "Training" }` est conforme. Reste à vérifier : la réapparition au point de la zone Training après un changement de combattant en Training. Sous T-011 (S-07) et T-012 (FON-NAV-003).
 - Exigences Must V1 qu'aucune fiche ne cite (21/12/2026) : FON-CTL-001, FON-CTL-002, FON-ADM-001, FON-ADM-002, FON-SPD-001 et FON-SPD-002. AG-00 doit les rattacher à une fiche, ou constater leur couverture, et dire lesquelles relèvent de la vague A. C'est une condition du passage de l'étape 1.

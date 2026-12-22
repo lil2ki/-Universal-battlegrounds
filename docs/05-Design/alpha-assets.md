@@ -82,7 +82,7 @@
 | UB_Anim_RubberBrawlerSpringBarrage_Start · _Loop · _End | Capacité 2 : 21 f, boucle de 9 f, 9 f | AG-05 | P1 | PH-A |
 | UB_Anim_RubberBrawlerElasticGrapple_Cast · _Pull · _Headbutt | Capacité 3 : 24 / 15 / 12 f | AG-05 | P1 | PH-A |
 | UB_Anim_RubberBrawlerMeteorSpring_Crouch · _Air · _Land | Capacité 4 : 30 / 30 / 18 f | AG-05 | P1 | PH-A (le saut est scripté) |
-| UB_Anim_RubberBrawlerColossusFist_Cast | Ultime, activation 42 f (0,7 s, CdCF v0.2 ; export actuel 36 f, à reprendre) | AG-05 | P1 | PH-A |
+| UB_Anim_RubberBrawlerColossusFist_Cast | Ultime, activation 42 f (0,7 s, CdCF v0.2 ; export repris à 42 f le 20/12/2026, T-014) | AG-05 | P1 | PH-A |
 | UB_Anim_RubberBrawlerColossusFist_Caster · _Victim | Cinématique, 150 f | AG-05 | P1 | PH-A + déplacements scriptés |
 | UB_Anim_RubberBrawlerColossusFist_Whiff | Ultime manqué, 60 f | AG-05 | P2 | PH-A |
 | UB_Anim_RubberBrawlerColossusFist_Camera | Trajectoire de caméra, 150 f | AG-05 | P2 | caméra en orbite lente scriptée |
