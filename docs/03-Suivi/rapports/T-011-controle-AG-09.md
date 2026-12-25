@@ -175,3 +175,136 @@ Preuves : ce rapport ; copie de travail dans le dossier temporaire (hors dépôt
 Statut proposé : prêt pour validation par AG-00 pour la logique pure (critères 2, 3 et 4 écrit) ; **FON-HUB-002 non satisfait** (Training partiel) et tout ce qui dépend de Studio reste NON TESTÉ
 Risques / points ouverts : AN-01 (traversée à la marche), AN-02 à AN-08, P-2 (fiche Training), scénario Studio non joué, `run.sh` complet à confirmer par AG-15, revue AG-10 des handlers `MatchClientReady` et `MvpSkip`
 Prochaine action : AG-00 tranche AN-01 et ouvre la fiche Training ; AG-04 ajoute les tests d'AN-02 et AN-03, corrige AN-05 et AN-07 ; le propriétaire joue le scénario du §7 ; AG-15 relance `run.sh`
+
+---
+
+## Recontrôle du 22/12/2026 (lots 1 et 2)
+
+Contrôle indépendant des points 1 à 7 de la consigne AG-00 du 20/12/2026, sur le commit `d97cf4b` (branche `dev`, arbre propre pour les fichiers de T-011). Le lot 3 (points 8 à 12 : AN-02, AN-03, AN-05, AN-07, S-06, S-09 à S-13) n'est pas contrôlé : il n'est pas commencé. Aucun fichier de `src/` ni de `tests/` n'a été modifié ; les mutations ont été jouées sur des copies dans le dossier temporaire de session, hors du dépôt.
+
+### R.1 Chiffres rejoués
+
+| Élément annoncé par AG-04 | Rejeu AG-09 | Résultat |
+|---|---|---|
+| `bash tools/check/run.sh` code 0 | Rejoué deux fois : « toutes les vérifications passent » (stylua 2.7.0, selene 0.33.0, lune 0.11.2, Rojo 7.7.1, Python 3.13.9) | Conforme |
+| Lune 508/508 (461 + 47) | 508 réussis, 0 échec | Conforme |
+| `check_source` 110 fichiers | 110 fichiers conformes | Conforme |
+| StyLua, Selene, manifeste, build Rojo | Tous OK | Conforme |
+| Nouveaux tests : 9 + 10 + 7 + 6 + 8 + 7 = 47 | 6 fichiers `Match*.spec.luau` créés, `git diff HEAD~1` : uniquement des ajouts dans `tests/Match*` ; les tests existants ne sont pas modifiés | Conforme |
+| `Pvp.luau` : 4 clés `[EQ-proposé]` + 1 clé technique, aucune valeur du CdCF changée | `git diff HEAD~1 -- src/shared/Config/Pvp.luau` : 20 lignes ajoutées, aucune supprimée ni modifiée ; clés : `Arenas.BoundsMargin` 6, `Flow.CinematicHoldMax` 4,5, `Flow.MatchMaxDuration` 540, `Respawn.OutOfMatchDelay` 3, `Tech.BoundsSuspicion` | Conforme |
+| Justifications des clés | `CinematicDuration` = 2,5 s dans `Config/Fighters.luau` (deux ultimes) : 2,5 + 2 = 4,5. Pire cas : 5 + 5 × (3 + 90 + 4,5 + 2) + 8 + 10 = 520,5 s < 540 (`Mvp.Ceremony.MaxDuration` = 8, `EndScreenDuration` = 10). 3 s ≤ 2 + 3 | Conformes |
+
+### R.2 Cas contrôlés, point par point
+
+Statut : P = passé (lecture du code, test Lune et mutations) ; NT = non testé (adaptateur Roblox, hors de portée de Lune).
+
+| # | Point de la consigne | Lecture du code | Tests et mutations | Résultat |
+|---|---|---|---|---|
+| R-01 | 1. S-01 : un `pcall` par match, par joueur et par commande ; `Release` et détachement toujours exécutés ; `clearFor` protégé ; un `pcall` par joueur dans `poll` ; exécution dans un module pur | `Match/Executor.luau` : `call` met chaque primitive sous `pcall` ; `Executor.run` isole chaque commande ; `Release` est mis de côté (`releases`) et exécuté après la boucle ; `ReturnToHub` détache tous les joueurs avant de les renvoyer ; `Registry.stepAll` isole chaque pas ; `Executor.stepAll` isole chaque exécution. `MatchService` : `fighterCall` (pcall), `poll` (pcall par joueur et pour `matchmaker.step`), `handleQueueEvents` (pcall par évènement), `launch` rend l'arène si le match n'est pas créé | `MatchExecutor` (9 tests). Mutations rejouées et détectées : Y01 (ReturnToHub sans détachement), Y03 (Remove sans détachement), Y15 (Release dans la boucle), Y16 (Release oublié), X22 (erreur de pas non renvoyée). Survivantes : voir R.4 | **P** (la garde « arène rendue si le match n'est pas créé » n'est couverte par aucun test : RC-06) |
+| R-02 | 2. S-02 : `CinematicHoldMax`, `MatchMaxDuration`, fin forcée, `Release` et retour au hub ; sonde toujours vraie ; dépassement | `MatchFlow._cinematicHold` (compté depuis la résolution requise, sonde protégée, `Warn`), chien de garde en tête de `step` (avant toute autre logique), `_forceEnd` : nul forcé, résultats, `ReturnToHub`, `Release`, `Done` | `MatchSafety` (10 tests). Détectées : X10 (chien de garde doublé), X11 (résultats non envoyés), X12 (retour au hub supprimé), Y13 (drapeau `forced`), Y21 (`Release` supprimé), X15 (borne `<=`), X16 et X48 (borne ×10 et 100 000), Y22 (début d'attente recalculé), Y23 (PV illisibles résolus), X20 (sonde en erreur = attente), X44 et X45 (valeurs de configuration) | **P** |
+| R-03 | 3. S-03 : `Layout.inArena`, `BoundsMargin`, membre replacé et signalé, intrus renvoyé au hub, test Lune | `Layout.inArena` (carré + marge, plafond + marge, seuil sous le sol), `Survey.bounds` (membre vivant seulement ; `CatchArena` sans signal ; `Evict` ; `CatchHub`), `MatchService.pollPlayer` + `suspect` (signature `Fire(player, category, points, reason)` identique à celle de `CombatService` ; catégorie `Teleport` = 40 points dans `Config.Security`) | `MatchBounds` (7 tests). Détectées : X23 (mort non ignoré), X24, X25, X31, X32, X33 | **P** pour la logique ; émission du signal, `PivotTo` et `Evict` côté adaptateur : **NT** (A03, A04, A09 survivantes, RC-06) |
+| R-04 | 4. S-04 : gel par `Pin` (motif `MatchFreeze`), aucune écriture d'`Anchored`, `ClearAbilities` avant `Freeze`, contrôle `GetNetworkOwner` au scénario | `grep` sur `src/` : seul `Fighters/Pin.luau` écrit `Anchored` (en dehors de `GreyMap` : sol, mannequins, apparitions, et des effets client) ; `MatchService` : `Pin.acquire` et `Pin.release` appariés dans `setFrozen`, une demande par gel ; `_finish` : `Combat false`, `ClearAbilities`, `Freeze true` | Détectées : X09 (ClearAbilities vide), Y20 (après le gel), A02 (libération supprimée). Contrôle statique « S-04 » | **P** pour la logique ; réseau et ancrage en jeu : **NT** (scénario §R.6) |
+| R-05 | 5. S-05 : `detach` au départ, `isMember` exigé à l'apparition et au relevé | `onPlayerRemoving` : `routeLeave` puis `detach` ; `Survey.memberFlow` utilisé dans `pollPlayer`, `placeCharacter`, `onDied` | `MatchBounds`. Détectées : Y19 (sans `isMember`), A01 (`matchOf` à la place). Contrôle statique « S-05 » | **P** |
+| R-06 | 6. S-07 : `CharacterAutoLoads = false`, un seul décideur, délai en configuration, mort lue avant `resetCombatant`, `LoadCharacter` unique dans un `task.spawn` | `Init` : `Players.CharacterAutoLoads = false` ; `spawnCharacter` est le seul `LoadCharacter` de `src/` (vérifié par `grep` sur tout `src/`, aucun autre appel) ; `Executor.sendToHub` et `resetForRound` lisent `isDead` avant `resetCombatant` ; `Respawn` : une demande à la fois, mort en match = rien | `MatchRespawn` (6), `MatchExecutor`. Détectées : X05, X06, Y04, Y08, X38, X40, X41, X42, X46, A01. Contrôle statique « S-07 ». Survivantes : Y09, Y14, X39 (voir R.4) | **P** pour la logique ; réapparition réelle : **NT** (scénario §R.6) |
+| R-07 | 7. AN-06 et S-08 : éligible = vivant, hors match, Neutre ; désinscription après `ExitDelay` ; exclusion au lancement ; message `queue.not_ready` | `Survey.status`, `Matchmaker.observe` (désinscription `not_ready` strictement après `ExitDelay`), `Matchmaker._launch` (exclusion, retour à `cancelled`, rien n'est réservé), `handleQueueEvent` (`Unregistered` avec motif `not_ready` : `Notify`) | `MatchEligibility` (8 tests). Détectées : X26 à X30, X34, X35, X37 | **P** (un détail de signalisation à l'écran : RC-07) |
+| R-08 | Contrat 1 de `Pin` : `Pin.refresh` après chaque placement d'un personnage figé | `pivot` : `PivotTo` puis `if frozen[player] then Pin.refresh(player)` ; les 4 `PivotTo` de `MatchService` sont : 2 dans `pivot`, 1 dans `pushOut` (joueurs hors match, jamais figés), 1 mannequin Mobile | Contrôle statique « contrat 1 ». Le second `Pin.refresh` de `placeCharacter` est redondant (A08 survit) : sans gravité | **P** (statique) |
+| R-09 | Contrat 2 : jamais de `clearFor` depuis un abonné d'un signal de `CombatApi` | `CombatLink.connect` : abonnés `onKO` et `onDamage` ne font que `registry:routeKO` et `routeDamage` (purs) ; le seul `"clearFor"` est dans `newWorld` (primitive `clearAbilities`) ; abonné `DamageDealt` du Training : compteur seulement | Contrôle statique « contrat 2 » ; `MatchRespawn` : après `KO:Fire`, aucune primitive appelée avant le pas suivant | **P** |
+| R-10 | Contrat 3 : une seule forme de clé (`Player`) | Tous les `Pin.acquire`, `release` et `refresh` de `MatchService` reçoivent `player` | Contrôle statique « contrat 3 » (expression régulière sur le premier argument) | **P** |
+| R-11 | Clés `[EQ-proposé]` : aucune valeur du CdCF modifiée | Voir R.1 : ajouts seuls ; valeurs `[EQ]` voisines (Preparation 3, RoundDuration 90, MaxRounds 5, RoundEndAnnounce 2, ExitDelay 0,5) identiques | `git diff` | **P** |
+| R-12 | Aucune régression de la boucle de match existante | 65 tests Match/Mvp initiaux inchangés et passés ; `MatchFlow`, `Registry`, `Matchmaker` modifiés par ajouts | Suite complète 508/508 | **P** |
+| R-13 | Comportement en jeu de tout l'adaptateur (`MatchService`, `GreyMap`, `MatchController`, `Pin` en situation, `LoadCharacter`, `GetNetworkOwner`, signal de suspicion) | — | Aucun moyen sous Lune | **NT** (scénario Studio du propriétaire) |
+
+Bilan des cas : **12 passés (R-01 à R-12), 1 non testé (R-13, Studio), 0 échoué.**
+
+### R.3 Équivalence de S02-5 : contestation et verdict
+
+AG-04 annonce que la mutation S02-5 (attente `holdSince` non remise à zéro au début du round, dans `_startFight`) survit parce qu'elle est équivalente. Contestation menée :
+
+1. Cherché un chemin atteignable où `holdSince` survit d'un round à l'autre. `holdSince` n'est posé que dans `_cinematicHold`, appelé seulement quand `Round.resolve` renvoie un résultat. Or ce résultat est **monotone** à l'intérieur d'un round : `pendingKO` ne se vide qu'à la résolution, et `timeUp` (`now >= roundEndsAt`) ne redevient jamais faux. Une fois le maintien commencé, il se termine donc forcément par la résolution (`self.holdSince = nil`, ligne 284), ou par la fin du match (`Forfeit`, `Abandoned`, chien de garde), après quoi il n'y a plus de round suivant.
+2. Rejoué : **X18** (suppression de la remise à zéro de `_startFight` seule) et **X17** (suppression de celle de la résolution seule) : les deux survivent, la suite passe 508/508. Chacune est donc équivalente **prise seule**, parce que l'autre la double.
+3. Les deux ensemble (S02-5b d'AG-04) sont détectées par « l'attente repart de zéro à chaque round » : le comportement est bien gardé.
+
+**Verdict : équivalence confirmée, non contestée avec succès.** Remarque : les deux remises à zéro sont redondantes (une défense en profondeur). Cela n'appelle pas de correction.
+
+### R.4 Mutations rejouées et ajoutées par AG-09
+
+Copies temporaires, suite Lune complète à chaque mutation. Témoin sans mutation : 508/508. Scripts et journaux : dossier temporaire de session (`mut.py`, `mut2.py`, `mut.log`, `mut2.log`), hors du dépôt. **Au total 75 mutations préparées ; 8 « motif absent » (erreur de mon script, aucune mutation appliquée ; X01, X03, X04 et X13 rejouées sous Y01, Y03, Y04 et Y13) ; 67 jouées : 47 détectées, 20 survivantes.** Les 20 survivantes se répartissent ainsi : 7 équivalentes ou redondantes (X02, X17, X18, X21, X39, A08, et X08, ma mutation mal écrite : le message d'erreur renvoyé par `call` est vrai, donc elle ne change rien ; la version correcte Y08 est détectée), 1 doublon (X07 = Y14), 12 trous de test ou parties NON TESTÉES (Y14, Y09, X43, X47, X19, X14, A03, A04, A05, A06, A07, A09).
+
+Détectées (47) : X05, X06, X09 à X12, X15, X16, X20, X22 à X35, X37, X38, X40 à X42, X44 à X46, X48, A01, A02 (34) ; Y01, Y03, Y04, Y08, Y13, Y15, Y16, Y17, Y19 à Y23 (13).
+
+Survivantes (20, dont 1 doublon) et analyse :
+
+| ID | Mutation | Analyse | Classement |
+|---|---|---|---|
+| X08 | `sendToHub` : `if dead` au lieu de `if not okDead or dead` | Mutation mal écrite : quand la lecture échoue, `dead` contient le message d'erreur, qui est vrai ; équivalente. La mutation correcte (Y08) est détectée | Équivalente |
+| X02 | `Executor.stepAll` : `Executor.run` sans `pcall` | `Executor.run` ne lève pas : chaque commande et chaque primitive est déjà protégée. Défense en profondeur | Équivalente en pratique |
+| X17, X18 | Remise à zéro de `holdSince` supprimée à la résolution seule, ou à `_startFight` seule | Voir R.3 | Équivalentes (redondantes) |
+| X21 | `Registry.stepAll` : un match en erreur n'est pas retiré à `Done` | Le pas ne peut pas lever après avoir posé `Done` (dernière affectation) | Équivalente en pratique |
+| X39 | `Respawn.due` ignore `pending` | Une échéance programmée est toujours annulée par `request` ; `_dueAt` et `_pending` sont donc disjoints | Équivalente |
+| A08 | `placeCharacter` sans `Pin.refresh` | `pivot` rappelle déjà `Pin.refresh` pour un personnage figé | Équivalente |
+| **Y14** | **`setCombat(true)` retiré du retour au hub (`sendToHub`)** | Aucun test ne vérifie que le combat est réactivé. `_finish` émet `Combat false` et rien d'autre ne le remet à `true` après un match : un joueur reviendrait au hub, donc en Training, sans combat | **Trou de test : RC-01** |
+| **Y09** | **`resetForRound` : état de mort illisible traité comme vivant** | Le test du retour au hub couvre l'état illisible (Y08 détectée), pas celui du début de round | **Trou de test : RC-02** |
+| **X43** | `Arenas.BoundsMargin` mise à 0 | Les tests dérivent la marge de la configuration. Avec 0, un joueur au bord d'une arène (à côté du mur) serait replacé et signalé à tort | **Trou de test : RC-03** |
+| **X47** | `Flow.MatchMaxDuration` = 100 000 | Seule la borne basse est contrôlée (au-dessus du pire cas) ; aucune borne haute. Le chien de garde pourrait être neutralisé par la configuration sans qu'un test s'en aperçoive | **RC-03** |
+| **X19** | `_warn` : un seul `Warn` par code et par round supprimé | Avec la garde supprimée, un `Warn` partirait à chaque pas (60 Hz) pendant toute la durée du blocage : inondation du journal | **RC-04** |
+| **X14** | `_forceEnd` : cas « aucun présent » supprimé | Le match serait journalisé « Draw forcé » et non « Abandoned » ; pas d'effet sur le monde (liste vide) | **RC-05** |
+| **A03, A04, A06, A07, A09** | Adaptateur : signal de suspicion aussi émis sur `CatchArena` ; `Evict` sans `placeInHub` ; arène non rendue si le match n'est pas créé ; `spawnDue` sans `isDead` ; `Suspicion:Fire` supprimé | Adaptateur Roblox : aucune garde statique ni test | **RC-06** (NT) |
+| A05 | `done` appelé avant le placement du personnage | Non testable sous Lune (ordre des évènements Roblox) | NT (Studio) |
+
+Je n'ai pas rejoué une à une les 34 mutations d'AG-04 : j'ai écrit des mutations de mon cru sur les mêmes zones (S-01 : Y01, Y03, Y15, Y16, X22 ; S-02 : X10 à X16, X20, X44, X45, X48, Y13, Y21 à Y23 ; S-03 : X23 à X25, X31 à X33 ; S-04 : X09, Y20, A02 ; S-05 : Y19, A01 ; S-07 : X05, X06, Y04, Y08, X38, X40 à X42 ; AN-06 et S-08 : X26 à X30, X34, X35, X37). Sur ces zones, aucune mutation de la logique pure ne survit hors des équivalentes et des trous RC-01 à RC-05. Les 34 mutations d'AG-04 ne sont donc pas contredites, mais seule leur couverture par zone est confirmée.
+
+### R.5 Anomalies
+
+Aucun bloquant, aucun critique, aucun majeur.
+
+| ID | Gravité | Description | Preuve | Attendu | Renvoi |
+|---|---|---|---|---|---|
+| RC-01 | Mineur (trou de test) | Le retour au hub n'est pas testé pour la réactivation du combat : sans `setCombat(true)`, un joueur de retour au hub reste sans combat, donc ne peut plus frapper les mannequins du Training | Mutation Y14 (survivante) | Test : après `ReturnToHub`, `setCombat(userId, true)` est appelé après `Combat false` | AG-04 |
+| RC-02 | Mineur (trou de test) | `resetForRound` avec une lecture de la mort en erreur : le cas n'est pas testé (la politique « illisible = mort, donc réapparition » l'est pour le retour au hub seulement) | Mutation Y09 | Test jumeau de celui du retour au hub | AG-04 |
+| RC-03 | Mineur (trou de test) | Aucune borne ne protège `BoundsMargin` (une valeur de 0 passe) ni `MatchMaxDuration` vers le haut (100 000 passe) | Mutations X43 et X47 | `BoundsMargin` > 0 et au moins la demi-épaisseur des murs ; `MatchMaxDuration` ≤ valeur de l'ordre de 600 s (consigne : « environ 540 s ») | AG-04 |
+| RC-04 | Mineur (trou de test) | « Un `Warn` au plus par code et par round » n'est pas testé | Mutation X19 | Test : une sonde toujours en erreur ne produit qu'un `Warn` par round | AG-04 |
+| RC-05 | Mineur (trou de test) | Fin forcée sans joueur présent : le résultat journalisé (`Abandoned`) n'est pas testé | Mutation X14 | Test | AG-04 |
+| RC-06 | Mineur, NON TESTÉ | Gardes absentes dans l'adaptateur : `launch` rend l'arène si `MatchFlow.new` ou `registry:add` échoue (point 1 de la consigne), `Evict` renvoie au hub, `CatchArena` ne signale pas (RG-HUB-09), `spawnDue` relit la mort, `Suspicion:Fire` émis | Mutations A03, A04, A06, A07, A09 | Soit contrôles statiques du source, comme `MatchServiceContracts`, soit vérification en Studio | AG-04 ou le propriétaire |
+| RC-07 | Mineur (à confirmer en Studio) | Quand un inscrit est exclu au lancement (S-08), le disque est en `ArenaWait` : `Matchmaker._unregister` n'émet `CountdownCancelled` que pour l'état `Countdown`. Le joueur resté inscrit ne reçoit donc **aucun** évènement de fin de décompte ; seuls les attributs du disque changent (`DiscChanged`, état `Waiting`). Si l'interface T-012 ne se fonde que sur l'évènement, elle peut laisser un compte à rebours ou une annonce d'attente d'arène à l'écran. Le test « essai E6 » ne vérifie pas les évènements reçus par le joueur restant | Lecture de `Matchmaker.step`, `_launch` et `_unregister` ; test `MatchEligibility` « S-08 (essai E6) » | Le joueur restant sait que le décompte est annulé | AG-04 (émettre `CountdownCancelled` à l'exclusion) ou AG-08/T-012 (lire l'attribut) ; étape 4 b du scénario |
+| RC-08 | Mineur (observation) | `Respawn._pending` n'a pas d'échéance : si `LoadCharacter` réussit mais qu'aucun `CharacterAdded` n'arrive (cas non reproduit, théorique), le joueur ne peut plus réapparaître ni être redemandé. `failed` ne couvre que l'erreur levée | Lecture de `Respawn` et `MatchService.spawnCharacter` | Expiration de la demande (par exemple 3 × `OutOfMatchDelay`) | AG-04 (lot 3 ou plus tard) |
+
+Bilan par gravité : **bloquant 0 ; critique 0 ; majeur 0 ; mineur 8 (RC-01 à RC-08)**. Aucune anomalie ouverte du contrôle du 20/12/2026 n'est fermée ici : AN-02, AN-03, AN-05, AN-07 relèvent du lot 3 ; AN-04 est acceptée par AG-00 (Alpha) ; AN-01 est fermée (option A) ; AN-06 est fermée par le point 7 (vérifiée) ; AN-08 et AN-09 passent à T-019.
+
+Résidus du lot 3 que ce recontrôle croise : S-13 (liste des arènes en cache) est commencé par l'ajout de `arenaIndex`, le reste de S-13 et S-06 (purge de `History`) restent à faire ; RC-07 touche le même module que S-12 (`release(arenaId, owner)`), à traiter avec le lot 3.
+
+### R.6 Scénario Studio : ajouts à jouer par le propriétaire (NON TESTÉ en jeu)
+
+Le scénario §7 ci-dessus et le scénario de `T-011-preuves.md` §5 restent valables. Les ajouts de `T-011-preuves.md` §7.6 sont justes dans leur principe ; je les reprends avec des corrections de formulation (précautions sur ce que Roblox renvoie) et trois compléments (marqués « AG-09 »). **Rien de ceci n'a été joué.**
+
+| Étape | Contrôle | Attendu |
+|---|---|---|
+| 4 b (AN-06, S-08) | Sur un disque, tenir la garde 0,5 s | Pas d'inscription, message `queue.not_ready`. Lâcher la garde : inscrit. Inscrit puis Échap > Reset : désinscrit après plus de 0,5 s, message `queue.not_ready` |
+| 4 c (S-08, RC-07, AG-09) | J1 et J2 inscrits, décompte en cours ; J2 meurt juste avant la fin (Reset ou chute) | Pas de lancement ; J2 désinscrit avec `queue.not_ready` ; **noter ce que J1 voit à l'écran** (décompte annulé, ou compte à rebours resté affiché) ; le disque revient en jaune (`Waiting`) ; l'arène n'est pas prise |
+| 5 (S-04) | Console **serveur**, pendant la préparation : `HumanoidRootPart.Anchored` de J1 et J2 | `true` (ne relever que `Anchored` : le propriétaire réseau d'une pièce ancrée n'est pas significatif) |
+| 5 (S-04) | Console serveur, juste après `RoundStart` : `print(root:GetNetworkOwner(), root.Anchored)` pour J1 et J2 | Chacun son propre joueur, et `false` |
+| 6 (S-04) | Même relevé au `RoundStart` du round 2 | Propriétaire = le joueur lui-même ; aucun à-coup au départ du combat |
+| 6 b (S-03) | Pendant un round, console **client** de J1 : `game.Players.LocalPlayer.Character:PivotTo(CFrame.new(0, 10, 0))` | J1 replacé sur son point d'équipe en ≤ 0,25 s ; ligne `[Match] suspicion Teleport (arena_bounds)` dans la sortie serveur |
+| 6 b (S-03) | Hors match, depuis le hub : `PivotTo(CFrame.new(1500, 10, 0))` | Renvoyé sur la place en ≤ 0,25 s, sans ligne de suspicion |
+| 6 b (S-03) | Sauter ou tomber dans le vide de l'arène (si possible) | Replacé, sans ligne de suspicion (RG-HUB-09) |
+| 6 b (AG-09) | Rester au bord de l'arène, contre le mur invisible, plus de 2 s, en tenant la direction du mur | Aucune ligne de suspicion (la marge de 6 studs ne déclenche pas à tort) |
+| 6 c (S-07) | Avant le KO, console serveur : `game.Players.<J2>.CharacterAdded:Connect(function() print("CharacterAdded J2", workspace:GetServerTimeNow()) end)` ; J1 met J2 KO | **Une seule** ligne `CharacterAdded J2`, environ 2 s (`RoundEndAnnounce`) après la ligne `RoundEnd` ; aucune autre dans les 10 s qui suivent ; si le personnage de J2 n'était pas mort, zéro ligne est aussi correct (replacé sans réapparition) ; jamais deux. J2 apparaît figé sur son point d'équipe pendant la préparation (`Anchored = true`, puis `false` au `RoundStart`) |
+| 6 c (S-07) | Au hub, hors match : Échap > Reset | Réapparition sur la place après environ 3 s (`OutOfMatchDelay`), une seule fois |
+| 6 d (RC-01, AG-09) | Après un match, de retour au hub, aller au Training et frapper un mannequin | Le coup est donné (`UB_DummyDamage` augmente) : le combat est bien réactivé au retour |
+| 9 (forfait, S-04) | J1 lance le Grappin, puis on ferme le client de J2 | Pendant la cérémonie : `Anchored` de J1 vaut `true` sans interruption et le Grappin est arrêté. Au retour : `Anchored = false`, `GetNetworkOwner()` renvoie J1 |
+| 9 b (S-05) | Fermer J2 en plein round, le reconnecter avant le retour au hub de J1 | J2 apparaît sur la place du hub, pas dans l'arène, et peut rejoindre un disque |
+
+Rappel : les étapes du §7 qui ne relèvent pas des lots 1 et 2 (AN-01 à pied et en courant, AN-05 hauteur des joueurs « autres ») restent inchangées.
+
+### R.7 Avis
+
+- **Lots 1 et 2** : les points 1 à 7 sont satisfaits pour tout ce qui est vérifiable sous Lune. Les 508 tests passent, `run.sh` finit avec le code 0, aucune valeur du CdCF n'est changée, les trois contrats d'usage de `Pin` sont gardés (par lecture statique du source), les mutations visant S-01 à S-05, S-07, AN-06 et S-08 sont détectées sauf des équivalentes confirmées. Le mécanisme de S-04 ne repose que sur les gardes statiques du source pour l'adaptateur : tout ce qui touche l'API Roblox reste NON TESTÉ.
+- **Avis proposé** : **prêt pour validation par AG-00 pour la logique des lots 1 et 2**, sous réserve de la revue ciblée d'AG-10 (S-01 à S-05, S-07, S-08) et du scénario Studio du propriétaire (§R.6). Les 8 anomalies mineures RC-01 à RC-08 n'empêchent pas le passage ; je recommande de joindre les tests RC-01 à RC-05 (rapides) au lot 3, et de décider de RC-07 avant la vague d'interface (T-012). Le lot 3 reste à faire et à recontrôler. Le champ Statut de la fiche n'est pas modifié.
+
+Agent : AG-09
+Tâche : T-011 (exigences : FON-HUB-001 version grise, FON-HUB-004, FON-PVP-001 à 006, FON-MVP-001, FON-MVP-002 ; corrections S-01 à S-05, S-07, S-08, AN-06)
+Fichiers modifiés : `docs/03-Suivi/rapports/T-011-controle-AG-09.md` (section « Recontrôle du 22/12/2026 (lots 1 et 2) » ajoutée). Aucun livrable, aucun test, aucune fiche touchés ; rien commité.
+Tests exécutés et résultat : `bash tools/check/run.sh` code 0 (Lune 508/508, `check_source` 110 fichiers, StyLua, Selene, Rojo OK) ; 67 mutations jouées sur copies temporaires (47 détectées, 20 survivantes : 7 équivalentes ou redondantes, 1 doublon, 12 trous de test ou NON TESTÉ) ; mutation S02-5 contestée, équivalence confirmée
+Preuves : ce rapport ; `T-011-preuves.md` §7 ; copies, scripts et journaux de mutations dans le dossier temporaire de session (hors dépôt)
+Statut proposé : prêt pour validation (logique des lots 1 et 2) ; adaptateur Roblox et scénario Studio NON TESTÉS ; lot 3 non contrôlé
+Risques / points ouverts : RC-01 à RC-08 (mineurs), RC-07 à trancher avant T-012, scénario Studio non joué, revue ciblée AG-10, lot 3 à faire
+Prochaine action : AG-10 (revue ciblée) puis AG-00 (décision) ; AG-04 : lot 3 avec les tests RC-01 à RC-05 ; le propriétaire joue le scénario §R.6

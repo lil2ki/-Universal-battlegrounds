@@ -5,8 +5,8 @@
 | Tâches | T-014 animations (AG-05), T-015 VFX (AG-06), T-016 sons (AG-07), T-017 icônes, UI, textures, concepts (AG-14) |
 | Décision d'entrée | Acceptées avec réserves par AG-00 le 18/12/2026 ; contrôles AG-09 : `T-014-controle-AG-09.md` à `T-017-controle-AG-09.md` |
 | Intégrateur | AG-15 |
-| Date | 18/12/2026 ; mise à jour du 20/12/2026 (formatage StyLua, `run.sh` vert, commit groupé : §3 bis et §4) |
-| Branche | `dev`. Commit groupé du 20/12/2026 (décision du propriétaire), sans push ; voir §4 |
+| Date | 18/12/2026 ; mise à jour du 20/12/2026 (formatage StyLua, `run.sh` vert, commit groupé : §3 bis et §4) ; complément du 25/12/2026 (T-017, reprise R1 « gabarit des vêtements » : §6) |
+| Branche | `dev`. Commit groupé du 20/12/2026 (décision du propriétaire), sans push ; voir §4. Complément du 25/12/2026 non commité : commit regroupé par la session coordinatrice après la décision d'AG-00 (§6.6) |
 
 ## 1. Fusion du manifeste
 
@@ -118,4 +118,96 @@ Ce rapport : `docs/03-Suivi/rapports/T-014-017-integration.md`.
 4. `tools/images/ub_images.py` est hors de la liste de fichiers autorisés de la fiche T-017 (rédigée pour `tools/fal/**`, caduc depuis le 16/12) : fiche à mettre à jour par AG-00 (déjà relevé par AG-09, AN-03).
 5. `T-016-preuves.md` cite encore des pics de -3,0 dBFS (mesure WAV) : à mettre à jour par AG-07 si AG-00 le souhaite ; le manifeste fait foi.
 6. `alpha-ux.md` cite encore `UB_UI_Spinner` et `UB_Icon_Placeholder` (lignes 110, 228, 618) : la note r3 d'`assets-ui.md` fait le lien ; alignement éventuel par AG-08.
-7. Réserves AG-09 non levées par l'intégration (Studio, propriétaire) : import et rendu des animations, rendu et coût des VFX, écoute et bouclage des OGG, gabarit des vêtements R6, marge des glyphes (T-017 AN-02), revue PI, orbite de caméra (T-014 A-01).
+7. Réserves AG-09 non levées par l'intégration (Studio, propriétaire) : import et rendu des animations, rendu et coût des VFX, écoute et bouclage des OGG, gabarit des vêtements R6, marge des glyphes (T-017 AN-02), revue PI, orbite de caméra (T-014 A-01). Mise à jour du 25/12/2026 : pour le gabarit des vêtements, voir §6 (positions confirmées, rendu Studio toujours NON TESTÉ).
+
+## 6. Complément du 25/12/2026 : T-017, reprise R1 « gabarit des vêtements »
+
+| Champ | Valeur |
+|---|---|
+| Objet | Réserve R1 de T-017, volet « gabarit des vêtements » (consigne AG-00 du 22/12/2026, fiche T-017, tableau « Réserves ») |
+| Exigences | FON-CHR-002, FON-CHR-003, ENF-VIS-001 |
+| Producteur | AG-14, 22/12/2026 (`T-017-preuves.md` §8) |
+| Contrôle | AG-09, 22/12/2026 (`T-017-controle-AG-09.md` §5) : CT-13 à CT-25 passés, CT-26 (rendu Studio sur avatar R6) NON TESTÉ ; avis : prêt pour validation ; AN-06 confiée à AG-15 |
+| Intégrateur | AG-15, 25/12/2026 |
+| Commit | Aucun (consigne de la session coordinatrice : commit regroupé après la décision d'AG-00) |
+
+### 6.1 Fichiers intégrés
+
+| Fichier | Auteur | Nature |
+|---|---|---|
+| `tools/images/ub_images.py` | AG-14 ; AG-15 pour la l. 1231 | Constantes du gabarit (`LIMB_RIGHT_FACES`, `LIMB_RIGHT_CAPS`, `LIMB_LEFT_FACES`, `LIMB_LEFT_CAPS`, `LIMB_SIDES`, `LIMB_CAPS`, `ZONES_GABARIT`) avec leur source ; `limb_faces` supprimée ; 4 fonctions `tex_*` ; contour des zones dans `previews()` ; description des textures dans `build_manifest` (AN-06, §6.3) |
+| `assets/export/texture/UB_Texture_RubberBrawlerShirt_Default.png`, `…RubberBrawlerPants…`, `…VoidSorcererShirt…`, `…VoidSorcererPants…` | AG-14 | Régénérées : 18 zones remplies |
+| `assets/source/image/previews/T-017-textures.png` | AG-14 | Planche régénérée avec le contour des zones |
+| `assets/manifest.json` | AG-15 | 4 descriptions (AN-06), §6.3 |
+| `docs/03-Suivi/rapports/T-017-manifest-ajouts.json` | AG-15 (sortie du script) | 4 descriptions (AN-06), §6.3 |
+| `docs/03-Suivi/rapports/T-017-preuves.md` (§8) | AG-14 | Preuves de la reprise |
+| `docs/03-Suivi/rapports/T-017-controle-AG-09.md` (§5) | AG-09 | Contrôle de la reprise |
+| Ce rapport (§6) | AG-15 | |
+
+### 6.2 Périmètre
+
+`git diff` de `ub_images.py`, bloc par bloc, comparé à la consigne (« fonctions et constantes des textures seulement », planche régénérée avec contour) : constantes de la section des textures, suppression de `limb_faces`, `tex_rb_shirt`, `tex_rb_pants`, `tex_vs_shirt`, `tex_vs_pants`, bloc « textures » de `previews()` (contour demandé par la consigne), et la l. 1231 de `build_manifest` (description, rôle d'AG-15 selon la fiche). Aucun autre bloc. Aucun fichier de code du jeu (`src/`, `tests/`) n'est touché.
+
+Fichiers modifiés dans l'arbre **hors de cette intégration**, ni lus pour modification ni touchés par AG-15 : `docs/03-Suivi/etat-projet.md`, `docs/03-Suivi/journal-decisions.md`, `docs/03-Suivi/taches/T-017.md` (AG-00, en cours), `docs/03-Suivi/rapports/T-011-controle-AG-09.md`, `docs/03-Suivi/rapports/T-011-revue-AG-10.md`, `docs/04-Architecture/architecture-v1.md`, `.gitignore` (AN-08 d'AG-09 : ajout de `.claude/worktrees/`, sans lien avec T-017).
+
+### 6.3 Correctif d'intégration AN-06 (description des 4 textures)
+
+- **Source.** `build_manifest`, l. 1231 : « positions des faces a verifier dans Studio » devient « positions des faces confirmees sur le gabarit officiel Roblox ; rendu en jeu a verifier dans Studio ». Le rendu reste à vérifier (CT-26 NON TESTÉ), d'où la seconde partie. Le texte est sans accents, comme les autres descriptions du script. Cette ligne était déjà modifiée dans l'arbre à mon arrivée : fichier daté du 22/12/2026 à 18:45, après le rapport d'AG-09 (18:41), alors que les preuves d'AG-14 disent le script non modifié sur ce point. Auteur non tracé, probablement une passe d'AG-15 interrompue. Je l'ai relue et je la reprends à mon compte : la fiche T-017 confie ce changement à AG-15. En revanche, le fichier d'ajouts et le manifeste n'avaient pas été mis à jour.
+- **Fichier d'ajouts.** Régénéré par le script dans le dossier temporaire (§6.4), puis copié. Écart avec la version précédente : les 4 lignes `prompt_ou_script` des textures, rien d'autre.
+- **Manifeste.** Remplacement exact de la chaîne, 4 occurrences, aucune autre modification. Contrôles par script : la re-sérialisation (`indent=2`, UTF-8, LF) est identique au fichier ; les clés de tête sont inchangées ; sur les 219 entrées, seules les 4 textures changent, et seulement sur `prompt_ou_script` ; les 67 entrées de T-017 sont égales à celles du fichier d'ajouts, ordre compris. Dimensions (585 × 559), `statut` (`exporte`), `placeholder` et `roblox_asset_id` (`null`) sont inchangés.
+- **`src/shared/Assets.luau`** : inchangé (la description n'y figure pas ; `gen_assets` : « déjà à jour »).
+- Sauvegarde des deux JSON avant modification, hors dépôt : `C:/Users/smben/AppData/Local/Temp/claude/s/997204332665/scratchpad/t017/sauvegarde/`.
+
+### 6.4 Vérifications
+
+| Vérification | Méthode | Résultat |
+|---|---|---|
+| Régénération reproductible | Copie de `ub_images.py` dans `C:/Users/smben/AppData/Local/Temp/claude/s/997204332665/scratchpad/t017/tools/images/` (la racine se déduit de l'emplacement du script), exécution complète, comparaison octet à octet avec le dépôt | **OK** : 65 fichiers générés et 6 aperçus, soit 71 PNG identiques octet à octet à ceux du dépôt, 0 différent, 0 absent. Empreintes SHA-256 égales à celles de CT-21 (§6.5). Fichier d'ajouts : seules les 4 descriptions diffèrent (AN-06) |
+| Nommage et emplacement | Motif `UB_Texture_<Nom>_<Variante>`, nom de fichier = id, dossier | **OK** : 4 ids `UB_Texture_*_Default`, sous `assets/export/texture/` |
+| Dimensions et format | Pillow 13.0.0 | **OK** : 585 × 559, RGBA, PNG, ≤ 1024 px, égal à `mesures` |
+| Entrées du manifeste | 10 champs du plan §5.2, placeholder | **OK** : champs complets ; `type` `texture`, `source` `studio`, `agent` AG-14, `tache` T-017, `statut` `exporte`, `roblox_asset_id` `null`, `placeholder` `UB_Texture_Placeholder_Default` (déclaré, statut `placeholder`) ; licence « Création originale par script Python local (CTR-PI-01), aucun modèle génératif ni service externe » |
+| Alpha par zone (recoupement de CT-15 et CT-16) | Positions du gabarit officiel relevées par AG-09 (CT-13), 18 zones | **OK** : 18 zones sur 18 opaques à 100 %, 0 pixel à alpha > 0 hors zones, sur les 4 textures |
+| `python tools/images/ub_images.py --check` | Lecture seule | **OK** : 65 fichiers, 0 en échec (2 avertissements de dépréciation de Pillow, §6.7) |
+| `rbxassetid://` en dur, valeurs `[EQ]`, Remotes | `check_source.py` ; aucun code du jeu modifié | **OK** / sans objet |
+| `bash tools/check/run.sh` | Après les corrections | **OK** : code 0, « toutes les vérifications passent » (détail ci-dessous) |
+
+| Étape de `run.sh` | Résultat |
+|---|---|
+| Outils | StyLua 2.7.0, Selene 0.33.0, Lune 0.11.2, Rojo 7.7.1, Python 3.13.9 |
+| Validation du manifeste | OK (219 entrées) |
+| Génération de `Assets.luau` | OK (déjà à jour) |
+| Tests du pipeline (Python) | OK (19 tests) |
+| Sources : nombres en dur, `rbxassetid` en dur | OK |
+| StyLua `--check` | OK |
+| Selene | OK |
+| Tests Lune | OK : 508 réussis, 0 échec |
+| Rojo build | OK (`build/UB.rbxlx`, ignoré par git) |
+
+### 6.5 IDs d'assets
+
+Rien n'est publié : `roblox_asset_id` est `null` pour les 4 textures, qui passent par `UB_Texture_Placeholder_Default` (couleurs du corps R6).
+
+| Id | SHA-256 (12 premiers caractères) |
+|---|---|
+| `UB_Texture_RubberBrawlerShirt_Default` | `65e5c2b61797` |
+| `UB_Texture_RubberBrawlerPants_Default` | `8c2396e1f50a` |
+| `UB_Texture_VoidSorcererShirt_Default` | `f989b602d9c1` |
+| `UB_Texture_VoidSorcererPants_Default` | `f906fe9e20a9` |
+| Planche `T-017-textures.png` (aperçu source, sans entrée au manifeste, comme les autres aperçus) | `336d24ffe27b` |
+
+### 6.6 Fichiers à commiter (proposition pour la session coordinatrice)
+
+Commit proposé, après la décision d'AG-00 : `T-017 : reprise R1, gabarit des vêtements (18 zones du gabarit officiel) et description du manifeste`. Fichiers : `tools/images/ub_images.py`, les 4 textures, `assets/source/image/previews/T-017-textures.png`, `assets/manifest.json`, `docs/03-Suivi/rapports/T-017-manifest-ajouts.json`, `T-017-preuves.md`, `T-017-controle-AG-09.md`, ce rapport, et la fiche `T-017.md` après la décision d'AG-00. Dans `etat-projet.md` et `journal-decisions.md`, seulement les lignes de T-017 : ces fichiers contiennent aussi des changements d'autres tâches (T-011).
+
+Hors T-017, à ne pas mettre dans ce commit : `.gitignore` (AN-08), les rapports de T-011, `architecture-v1.md`.
+
+### 6.7 Points ouverts
+
+1. **CT-26 NON TESTÉ** : rendu des 4 textures sur un avatar R6 en Studio, par le propriétaire, pendant la même séance d'import que R1 de T-013 et de T-014. La description du manifeste le rappelle.
+2. **AN-07 (information)** : les étoiles de `VoidSorcererShirt` sont tirées au hasard pour chaque face. Le membre gauche reprend le dessin du membre droit, mais pas exactement en miroir. Au propriétaire s'il veut un miroir exact (reprise par AG-14).
+3. **AN-08** : la modification de `.gitignore` (`.claude/worktrees/`) ne concerne pas T-017. Elle vient probablement de la session coordinatrice (copies de travail isolées des agents) et se commite à part, sur décision d'AG-00.
+4. **Fins de ligne du fichier d'ajouts** : le script l'écrit avec `Path.write_text` sans `newline="\n"`, donc en CRLF sous Windows. Git ramène le fichier en LF (`.gitattributes`, `eol=lf`) et affiche l'avertissement « CRLF will be replaced by LF ». Aucun effet sur le contenu commité. Correction possible par AG-14 (`newline="\n"`), hors correctif d'intégration, non faite.
+5. **Pillow** : `Image.getdata`, utilisé par `--check` (l. 1266 et 1270), est déprécié et sera retiré de Pillow 14 (annoncé pour le 15/10/2027, après l'échéance). Adaptation par AG-14 (`get_flattened_data`) à prévoir si Pillow est mis à jour. Non bloquant.
+6. **Information (AG-09 §5.2)** : si le projet passait un jour à R15, les détails du bas des membres dépasseraient la ligne pointillée du gabarit et seraient à reprendre.
+
+Proposition à AG-00, après le contrôle AG-09 du 22/12/2026 : **intégré, prêt pour validation** pour le volet « gabarit des vêtements » de R1. La levée du volet et le statut de T-017 relèvent d'AG-00.

@@ -13,3 +13,6 @@ __pycache__/
 
 # Sauvegardes automatiques de Blender (T-013, AN-01)
 *.blend1
+
+# Copies de travail isolées des agents (git worktree), propres à chaque machine
+.claude/worktrees/

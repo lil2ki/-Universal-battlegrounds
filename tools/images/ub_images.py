@@ -850,11 +850,27 @@ ILLUSTRATIONS = {
 # --------------------------------------------------------------------------- textures de vêtements R6 (585 x 559)
 
 TW, TH = 585, 559
-# Gabarit Roblox classique (positions des faces, px). Approximation documentée : à vérifier dans Studio.
+# Gabarit Roblox classique (positions des faces, px) ; torse et membres vérifiés sur le gabarit officiel (voir ci-dessous).
 TORSO = {"front": (231, 74, 128, 128), "back": (427, 74, 128, 128), "right": (165, 74, 64, 128),
          "left": (361, 74, 64, 128), "top": (231, 8, 128, 64), "bottom": (231, 204, 128, 64)}
-LIMB_FRONT_R = (217, 355, 64, 128)  # bras droit / jambe droite (face avant)
-LIMB_FRONT_L = (308, 355, 64, 128)  # bras gauche / jambe gauche (face avant)
+# Source des positions : gabarit officiel « Classic-Clothing-Templates.zip » (Template-Shirts-R15.png et
+# Template-Pants-R15.png, 585 x 559), page https://create.roblox.com/docs/art/classic-clothing (relevé le 22/12/2026).
+# La page donne les tailles (128x128 avant/arrière, 64x128 côtés, 128x64 haut/bas du torse, 64x64 dessus/dessous
+# des membres) ; les positions viennent de l'image du gabarit. Le même gabarit sert aux bras et aux jambes.
+# Membre droit : ligne y = 355, faces côte à côte L, B, R, F ; dessus (U) et dessous (D) à la verticale de F.
+LIMB_RIGHT_FACES = {"L": (19, 355, 64, 128), "B": (85, 355, 64, 128), "R": (151, 355, 64, 128),
+                    "F": (217, 355, 64, 128)}
+LIMB_RIGHT_CAPS = {"U": (217, 289, 64, 64), "D": (217, 485, 64, 64)}
+# Membre gauche : ligne y = 355, faces F, L, B, R ; dessus et dessous à la verticale de F.
+LIMB_LEFT_FACES = {"F": (308, 355, 64, 128), "L": (374, 355, 64, 128), "B": (440, 355, 64, 128),
+                   "R": (506, 355, 64, 128)}
+LIMB_LEFT_CAPS = {"U": (308, 289, 64, 64), "D": (308, 485, 64, 64)}
+LIMB_FRONT_R = LIMB_RIGHT_FACES["F"]  # bras droit / jambe droite (face avant)
+LIMB_FRONT_L = LIMB_LEFT_FACES["F"]  # bras gauche / jambe gauche (face avant)
+LIMB_SIDES = list(LIMB_RIGHT_FACES.values()) + list(LIMB_LEFT_FACES.values())  # 8 faces latérales
+LIMB_CAPS = list(LIMB_RIGHT_CAPS.values()) + list(LIMB_LEFT_CAPS.values())  # 4 dessus / dessous
+# Zones à contourner dans la planche d'aperçu : torse puis membres.
+ZONES_GABARIT = list(TORSO.values()) + LIMB_SIDES + LIMB_CAPS
 
 
 def tex_canvas():
@@ -865,11 +881,6 @@ def fill_rect(im, rect, col):
     d = ImageDraw.Draw(im)
     x, y, w, h = rect
     d.rectangle([x, y, x + w - 1, y + h - 1], fill=col)
-
-
-def limb_faces(x0, y0):
-    """Quatre faces latérales d'un membre (64 x 128) à partir de x0 ; renvoie les rectangles."""
-    return [(x0 + 64 * i, y0, 64, 128) for i in range(4)]
 
 
 def add_noise(im, rnd, amount=6):
@@ -899,21 +910,14 @@ def tex_rb_shirt():
         x, y, w, h = rect
         d.rectangle([x, y, x + w - 1, y + 20], fill=SKIN)
         d.rectangle([x, y + h - 14, x + w - 1, y + h - 8], fill=ORANGE)
-    # bras nus avec bandages aux poings (bas de bras)
-    for rect in limb_faces(19, 355) + limb_faces(19, 289)[:0]:
-        pass
-    for rect in (LIMB_FRONT_R, LIMB_FRONT_L):
-        x, y, w, h = rect
+    # bras nus avec bandages aux poings (bas de bras), 8 faces latérales identiques : bras gauche = bras droit
+    for x, y, w, h in LIMB_SIDES:
         d.rectangle([x, y, x + w - 1, y + h - 1], fill=SKIN)
         for k in range(5):
             yy = y + h - 44 + k * 9
             d.rectangle([x, yy, x + w - 1, yy + 6], fill=CREAM)
-    for rect in limb_faces(19, 355):  # faces latérales du bras gauche / droit (approximation)
-        x, y, w, h = rect
-        if (x, y) not in ((LIMB_FRONT_R[0], LIMB_FRONT_R[1]), (LIMB_FRONT_L[0], LIMB_FRONT_L[1])):
-            d.rectangle([x, y, x + w - 1, y + h - 1], fill=SKIN)
-            for k in range(5):
-                d.rectangle([x, y + h - 44 + k * 9, x + w - 1, y + h - 38 + k * 9], fill=CREAM)
+    for rect in LIMB_CAPS:  # dessus (épaule) et dessous (poing) : peau
+        fill_rect(im, rect, SKIN)
     add_noise(im, rnd, 4)
     return im
 
@@ -927,7 +931,9 @@ def tex_rb_pants():
     x, y, w, h = TORSO["front"]
     d.rectangle([x, y, x + w - 1, y + 10], fill=NAVY_D)  # ceinture
     d.rectangle([x + w // 2 - 6, y, x + w // 2 + 5, y + 10], fill=ORANGE)
-    for rect in limb_faces(19, 355) + [LIMB_FRONT_R, LIMB_FRONT_L]:
+    for rect in LIMB_CAPS:
+        fill_rect(im, rect, KHAKI)
+    for rect in LIMB_SIDES:
         fx, fy, fw, fh = rect
         d.rectangle([fx, fy, fx + fw - 1, fy + fh - 1], fill=KHAKI)
         # poche cargo
@@ -944,7 +950,9 @@ def tex_vs_shirt():
     d = ImageDraw.Draw(im)
     for key in ("front", "back", "right", "left", "top", "bottom"):
         fill_rect(im, TORSO[key], ANTH)
-    for rect in limb_faces(19, 355) + [LIMB_FRONT_R, LIMB_FRONT_L]:
+    for rect in LIMB_CAPS:
+        fill_rect(im, rect, ANTH)
+    for rect in LIMB_SIDES:
         fx, fy, fw, fh = rect
         d.rectangle([fx, fy, fx + fw - 1, fy + fh - 1], fill=ANTH)
         d.rectangle([fx, fy + fh - 28, fx + fw - 1, fy + fh - 1], fill=(240, 240, 245, 255))  # gants blancs
@@ -958,7 +966,7 @@ def tex_vs_shirt():
             sx, sy = rnd.randint(x + 6, x + w - 7), rnd.randint(y + 6, y + h - 14)
             sp = star_pts((sx, sy), rnd.choice((3, 4, 5)), 1.4, 4)
             d.polygon(sp, fill=CYAN)
-    for rect in (LIMB_FRONT_R, LIMB_FRONT_L):
+    for rect in LIMB_SIDES:
         fx, fy, fw, fh = rect
         for _ in range(4):
             sx, sy = rnd.randint(fx + 6, fx + fw - 7), rnd.randint(fy + 6, fy + fh - 40)
@@ -975,7 +983,9 @@ def tex_vs_pants():
         fill_rect(im, TORSO[key], ANTH)
     x, y, w, h = TORSO["front"]
     d.rectangle([x, y, x + w - 1, y + 8], fill=ANTH_D)
-    for rect in limb_faces(19, 355) + [LIMB_FRONT_R, LIMB_FRONT_L]:
+    for rect in LIMB_CAPS:
+        fill_rect(im, rect, ANTH)
+    for rect in LIMB_SIDES:
         fx, fy, fw, fh = rect
         d.rectangle([fx, fy, fx + fw - 1, fy + fh - 1], fill=ANTH)
         d.rectangle([fx, fy + fh - 10, fx + fw - 1, fy + fh - 1], fill=ANTH_D)
@@ -1140,6 +1150,13 @@ def previews():
     for i, tid in enumerate(TEXTURES):
         img = Image.open(OUT_TEXTURE / f"{tid}.png").convert("RGBA").resize((292, 279), Image.LANCZOS)
         ts.alpha_composite(img, (10 + (i % 2) * 302, 10 + (i // 2) * 289))
+    dc = ImageDraw.Draw(ts)  # contour des zones du gabarit (rouge = torse, jaune = membres), échelle 1/2
+    for i in range(len(TEXTURES)):
+        ox, oy = 10 + (i % 2) * 302, 10 + (i // 2) * 289
+        for j, (x, y, w, h) in enumerate(ZONES_GABARIT):
+            col = (255, 60, 60, 255) if j < len(TORSO) else (255, 220, 0, 255)
+            dc.rectangle([ox + x * 292 // 585, oy + y * 279 // 559,
+                          ox + (x + w) * 292 // 585 - 1, oy + (y + h) * 279 // 559 - 1], outline=col)
     ts.save(OUT_PREVIEW / "T-017-textures.png")
 
 
@@ -1211,7 +1228,7 @@ def build_manifest(produced):
         if aid in ABILITIES:
             desc = "icone de capacite en couleur, fond integre, contenu dans le cercle inscrit a 85 %"
         elif aid.startswith("UB_Texture_"):
-            desc = "texture de vetement R6, gabarit 585x559 (positions des faces a verifier dans Studio)"
+            desc = "texture de vetement R6, gabarit 585x559 (positions des faces confirmees sur le gabarit officiel Roblox ; rendu en jeu a verifier dans Studio)"
         else:
             desc = DESC[aid]
         entries.append(entry(aid, path, None, desc, "exporte", ph))

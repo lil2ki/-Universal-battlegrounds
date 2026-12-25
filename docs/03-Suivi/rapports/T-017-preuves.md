@@ -80,3 +80,40 @@ Concepts : `UB_Image_ConceptRubberBrawler_Main`, `UB_Image_ConceptVoidSorcerer_M
 ## 7. Remise
 
 À AG-08 (conformité visuelle à `assets-ui.md`), à AG-15 (fusion des ajouts dans `assets/manifest.json`, mise à jour de `Assets.luau`, contrôle), puis à AG-09 pour contrôle. Statut final : décision d'AG-00.
+
+## 8. Reprise du 22/12/2026 : réserve R1, gabarit des vêtements (AG-14)
+
+**Source des positions.** Page officielle https://create.roblox.com/docs/art/classic-clothing (relevé le 22/12/2026). Le texte de la page ne donne que les tailles (128x128 avant/arrière, 64x128 côtés, 128x64 haut/bas du torse, 64x64 dessus/dessous des membres). Les positions ont été mesurées, pixel par pixel, sur les images du gabarit officiel `Classic-Clothing-Templates.zip` (https://prod.docsiteassets.roblox.com/assets/accessories/classic-clothing/Classic-Clothing-Templates.zip : `Template-Shirts-R15.png` et `Template-Pants-R15.png`, 585 x 559, positions identiques dans les deux). Les images sont lues, non versionnées ; aucun service génératif.
+
+**Positions confirmées (x, y, largeur, hauteur).**
+
+| Zone | Position | Écart avec le script |
+|---|---|---|
+| Torse : haut, droite, avant, gauche, arrière, bas | (231,8,128,64), (165,74,64,128), (231,74,128,128), (361,74,64,128), (427,74,128,128), (231,204,128,64) | Aucun |
+| Membre droit, faces latérales L, B, R, F | (19,355), (85,355), (151,355), (217,355), 64x128 | Oui : l'ancien script plaçait les faces au pas de 64 (19, 83, 147, 211) ; le pas réel est de 66 (2 px d'écart entre faces). La face à 211 empiétait sur F (217) |
+| Membre droit, dessus U et dessous D | (217,289,64,64) et (217,485,64,64) | Absents jusqu'ici |
+| Membre gauche, faces F, L, B, R | (308,355), (374,355), (440,355), (506,355), 64x128 | F juste ; L, B, R absentes |
+| Membre gauche, dessus U et dessous D | (308,289,64,64) et (308,485,64,64) | Absents jusqu'ici |
+
+Le dessous D est à y = 485 (355 + 128 + 2), non 483. Le même gabarit sert aux bras et aux jambes. Le gabarit dit R15 ; l'image est aussi celle des vêtements classiques R6 (585 x 559), c'est la seule fournie par la page.
+
+**Constantes dans le script.** `LIMB_RIGHT_FACES`, `LIMB_RIGHT_CAPS`, `LIMB_LEFT_FACES`, `LIMB_LEFT_CAPS`, `LIMB_SIDES`, `LIMB_CAPS`, `ZONES_GABARIT`, avec la source en commentaire. Le membre gauche reçoit le même dessin que le droit (symétrique).
+
+**Couverture alpha par zone (part de pixels opaques), script en lecture seule, positions du gabarit officiel.** Identique pour les 4 textures.
+
+| Zone | Avant | Après |
+|---|---|---|
+| Torse (6 faces) | 100 % | 100 % |
+| Membre droit L, B, R, F | 100 % | 100 % |
+| Membre gauche F | 100 % | 100 % |
+| Membre gauche L, B, R | 0 % | 100 % |
+| Dessus et dessous, droit et gauche (4 zones) | 0 % | 100 % |
+
+**Vérifications.**
+- Dimensions 585 x 559, mode RGBA : les 4 fichiers.
+- Régénération identique : deux exécutions des 4 textures et de la planche donnent les mêmes empreintes SHA-256 (préfixes 65e5c2b6, 8c2396e1, f989b602, f906fe9e ; planche 336d24ff).
+- `python tools/images/ub_images.py --check` : 65 fichiers, 0 en échec.
+- `bash tools/check/run.sh` : « toutes les vérifications passent ».
+- Planche `assets/source/image/previews/T-017-textures.png` régénérée avec contour des zones (rouge : torse ; jaune : membres).
+
+**Points pour AG-15.** La description du manifeste des 4 textures contient « positions des faces a verifier dans Studio » (script, fonction `build_manifest`) : elle peut devenir « positions confirmées sur le gabarit officiel Roblox ». Le script n'a pas été modifié sur ce point. Le rendu en jeu (Studio) reste NON TESTÉ.

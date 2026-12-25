@@ -207,3 +207,159 @@ Copie : `git archive HEAD` (commit `beb1994`) dans le dossier temporaire de sess
 `bash tools/check/run.sh` n'a pas été relancé par AG-10 : d'après le coordinateur, il sort avec le code 0 au commit `beb1994`.
 
 **NON TESTÉ** (Studio ou serveur réel requis) : S-03 (téléportation par le client), S-04 (`GetNetworkOwner`, ancrage pendant la cérémonie), S-07 (nombre de `CharacterAdded` après un KO, écriture de `Health` sur un Humanoid mort, rendement de `LoadCharacter`), S-09 (sol touché par la sonde), S-10 (`JSONEncode` d'une table indexée par `UserId`), contournement de RG-PVP-15 (AN-04), et toutes les mesures en jeu d'ENF-PERF (SM-1, SM-3 et SM-4, par AG-12).
+
+## Revue ciblée du 22/12/2026 (lots 1 et 2)
+
+| Champ | Valeur |
+|---|---|
+| Version revue | branche `dev`, commit `d97cf4b` (arbre propre pour `src/` et `tests/`) |
+| Périmètre | Points 1 à 7 de la consigne AG-00 du 20/12/2026 (S-01 à S-05, S-07, S-08, AN-06) ; contrats 1 à 3 de `Pin` (décision AG-00 du 22/12/2026, N-03 et N-04 de la revue de T-010) ; point ouvert 1 du §7.7 des preuves (signal `arena_bounds`). Lus : `Match/Executor`, `Survey`, `Respawn`, `MatchFlow`, `Registry`, `Matchmaker`, `Layout`, `Round`, `Rewards`, `CombatLink`, `MatchService`, `Config/Pvp`, `Config/Security`, `Fighters/Pin`, `Fighters/PinCounter`, `FighterService` (`moveTo`, `setPinned`, `clearFor`), `Fighters/Runtime` (déplacements scriptés), `CombatService` (recul, `prepareCharacter`, `addPlayerCharacter`), `Combat/Signal`, `GreyMap` (murs, plafond, apparitions), `Lifecycle`, `Main.server` |
+| Méthode | Lecture du code, sondes et micro-banc sous Lune **dans une copie** (`git archive HEAD` dans le dossier temporaire de session, dossier `t011r2`). Rien n'a été exécuté ni modifié dans l'arbre de travail. Les constats d'AG-09 (recontrôle du 22/12/2026, RC-01 à RC-08) ne sont pas refaits ; ils sont cités quand ils recoupent les miens |
+| Limite | Aucun essai en jeu : tout ce qui touche l'API Roblox (ordre de `CharacterAdded`, rendement de `LoadCharacter`, réplication, propriété réseau, mémoire) reste NON TESTÉ |
+
+### A. État des points de la consigne
+
+| Point | État | Preuve dans le code | Résidu |
+|---|---|---|---|
+| S-01 | **Corrigé** | `Executor.call` (chaque primitive sous `pcall`), `Executor.run` (chaque commande sous `pcall`, `Release` mis de côté puis exécuté après la boucle), `ReturnToHub` et `Remove` détachent avant de renvoyer ; `Registry.stepAll` isole chaque pas (`error`) ; `Executor.stepAll` isole chaque exécution ; `MatchService` : `fighterCall` (pcall), `poll` (pcall par joueur et pour `matchmaker.step`), `handleQueueEvents` (pcall par évènement), `launch` rend l'arène si le match n'est pas créé. L'essai E2 du 20/12 n'est plus reproductible : l'erreur d'un match ne touche plus l'autre | **N-03** : un pas en erreur perd ses commandes et le match reste bloqué jusqu'au chien de garde (540 s, sonde P4). `spawnDue` n'est pas protégé joueur par joueur : `Respawn.due` marque les joueurs « en cours » **avant** le `LoadCharacter` de l'appelant (sonde P5), donc une erreur au milieu de la boucle laisse les suivants sans réapparition ; même remède que RC-08 (expiration de la demande) |
+| S-02 | **Corrigé** | `MatchFlow._cinematicHold` (attente comptée depuis la résolution requise, bornée à `CinematicHoldMax` = 4,5 s, sonde protégée) ; chien de garde en tête de `step`, avant toute autre logique ; `_forceEnd` : nul forcé, résultats, `ReturnToHub`, `Release`, `Done` dans le même pas. Pire cas normal 520,5 s < 540 s (marge 19,5 s). L'essai E1 du 20/12 se termine désormais | Aucun ; la borne haute de `MatchMaxDuration` n'est pas gardée par un test (RC-03 d'AG-09) |
+| S-03 | **Corrigé pour le cas décrit** (fuite hors du volume de l'arène, intrus sans match) | `Layout.inArena` et `arenaAt`, `Survey.bounds` (membre vivant seulement), `pollPlayer` (`ReturnToArena` puis `suspect`, `CatchArena` sans signal, `Evict` et `CatchHub` vers la place). La fuite à 500 studs ou dans le hub est rattrapée en ≤ 0,25 s | **N-04** (zones inatteignables à l'intérieur du volume toléré), **N-01** et **N-02** (signal), **N-07** (personnage incomplet). En jeu : NON TESTÉ (étape 6 b) |
+| S-04 | **Corrigé dans le code**, NON TESTÉ en jeu | Gel par `Pin.acquire` et `Pin.release` (motif `MatchFreeze`), appariés aux transitions de `setFrozen` ; aucune écriture d'`Anchored` dans `MatchService` (vérifié par `grep`, comme AG-09 R-04) ; `_finish` : `Combat false`, `ClearAbilities`, puis `Freeze` ; `Pin.apply(false)` rend la propriété réseau au joueur au désancrage final | Contrôles `GetNetworkOwner` et `Anchored` au scénario (§7.6 et R.6, étapes 5, 6 et 9) |
+| S-05 | **Corrigé** | `onPlayerRemoving` : `routeLeave` puis `detach` ; `Survey.memberFlow` (exige `isMember`) dans `pollPlayer`, `placeCharacter` et `onDied` ; les handlers `MatchClientReady` et `MvpSkip` passent par `matchOf`, qui renvoie `nil` après le détachement. Effet de bord utile : au retour du même `UserId`, `Registry.add` ne lève plus l'assertion « joueur déjà en match » | Aucun |
+| S-07 | **Corrigé dans le code**, NON TESTÉ en jeu | `Players.CharacterAutoLoads = false` (`Init`) ; un seul `LoadCharacter` dans `src/` (`spawnCharacter`, sous `pcall`, dans un `task.spawn`) ; mort lue avant `resetCombatant` dans `resetForRound` et `sendToHub` ; `Respawn` : une demande à la fois, mort en match = rien, mort hors match = `OutOfMatchDelay` (3 s, `[EQ-proposé]`) | **N-02**, **N-05**, **N-06** ; RC-08 d'AG-09 (demande sans échéance, recoupée par la sonde P5). Remarque : `task.spawn` exécute `LoadCharacter` tout de suite, jusqu'à sa première attente ; l'isolation tient au `pcall` et à l'ordre des commandes, pas au fil d'exécution. C'est suffisant, aucun changement demandé |
+| AN-06 et S-08 | **Corrigés** | `Survey.status` : éligible = vivant, hors match et `Neutral` (CdCF 10.9 E1) ; `Matchmaker.observe` : désinscription `not_ready` après plus de `ExitDelay` sans être vivant ; `_launch` : exclusion d'un inscrit non vivant, rien n'est réservé. L'essai E6 du 20/12 ne lance plus le match | Signalisation au joueur restant : RC-07 d'AG-09, non refait |
+
+### B. Contrats demandés par AG-00 le 22/12/2026
+
+| Contrat | État | Preuve et limites |
+|---|---|---|
+| 1. `Pin.refresh` après chaque placement d'un personnage figé | **Respecté** | Tout placement de `MatchService` passe par `pivot`, qui appelle `Pin.refresh(player)` après `PivotTo` si `frozen[player]` ; `placeCharacter` passe par `placeInArena`, puis rappelle `Pin.refresh` (redondant, sans gravité : A08 d'AG-09). `pushOut` ne concerne que des joueurs hors match, jamais figés. Les deux ordres possibles sont couverts : signaux différés (le gel précède le placement, et le placement réancre), signaux immédiats (le placement précède la commande `Freeze`, qui ancre la nouvelle racine). Limite : `refresh` ne protège pas contre un placement écrasé par le moteur (N-02) |
+| 2. Jamais de `FighterService.clearFor` depuis un abonné d'un signal de `CombatApi` | **Respecté** | Abonnés de `MatchService` : `CombatLink` (`KO` vers `routeKO`, `DamageDealt` vers `routeDamage`, purs, qui ne font que noter dans le match ou dans sa boîte de sortie) et l'abonné `DamageDealt` du Training (compteur seulement). `clearFor` n'apparaît que dans la primitive `clearAbilities`, appelée par `Executor` depuis le pas `Heartbeat` ou depuis le handler `MvpSkip`, dont les commandes ne sont que des `Results`. Nouveauté à encadrer : `MatchService` **émet** désormais un signal de `CombatApi` (`Suspicion`) depuis la boucle de relevé (N-08) |
+| 3. Clé `Player` partout | **Respecté** | `setFrozen`, `pivot` et `placeCharacter` reçoivent un `Player` (`playerById` ou `Players`) ; `FighterService` utilise aussi le `Player` pour un joueur. Un seul compteur par joueur : T-011 ne dépend pas de la normalisation N-04 de T-010 |
+
+### C. Avis sur le signal `CombatApi.Suspicion` (catégorie `Teleport`, motif `arena_bounds`, `BoundsMargin` = 6 studs)
+
+Géométrie de la carte grise (`GreyMap.buildArena`) : face intérieure des murs à `size/2`, murs de 4 studs, hauts de 80 studs jusqu'au plafond, plafond fermé de 4 studs. Les murs invisibles ne changent que `Transparency` et `CastShadow` : ils restent visibles des rayons (`CanQuery` par défaut). Le seuil tombe donc 2 studs au-delà de la face extérieure (`size/2 + 6`) et 2 studs au-dessus du plafond (86). La racine d'un joueur honnête ne dépasse pas environ `size/2 − 1` à l'horizontale, ni environ 77 studs en hauteur.
+
+| Cas cité | Faux positif ? | Raison |
+|---|---|---|
+| Latence de 300 ms | Non, à elle seule | Le serveur voit, en retard, des positions que le client a réellement occupées. Le carré de l'arène est convexe : une interpolation entre deux points intérieurs reste à l'intérieur |
+| Recul (knockback) | Non | `CombatService` sonde la trajectoire par `Spherecast` (rayon 1,5) contre la géométrie statique, murs invisibles compris ; la correction serveur ramène au point attendu, qui est dans l'arène |
+| Poing Fronde | Non | La ligne s'arrête au premier obstacle ; le recul de la touche suit la règle précédente |
+| Grappin, jeu honnête | Non | Cible tirée à 2,5 studs devant le lanceur, donc au plus vers `size/2 + 1,5` |
+| Grappin, lanceur au client modifié | **Oui, contre la victime** | Tant que T-010 N-01 est ouvert, la victime honnête peut être tirée hors du mur, puis replacée et signalée. Avec un recharge de 13 s, cela fait 40 points tous les 13 s, soit environ +27 par cycle, et environ 100 points en 4 cycles dès que la fiche ADM comptera les points : un tricheur pourrait faire expulser son adversaire |
+| Poing Colosse, jeu honnête (T-010 N-01 ouvert) | Non, de justesse | Victime posée à 6 studs devant le lanceur, soit jusqu'à `size/2 + 5` (sonde P2) : 1 stud sous le seuil. Elle tombe ensuite et elle est rattrapée sous le sol **sans** signal (`CatchArena`). **Il ne faut pas descendre `BoundsMargin` sous 6 tant que T-010 N-01 est ouvert** (cela précise la borne basse de RC-03) |
+| Ressort Météore, Pas du Néant, Orbe, dash | Non | Sondes d'obstacle avec la demi-largeur du corps ou `WallMargin` ; le dash est arrêté par les murs côté client |
+
+Sources résiduelles, toutes NON TESTÉES : la répétition du signal (N-01), le placement d'une réapparition en match (N-02), une éjection physique à très grande vitesse à travers un mur de 4 studs (rare), et tout changement de géométrie (les meshes d'AG-13 qui remplaceront `GreyMap` : il faudra revérifier la fermeture du volume et la marge).
+
+**Avis** : le signal est utilisable **dès maintenant comme ligne de journal**. Avant que la fiche ADM ne le convertisse en points, trois conditions : N-01 (un signal par excursion), N-02 (aucun signal après une réapparition) et T-010 N-01 corrigé. En complément, le contrat d'exemption des déplacements scriptés, déjà demandé à la revue de T-010 (S-01 et S-02), doit couvrir aussi ce signal. Sur la catégorie : FON-ADM-002 définit `Teleport` comme « plus de 30 studs en une frame », ce que le contrôle des limites ne mesure pas. Garder `Teleport` (40 points) est défendable si le signal n'est émis que pour un écart au dernier point valide d'au moins `Security.TeleportDistance` (30 studs) ; en dessous, le joueur est replacé sans points. Créer une nouvelle catégorie modifierait le tableau `[EQ]` de FON-ADM-002 : la décision reviendrait alors au propriétaire. La confirmation de l'usage du contrat reste à AG-03.
+
+### D. Nouveaux constats
+
+| Gravité | Nombre | Constats |
+|---|---|---|
+| CRITIQUE | 0 | aucun |
+| MAJEUR | 0 | aucun |
+| MINEUR | 7 | N-01 à N-07 (N-01 et N-02 bloquants avant le branchement de la fiche ADM ; N-04 bloquant avant l'attribution des gains) |
+| OBSERVATION | 1 | N-08 |
+
+#### N-01 — MINEUR (bloquant avant le branchement de la fiche ADM) — Signal `arena_bounds` sans mémoire : un signal par relevé
+
+- **Constat** : `Survey.bounds` est sans état, et `pollPlayer` appelle `suspect` à **chaque** relevé où le membre est hors limites. Si le replacement ne « prend » pas tout de suite, le signal se répète toutes les 0,25 s. C'est le cas d'un tricheur qui force sa position, mais peut-être aussi d'un joueur honnête : retour élastique d'un `PivotTo` serveur sur une racine possédée par un client à 300 ms de latence (hypothèse, NON TESTÉ), ou réapparition mal placée (N-02). Chaque signal écrit aussi une ligne `warn` : 4 lignes par seconde et par tricheur.
+- **Sonde P3 (Lune, copie)** : 4 relevés hors limites en 1 s donnent 4 signaux, soit 160 points (seuil d'expulsion : 100). Deux signaux à 0,25 s d'intervalle donnent un score de 79,75, au-dessus des 50 points de RG-ADM-05.
+- **Correctif proposé (AG-04, `MatchService` ou `Survey`)** : mémoriser par joueur si le relevé précédent était dans les limites, et n'émettre qu'à la **transition dedans → dehors**. Le replacement reste fait à chaque relevé. Les entrées sont oubliées au départ du joueur. La même règle neutralise N-02 : après une réapparition, le « dernier état » est inconnu, donc le joueur est replacé sans signal. Test Lune : 4 relevés dehors donnent 1 seul signal ; dedans, dehors, dedans, dehors donnent 2 signaux.
+
+#### N-02 — MINEUR (NON TESTÉ, Studio) — Réapparition en match : placement possiblement écrasé par le point d'apparition du hub
+
+- **Constat** : `_startRound` émet `ResetRound` (qui appelle `LoadCharacter` pour un mort), puis `Freeze`. `Workspace.SignalBehavior` n'est pas fixé par le projet. En mode immédiat, `CharacterAdded` est traité pendant `LoadCharacter`, et donc avant que le moteur ne pose le personnage sur un `SpawnLocation` du hub (comportement connu de Roblox, à confirmer). `placeCharacter` place alors le personnage dans l'arène, puis le moteur le replace au hub ; `Freeze` l'ancre sur place ; `respawner:done` est déjà appelé. Au relevé suivant, le membre est vivant et hors limites : il est replacé, **et signalé à tort** (40 points), après un passage visible de 0,25 s dans le hub. En mode différé, le placement a lieu après la pose par le moteur, et le défaut ne se produit pas.
+- **Correctif proposé** : dans `placeCharacter`, attendre que le personnage soit dans `Workspace` (`AncestryChanged`, borné par `CharacterPartWait`), puis placer, ou repousser le placement avec `task.defer`. N-01 neutralise le faux signal.
+- **Studio (étape 6 c)** : relever `workspace.SignalBehavior` ; attendu : aucune ligne `[Match] suspicion` après la réapparition de J2, et J2 directement sur son point d'équipe.
+
+#### N-03 — MINEUR — Un pas en erreur pendant `_finish` immobilise l'arène jusqu'au chien de garde (540 s)
+
+- **Constat** : `_finish` pose `ended = true` avant le calcul des gains. Si la suite lève une erreur, `Registry.stepAll` rend une liste de commandes vide : `Combat false`, `ClearAbilities` et `Freeze` sont perdus. Aux pas suivants, `_finish` sort tout de suite (`ended`), et seul le chien de garde termine le match. Pendant ce temps, les joueurs restent dans l'arène, sans combat, avec `UB_MatchId` posé, donc « Reset » désactivé. AG-04 l'a noté comme résidu au §7.7 point 3 ; voici la mesure.
+- **Sonde P4 (Lune, copie, panne simulée dans `Rewards.compute`)** : première erreur à 10,1 s, 1 seul pas en erreur, `Release` à **540,0 s**. L'arène et les deux joueurs restent bloqués environ 530 s.
+- **Correctif proposé** : quand le pas d'un match lève une erreur, `Registry.stepAll` marque le match (par exemple `faulted = true`). Au pas suivant, `MatchFlow.step` passe directement par `_forceEnd`, qui fonctionne déjà quand `ended` est vrai (sans `summary`, il fait `ReturnToHub`, `Release` et `Done`). Test Lune : la sonde P4 doit donner `Release` au pas qui suit l'erreur. Aucune source d'erreur n'est connue aujourd'hui dans la logique pure : ce correctif est à faire avec le lot 3.
+
+#### N-04 — MINEUR pour T-011 (résidu de S-03 ; bloquant avant l'attribution des gains) — Zones inatteignables dans le volume toléré
+
+- **Constat** : le gain de S-03 (un coup donné, puis se cacher jusqu'au chrono et gagner aux PV) reste possible **à l'intérieur** du volume accepté par `Layout.inArena`, pour un client modifié qui vole ou traverse les murs, ce que font les scripts de vol et de passe-muraille courants.
+- **Sonde P1 (Lune, copie)** : aucune action pour un membre vivant dans ces positions :
+  - sous le sol plein de l'arène, à y = −6, −20 et −39 (le rattrapage ne commence qu'à −40, `CatchDepth`) ;
+  - au centre d'une couverture pleine de 40 × 24 × 40 du Carrefour (A4 est ouverte au Duel en débordement) ;
+  - dans le mur invisible (`size/2 + 2`) et derrière lui (`size/2 + 5,5`) ;
+  - dans la dalle du plafond (y = 82) ;
+  - en vol à y = 60.
+
+  Le vol au-dessus du sol relève de l'anti-mouvement (FON-ADM-002, T-005 S-09), pas des limites. En revanche, le dessous du sol et l'intérieur des couvertures relèvent de la géométrie de T-011.
+- **Correctif proposé (AG-04, `Layout.inArena`, aucune valeur du CdCF changée)** :
+  1. Sous un sol d'arène plein, aucun joueur honnête ne peut se trouver. Déclencher `CatchArena` (sans signal) dès `dy < −(FloorThickness + BoundsMargin)`, soit −10, au lieu de −40.
+  2. Une racine à l'intérieur d'une couverture, réduite de `HurtboxBodyRadius`, donne aussi `CatchArena` sans signal.
+  3. Garder la marge horizontale à 6 tant que T-010 N-01 est ouvert (voir le §C), puis la revoir après mesure en Studio.
+
+  Tests Lune : y = −20 dans le carré donne `CatchArena` ; le centre d'une couverture donne `CatchArena`.
+- **Condition** : à reporter à la fiche ADM (détection du vol) avant toute attribution de gains (vague B), comme S-06.
+
+#### N-05 — MINEUR (impact total si déclenché) — `CharacterAutoLoads = false` fait de `MatchService` un point de panne unique du serveur
+
+- **Constat** : la ligne est la première de `MatchService.Init`. Si la suite d'`Init` lève une erreur (`GreyMap.build`, `Layout`, `Matchmaker.new`), `Lifecycle` isole la panne et `Start` n'est jamais lancé. De même, une erreur de `Start` avant `Players.PlayerAdded:Connect` (par exemple dans `CombatLink.connect`) empêche le branchement. Dans les deux cas, **aucun joueur ne reçoit de personnage** et le serveur est injouable. Avant le lot 2, la même panne ne cassait que les matchs.
+- **Correctif proposé** : poser `CharacterAutoLoads = false` dans `Start`, juste avant le branchement de `PlayerAdded`. Un joueur déjà arrivé avec un personnage chargé automatiquement est déjà pris en charge par la boucle de `Start`. Autre solution : remettre `CharacterAutoLoads = true` si `Init` ou `Start` échoue. Une garde statique dans `MatchServiceContracts` suffit.
+
+#### N-06 — MINEUR (NON TESTÉ, mémoire) — Connexion `Humanoid.Died` jamais déconnectée
+
+- **Constat** : `placeCharacter` branche `humanoid.Died` à chaque personnage, avec une fermeture qui garde `player` et `character`, et ne la déconnecte jamais. Si l'ancien personnage n'est pas détruit à la réapparition (cela dépend de `Workspace.PlayerCharacterDestroyBehavior`, que le projet ne fixe pas), la connexion maintient en mémoire chaque personnage remplacé. Depuis S-07, `MatchService` provoque une réapparition à chaque round perdu par KO et à chaque mort au hub. Estimation : au plus 3 matchs × 5 KO, pour environ 40 matchs par heure, soit de l'ordre de 600 réapparitions par heure et par instance, plus les morts au hub. La taille d'un personnage n'est pas mesurée (quelques dizaines de Ko estimés). `CombatService`, lui, déconnecte ses connexions à chaque nouveau personnage (`track`, `disconnect`).
+- **Correctif proposé** : garder la connexion par joueur, la déconnecter au `CharacterAdded` suivant et au départ du joueur ; ou bien le propriétaire règle `PlayerCharacterDestroyBehavior = Enabled` dans la place.
+- **Studio** : compteur d'instances de la console développeur avant et après 50 réapparitions au hub (Échap > Reset).
+
+#### N-07 — MINEUR (NON TESTÉ, exploit à vérifier) — Personnage incomplet : exempté du contrôle des limites, PV conservés
+
+- **Constat** : si la racine ou l'Humanoid manque côté serveur, `pollPlayer` sort avant le contrôle des limites, alors que la sonde `hp` lit `humanoid.Health` sans vérifier la racine. Si un client modifié peut faire disparaître côté serveur la `HumanoidRootPart` de son propre personnage (réplication d'une suppression par le propriétaire réseau : à vérifier), il devient inatteignable et garde ses PV, avec le même gain que S-03. Au round suivant, `isDead` le fait réapparaître, mais le round en cours est gagné au chrono.
+- **Correctif proposé** : la sonde `hp` renvoie 0 pour un membre dont le personnage est incomplet. Le chemin de triche devient alors une défaite. Une seule ligne dans `probeFor`.
+- **Studio** : console client `game.Players.LocalPlayer.Character.HumanoidRootPart:Destroy()`, puis console serveur `print(game.Players.<J1>.Character:FindFirstChild("HumanoidRootPart"))`.
+
+#### N-08 — OBSERVATION — Signaux synchrones émis depuis la boucle de relevé
+
+`Combat/Signal.Fire` appelle chaque abonné sous `pcall`, de façon synchrone, et un `pcall` peut céder la main en Luau. Un futur abonné de `Suspicion` qui attend (écriture en DataStore, journal HTTP) suspendrait le relevé de tous les joueurs (disques, limites, réapparitions programmées). À inscrire au contrat de `CombatApi` (AG-03), avec le contrat 2 : un abonné ne cède jamais la main ; il délègue avec `task.spawn`.
+
+Autres remarques, sans numéro :
+
+- **Hors T-011 (T-009)** : la correction différée du recul (`task.delay`, puis `PivotTo` vers le point attendu) peut déplacer un joueur déjà posé sur le podium, en cas de forfait pendant un recul. L'effet est seulement visuel.
+- **Comportement changé par S-07, hors sécurité (AG-02, AG-08)** : le perdant du dernier round reste mort pendant la cérémonie et l'écran de fin (environ 20 s). Un membre mort pendant la préparation (mort volontaire seulement) reste mort tout le round.
+
+### E. Performance (D-03 : 20 joueurs par instance `[HYP]` ; 3 arènes Duel)
+
+| Poste | Méthode | Résultat | Seuil | Verdict |
+|---|---|---|---|---|
+| Relevé, partie pure (`memberFlow`, `status`, `bounds`, disques, `observe`, contexte, `due`, `step`) | **Mesuré** sous Lune (copie, 3 passes, `AG10r2_bench.luau`) | 20 joueurs dont 6 en match : 42 à 66 µs par relevé (2,1 à 3,3 µs par joueur ; référence du 20/12 : 2,3 µs). 100 joueurs : 234 à 290 µs | — | OK : le surcoût des lots 1 et 2 est de l'ordre de 1 µs par joueur au plus |
+| Relevé, appels d'API Roblox | Estimé | Aucun nouvel appel par joueur dans le cas nominal ; `spawnDue` n'appelle l'API que pour les joueurs dont l'échéance est atteinte. Toujours 0,1 à 0,3 ms par relevé, soit ≤ 1,2 ms/s | ENF-PERF-004 : ≥ 50 Hz | OK, NON MESURÉ en jeu |
+| Pas des matchs (`Executor.stepAll`, avec le chien de garde et les sondes recréées par match) | **Mesuré** | 3 matchs en combat : 7,3 à 11,4 µs par pas ; 10 matchs : 24 à 28 µs. Le chien de garde coûte une comparaison par match et par pas ; les `pcall` ajoutés coûtent 1 par match, plus 1 par commande et par primitive, et les commandes ne partent qu'aux changements de phase | 20 ms par pas | OK (< 0,1 % ; < 0,3 % avec les sondes d'API estimées) |
+| Signal de suspicion | Lecture | Émis seulement hors limites, sans abonné aujourd'hui ; aujourd'hui 4 lignes de journal par seconde et par tricheur (N-01) | — | OK après N-01 |
+| Réapparitions | Estimé | Au plus 1 `LoadCharacter` par joueur toutes les 3 s (`OutOfMatchDelay`, contre 5 s par défaut chez Roblox), soit ≤ 6,7 par seconde pour 20 joueurs qui se tuent exprès au hub. Coût réseau de la réplication des personnages NON MESURÉ | ENF-PERF-006 : ≤ 60 Ko/s `[HYP]` | À mesurer en SM-4 (AG-12) |
+| Mémoire | Lecture | `Respawn` (`forget`), présences du `Matchmaker` (`alive`, `downSince`), `frozen` et compteur de `Pin` : purgés au départ du joueur. Seul risque : N-06 | — | OK sous réserve de N-06 |
+
+### F. Essais exécutés (copie temporaire, 22/12/2026)
+
+| Commande (dans la copie `t011r2`) | Résultat |
+|---|---|
+| `lune run tests/run.luau` | 508 réussis, 0 échec (identique au rejeu d'AG-09) |
+| `lune run tests/AG10r2_probes.luau` | P1 : zones tolérées (N-04). P2 : Poing Colosse à `size/2 + 5`, sans signal, puis rattrapé sans signal (§C). P3 : 4 signaux par seconde, deux signaux = 79,75 points (N-01). P4 : panne dans `_finish` à 10,1 s, `Release` à 540 s (N-03). P5 : demande en cours sans échéance, et `due()` qui marque « en cours » avant l'appel (RC-08, S-01) |
+| `lune run tests/AG10r2_bench.luau` (3 passes) | Chiffres du §E |
+
+### G. Ajouts proposés au scénario Studio (en plus du §7.6 des preuves et du R.6 d'AG-09)
+
+- **6 b (N-01)** : depuis la barre de commande client, replacer J1 hors de l'arène à chaque image pendant 2 s. Avec le code actuel, attendu : environ 8 lignes de suspicion ; après N-01 : 1 seule.
+- **6 c (N-02)** : relever `workspace.SignalBehavior`. Attendu : aucune ligne `[Match] suspicion` après la réapparition de J2, et aucun passage de J2 par le hub.
+- **6 e (N-07)** : essai de suppression de la `HumanoidRootPart` par le client (§D, N-07).
+- **Mémoire (N-06)** : compteur d'instances avant et après 50 réapparitions ; relever `workspace.PlayerCharacterDestroyBehavior`.
+
+### H. Avis proposé
+
+- **Prêt pour validation** pour S-01, S-02, S-05, AN-06 et S-08, et pour les trois contrats de `Pin`. S-03, S-04 et S-07 sont corrigés dans le code et NON TESTÉS en jeu (scénario du propriétaire). Aucun nouveau constat critique ni majeur.
+- **Conditions** :
+  - avant que la fiche ADM ne compte les points d'`arena_bounds` : N-01, N-02 et T-010 N-01 ;
+  - avant l'attribution des gains (vague B) : N-04 (avec S-06).
+- **À joindre au lot 3** (correctifs courts, chacun avec son test) : N-03, N-05, N-06 et N-07 (après l'essai en Studio).
+- **Renvois** :
+  - AG-03 : confirmer l'usage du contrat `Suspicion` (§C) et la règle « un abonné ne cède jamais la main » (N-08) ;
+  - AG-00, ou le propriétaire si une nouvelle catégorie de points est créée : décider de la catégorie du signal.
