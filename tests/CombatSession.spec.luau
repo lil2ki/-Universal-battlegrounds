@@ -4,6 +4,7 @@
 -- Le monde est simulé : positions et orientations dans des tables, horloge manipulée par le test.
 local Combat = require("../src/shared/Config/Combat")
 local Dash = require("../src/shared/Config/Dash")
+local Fighter = require("../src/shared/Combat/Fighter")
 local Security = require("../src/shared/Config/Security")
 local Session = require("../src/shared/Combat/Session")
 
@@ -103,19 +104,181 @@ return function(t)
 		end
 	)
 
-	t.test("TA-CBT-001-3 : deux M1 à 0,2 s : le second est refusé et la suspicion augmente", function()
+	-- T-018 : ce test envoyait le second M1 à 0,2 s (refus « m1_interval » à l'arrivée). Depuis HYP-T006-02, un appui
+	-- à 0,2 s est mémorisé (TA-CBT-001-3 (a)) ; le refus avec suspicion se vérifie à 0,10 s, avant la fenêtre du buffer.
+	t.test("TA-CBT-001-3 (b) : deux M1 à 0,10 s : le second est refusé et la suspicion augmente de 2", function()
 		local w = newWorld()
 		local a = add(w, "A", V(0, 0, 0))
 		local suspicion = record(w.session.Suspicion)
 		t.ok(w.session:intentM1("A", 1))
-		w.now = 0.2
+		w.now = 0.10
 		local ok, reason = w.session:intentM1("A", 2)
 		t.eq(ok, false)
 		t.eq(reason, "m1_interval")
 		t.eq(#suspicion, 1)
 		t.eq(suspicion[1][2], "IntentRefused")
 		t.eq(a.suspicion, Security.Points.IntentRefused)
+		t.eq(Security.Points.IntentRefused, 2, "R-05 : 2 points")
 	end)
+
+	t.test("TA-CBT-001-3 (c) (R-05) : 5 M1 de 0,00 à 0,40 s : 2 coups (0,00 et 0,35 s), 3 refus, 6 points", function()
+		local w = newWorld()
+		local a = add(w, "A", V(0, 0, 0))
+		local starts = {}
+		w.session.Fx:Connect(function(key, kind, data)
+			if key == "A" and kind == "AttackStarted" then
+				table.insert(starts, { seq = data.seq, at = a.m1.lastStartAt })
+			end
+		end)
+		local expected = { { true, nil }, { false, "m1_interval" }, { true, "queued" } }
+		table.insert(expected, { false, "m1_interval" })
+		table.insert(expected, { false, "m1_interval" })
+		for index, time in { 0.00, 0.10, 0.20, 0.30, 0.40 } do
+			advance(w, time)
+			local ok, reason = w.session:intentM1("A", index)
+			t.eq(ok, expected[index][1], "appui à " .. time)
+			t.eq(reason, expected[index][2], "motif à " .. time)
+		end
+		advance(w, 1.0)
+		t.eq(#starts, 2, "2 coups démarrés")
+		t.ok(math.abs(starts[1].at - 0) < EPS and starts[1].seq == 1, "1er coup à 0,00 s")
+		local cadence = Combat.M1.Startup + Combat.M1.Active + Combat.M1.Recovery
+		t.ok(math.abs(starts[2].at - cadence) < EPS and starts[2].seq == 3, "2e coup (appui de 0,20 s) à 0,35 s")
+		t.ok(starts[2].at - starts[1].at >= Combat.M1.ServerMinInterval, "jamais moins de 0,30 s entre deux débuts")
+		t.eq(a.suspicion, 3 * Security.Points.IntentRefused, "6 points")
+	end)
+
+	t.test("TA-CBT-001-5 : appui de référence 0,00 / 0,16 / 0,47 s : accepté, mémorisé, busy, 0 point", function()
+		local w = newWorld()
+		local a = add(w, "A", V(0, 0, 0))
+		local suspicion = record(w.session.Suspicion)
+		t.eq((w.session:intentM1("A", 1)), true)
+		advance(w, 0.16)
+		local ok, reason = w.session:intentM1("A", 2)
+		t.ok(ok and reason == "queued", "0,16 s : mémorisé")
+		advance(w, 0.47)
+		local ok3, reason3 = w.session:intentM1("A", 3)
+		t.eq(ok3, false)
+		t.eq(reason3, "busy", "intervalle de 0,31 s depuis l'appui de 0,16 s : pas m1_interval")
+		t.eq(#suspicion, 0)
+		t.eq(a.suspicion, 0)
+	end)
+
+	-- Fiche T-018, résultat attendu 1, point 1 : tout appui qui atteint tryM1 compte comme « appui M1 précédent reçu »,
+	-- quel que soit son sort (§3.1 règle 1), y compris un appui refusé.
+	t.test("§3.1 règle 1 : un appui refusé compte comme appui M1 précédent reçu", function()
+		local w = newWorld()
+		local a = add(w, "A", V(0, 0, 0))
+		t.eq((w.session:intentM1("A", 1)), true)
+		advance(w, 0.16)
+		local _, queuedReason = w.session:intentM1("A", 2)
+		t.eq(queuedReason, "queued")
+		advance(w, 0.47)
+		local _, busyReason = w.session:intentM1("A", 3)
+		t.eq(busyReason, "busy", "0,47 s : refusé sans point")
+		advance(w, 0.49)
+		local ok, reason = w.session:intentM1("A", 4)
+		t.eq(ok, false)
+		t.eq(reason, "m1_interval", "0,49 s : 0,02 s après l'appui refusé de 0,47 s (0,33 s après celui de 0,16 s)")
+		t.eq(a.suspicion, Security.Points.IntentRefused)
+	end)
+
+	-- V-02 : appui mémorisé puis interruption ; aucun coup, aucun refus, 0 point (abandon silencieux).
+	-- Le coup 1 de A touche B (devant lui, même match) : le hit-stop prolonge sa phase active (0,25 s au lieu de 0,20 s).
+	-- La coupure se fait donc pendant la récupération réelle, après activeEnd (IC-08 : dash seulement depuis la Recovery).
+	local function queuedThenCut(cut: (w: any) -> ()): (any, any, { number })
+		local w = newWorld()
+		local a = add(w, "A", V(0, 0, 0))
+		add(w, "B", V(0, 0, -3))
+		w.matches.A, w.matches.B = "m", "m"
+		local suspicion = record(w.session.Suspicion)
+		local started = {}
+		w.session.Fx:Connect(function(key, kind, data)
+			if key == "A" and kind == "AttackStarted" then
+				table.insert(started, data.seq)
+			end
+		end)
+		assert(w.session:intentM1("A", 1), "M1 1")
+		advance(w, 0.16)
+		local ok, reason = w.session:intentM1("A", 2)
+		assert(ok and reason == "queued", "M1 2 mémorisé")
+		advance(w, a.attack.activeEnd + DT) -- récupération réelle du coup 1 (hit-stop compris)
+		assert(a.state == "AttackRecovery" and a.pendingM1 ~= nil, "récupération du coup 1, appui mémorisé")
+		cut(w)
+		advance(w, 2)
+		return a, suspicion, started
+	end
+
+	t.test(
+		"TA-CBT-001-5 (V-02) : appui mémorisé puis coup reçu, dash ou début de round : abandon silencieux",
+		function()
+			local cases = {
+				{
+					"coup reçu non bloqué",
+					function(w)
+						local r = w.session:applyHit("B", "A", Fighter.hitSpecFor({ kind = "M1", step = 1 }, 1))
+						assert(r.outcome == "hit", "coup reçu : " .. r.outcome)
+					end,
+				},
+				{
+					"dash",
+					function(w)
+						local ok =
+							w.session:intentDash("A", { kind = "Lateral", direction = V(1, 0, 0), aerial = false })
+						assert(ok, "dash accepté pendant la récupération du M1 (IC-08)")
+					end,
+				},
+				{
+					"début de round",
+					function(w)
+						w.session:reset("A", true)
+						local f = w.session:get("A")
+						assert(f.m1.lastPressAt == Fighter.NEVER, "dernier appui M1 effacé")
+						assert(f.pendingM1 == nil, "appui mémorisé effacé")
+					end,
+				},
+			}
+			for _, case in cases do
+				local name, cut = case[1], case[2]
+				local a, suspicion, started = queuedThenCut(cut)
+				t.eq(#started, 1, name .. " : seul le coup 1 a démarré")
+				t.eq(started[1], 1, name)
+				t.eq(#suspicion, 0, name .. " : aucun point")
+				t.eq(a.suspicion, 0, name)
+				t.eq(a.pendingM1, nil, name)
+			end
+		end
+	)
+
+	t.test(
+		"TA-CBT-001-5 (V-02) : appui mémorisé pendant le 4e coup : abandonné (EndLag), sans refus ni point",
+		function()
+			local w = newWorld()
+			local a = add(w, "A", V(0, 0, 0))
+			local suspicion = record(w.session.Suspicion)
+			local started = {}
+			w.session.Fx:Connect(function(key, kind, data)
+				if key == "A" and kind == "AttackStarted" then
+					table.insert(started, { seq = data.seq, step = data.step })
+				end
+			end)
+			local cadence = Combat.M1.Startup + Combat.M1.Active + Combat.M1.Recovery
+			t.eq((w.session:intentM1("A", 1)), true)
+			for index = 2, Combat.M1.HitCount + 1 do
+				-- 0,16 s après le début nominal du coup en cours : dans sa fenêtre du buffer.
+				advance(w, (index - 2) * cadence + 0.16)
+				local ok, reason = w.session:intentM1("A", index)
+				t.ok(ok and reason == "queued", "appui " .. index .. " mémorisé : " .. tostring(reason))
+			end
+			advance(w, Combat.M1.HitCount * cadence + Combat.M1.EndLag * Combat.Tech.Half)
+			t.eq(#started, Combat.M1.HitCount, "4 coups, pas de 5e")
+			t.eq(started[Combat.M1.HitCount].step, Combat.M1.HitCount)
+			t.eq(a.pendingM1, nil)
+			t.eq(a.state, "Neutral")
+			t.eq(#suspicion, 0)
+			t.eq(a.suspicion, 0)
+		end
+	)
 
 	t.test("TA-CBT-001-4 : 4 mannequins dans la hitbox : exactement 3 touchés ; personne derrière", function()
 		local w = newWorld()
@@ -228,7 +391,6 @@ return function(t)
 			local d = add(w, "D", V(0, 0, -3), { isDummy = true })
 			local motions = record(w.session.Motion)
 			local attack = { kind = "M1", step = Combat.M1.HitCount }
-			local Fighter = require("../src/shared/Combat/Fighter")
 			w.session:applyHit("A", "D", Fighter.hitSpecFor(attack, 1))
 			t.eq(#motions, 1)
 			local motion = motions[1][2]

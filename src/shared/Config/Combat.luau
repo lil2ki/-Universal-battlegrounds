@@ -97,6 +97,14 @@ local Combat = {
 		LatencyCompensationMax = 0.15, -- [EQ-proposé] borne de la correction de latence (détail CdCT)
 		RequiresFront = true, -- [EQ-proposé]
 		OneWayLatencyFactor = 0.5, -- technique T-009 : latence aller = ping aller-retour × facteur
+		-- [EQ-proposé IC-11, retenue par AG-00 le 20/12/2026 (HYP-T006-02), appliquée sous T-018]
+		-- Anti-spam par nombre d'appuis (comble le trou de AN-03) : un appui est une entrée en Blocage acceptée par le serveur,
+		-- datée à son arrivée. Au-delà de 3 appuis dans une fenêtre glissante de 1,0 s, appuis faits pendant le verrou compris,
+		-- la fenêtre est ]t − 1,0 s ; t] (un appui antérieur p compte si t − p < AntiSpamPressWindow, V-01, AG-00 le 22/12/2026),
+		-- ParryLockoutUntil = max(valeur actuelle ; appui + AntiSpamLockout), quelle que soit la durée de maintien.
+		-- Le verrou bloque la parade, jamais le blocage.
+		AntiSpamMaxPresses = 3, -- [EQ-proposé IC-11]
+		AntiSpamPressWindow = 1.0, -- [EQ-proposé IC-11]
 	},
 
 	Reactions = {
@@ -235,6 +243,10 @@ local Combat = {
 		FxRange = 150, -- rayon de diffusion de CombatFx hors match (studs), S-13
 		JournalMax = 5000, -- entrées de journal gardées en mémoire (toutes parties confondues)
 		MaxEventsPerUpdate = 64, -- garde-fou de la boucle d'expiration des minuteurs d'un combattant
+		-- Technique T-018 : marge (s) dont le filtre M1 du client (M1Gate) est plus strict que le serveur aux bornes
+		-- qu'ils comparent tous deux (ouverture de la fenêtre du buffer, EndLag, ServerMinInterval). Une égalité d'instants
+		-- arrondie différemment de part et d'autre (virgule flottante) ne produit ainsi aucun refus serveur. 0 = règle exacte.
+		M1GateMargin = 0.001,
 		BindKeys = true, -- T-009 lie clavier et souris (ContextActionService) et publie sur Input/Actions ; tactile : T-012
 		FallbackKeys = { -- 10.0.2 (CdCF) : touches PC ; Dash = défaut si Preferences.dashKey est absent (D-13)
 			M1 = "MouseButton1",

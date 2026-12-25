@@ -125,6 +125,7 @@ function Fighter.reset(f: any, now: number, keepAwakening: boolean)
 	f.ungrabbableUntil = NEVER
 	f.antiRagdollUntil = NEVER
 	f.parryLockoutUntil = NEVER
+	f.guardPresses = {} -- appuis de garde de la fenêtre glissante (IC-11, §3.4 règle 4), effacés au début de round
 	f.m1EndLagUntil = NEVER
 	f.backstabUntil = NEVER
 	f.backstabMultiplier = 1
@@ -133,7 +134,8 @@ function Fighter.reset(f: any, now: number, keepAwakening: boolean)
 	f.airDashes = 0
 	f.dashLockEnd = NEVER
 	f.cooldowns = {}
-	f.m1 = { lastStartAt = NEVER, lastRecoveryEnd = NEVER, chain = 0, lastLanded = false }
+	-- lastPressAt : dernier appui M1 reçu, quel que soit son sort (§3.1 règle 1) ; effacé au début de round (§7 point 1).
+	f.m1 = { lastStartAt = NEVER, lastRecoveryEnd = NEVER, chain = 0, lastLanded = false, lastPressAt = NEVER }
 	f.combo = { hits = 0, locked = 0, lockedSince = nil, freeSince = now }
 	f.lastAttacker = nil
 	f.history = {}
@@ -228,10 +230,18 @@ local function finishAttack(f: any, t: number, interrupted: boolean, keepState: 
 	if keepState then
 		return
 	end
+	-- Appui mémorisé (§2.3) : exécuté à la fin normale de la récupération si le M1 y est acceptable (EndLag passé,
+	-- ServerMinInterval depuis le début du coup précédent). Sinon, abandon silencieux : aucun coup, refus ni point (V-02).
+	-- Son début nominal est la fin nominale du coup qui s'achève (V-04).
 	local pending = f.pendingM1
 	f.pendingM1 = nil
-	if not interrupted and pending ~= nil and t >= f.m1EndLagUntil then
-		Fighter._startM1(f, t, pending.seq, false, events)
+	if
+		not interrupted
+		and pending ~= nil
+		and t >= f.m1EndLagUntil
+		and t - f.m1.lastStartAt >= C.M1.ServerMinInterval
+	then
+		Fighter._startM1(f, t, pending.seq, false, events, a.nominalRecoveryEnd)
 		return
 	end
 	setState(f, "Neutral", t, events)
@@ -428,7 +438,8 @@ local function newAttack(kind: string, seq: number, t: number, startup: number, 
 	}
 end
 
-function Fighter._startM1(f: any, t: number, seq: number, momentum: boolean, events: { any }?)
+-- `nominalStart` : début nominal du coup (V-04), absent pour un coup parti de Neutre (= début réel `t`).
+function Fighter._startM1(f: any, t: number, seq: number, momentum: boolean, events: { any }?, nominalStart: number?)
 	local m1 = f.m1
 	local step = 1
 	if not momentum and m1.chain > 0 and m1.chain < C.M1.HitCount and t <= m1.lastRecoveryEnd + C.M1.ChainWindow then
@@ -440,6 +451,9 @@ function Fighter._startM1(f: any, t: number, seq: number, momentum: boolean, eve
 	m1.lastStartAt = t
 	local startup = if momentum then DashConfig.Offensive.MomentumStrikeStartup else C.M1.Startup
 	local a = newAttack("M1", seq, t, startup, C.M1.Active, C.M1.Recovery)
+	-- Fin nominale de la récupération (V-04) : fixée au démarrage, jamais prolongée par le hit-stop (extendTimers ne
+	-- touche que recoveryEnd, la fin réelle). Elle ouvre la fenêtre du buffer (tryM1).
+	a.nominalRecoveryEnd = (nominalStart or t) + (startup + C.M1.Active + C.M1.Recovery)
 	a.step = step
 	a.maxTargets = C.M1.MaxTargets
 	a.range = C.M1.Range
@@ -459,32 +473,62 @@ function Fighter._startM1(f: any, t: number, seq: number, momentum: boolean, eve
 	end
 end
 
--- Intention M1 (§3.1 règle 1). Retourne ok, motif de refus (ou "queued"), événements.
+-- Refus de cadence (§3.1 règle 1, R-05) : "m1_interval" (catégorie IntentRefused de Tech.SuspicionReasons) si
+-- l'appui M1 précédent reçu date de moins de ServerMinInterval, sinon "busy" (sans point).
+local function cadenceRefusal(previousPress: number, now: number): string
+	return if now - previousPress < C.M1.ServerMinInterval then "m1_interval" else "busy"
+end
+
+-- Intention M1 (§2.3 buffer M1, §3.1 règle 1). Retourne ok, motif de refus (ou "queued"), événements.
+-- ServerMinInterval s'applique au début du coup (Neutre ici, exécution d'un appui mémorisé dans finishAttack),
+-- non à l'arrivée de l'appui (HYP-T006-02). La fenêtre du buffer s'ouvre InputBuffer avant la fin NOMINALE de la
+-- récupération et se ferme à sa fin RÉELLE (V-04).
 -- `momentum` : le service a vérifié que la cible est à ≤ MomentumStrikeMaxDistance (frappe d'élan §4.2).
 function Fighter.tryM1(f: any, now: number, seq: number, momentum: boolean?): (boolean, string?, { any })
 	local events = Fighter.update(f, now)
+	-- Tout appui qui arrive ici compte comme « appui M1 précédent reçu », quel que soit son sort.
+	local m1 = f.m1
+	local previousPress = m1.lastPressAt
+	m1.lastPressAt = now
 	if not f.enabled then
 		return false, "disabled", events
 	end
 	if now < f.m1EndLagUntil then
 		return false, "endlag", events
 	end
-	if now - f.m1.lastStartAt < C.M1.ServerMinInterval then
-		return false, "m1_interval", events
-	end
 	local a = f.attack
 	if f.state == "Neutral" then
+		if now - m1.lastStartAt < C.M1.ServerMinInterval then
+			return false, cadenceRefusal(previousPress, now), events
+		end
 		Fighter._startM1(f, now, seq, momentum == true and now <= f.momentumUntil, events)
 		return true, nil, events
 	end
 	if (f.state == "AttackActive" or f.state == "AttackRecovery") and a and a.kind == "M1" and not a.detached then
-		if f.pendingM1 == nil and a.recoveryEnd - now <= C.M1.InputBuffer then
+		if f.pendingM1 == nil and now >= a.nominalRecoveryEnd - C.M1.InputBuffer then
 			f.pendingM1 = { seq = seq, at = now }
 			return true, "queued", events
 		end
-		return false, "busy", events
+		return false, cadenceRefusal(previousPress, now), events
 	end
 	return false, "state", events
+end
+
+-- Appui de garde (IC-11, §3.4 règle 4, V-01) : daté à son arrivée `now` (jamais à blockStart, compensé de la
+-- latence), compté dans la fenêtre glissante ]now − AntiSpamPressWindow ; now], appuis faits pendant le verrou
+-- compris. Au-delà de AntiSpamMaxPresses appuis, la parade est verrouillée (le blocage reste possible).
+local function countGuardPress(f: any, now: number)
+	local kept = {}
+	for _, at in f.guardPresses do
+		if now - at < C.Parry.AntiSpamPressWindow then
+			table.insert(kept, at)
+		end
+	end
+	table.insert(kept, now)
+	f.guardPresses = kept
+	if #kept > C.Parry.AntiSpamMaxPresses then
+		f.parryLockoutUntil = math.max(f.parryLockoutUntil, now + C.Parry.AntiSpamLockout)
+	end
 end
 
 -- Intention attaque lourde (§3.2 règle 1) : depuis Neutre seulement, cooldown serveur.
@@ -513,6 +557,8 @@ function Fighter.tryHeavy(f: any, now: number, seq: number): (boolean, string?, 
 end
 
 -- Garde (§3.3 règle 1, §3.4 règles 1 et 4). `latency` : latence aller estimée (s).
+-- Seule la transition acceptée Neutre -> Blocage (nouveau t_g) compte comme appui de garde : ni une intention
+-- refusée ("disabled", "state"), ni une intention reçue alors que la garde est déjà tenue.
 function Fighter.setBlock(f: any, now: number, active: boolean, latency: number?): (boolean, string?, { any })
 	local events = Fighter.update(f, now)
 	if active then
@@ -527,6 +573,7 @@ function Fighter.setBlock(f: any, now: number, active: boolean, latency: number?
 			return false, "state", events
 		end
 		f.blockStart = now - math.clamp(latency or 0, 0, C.Parry.LatencyCompensationMax)
+		countGuardPress(f, now)
 		setState(f, "Blocking", now, events)
 		return true, nil, events
 	end

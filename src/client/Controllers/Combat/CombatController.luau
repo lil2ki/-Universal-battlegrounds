@@ -3,6 +3,7 @@
 -- retour local immédiat (animation, RG-GEN-02), annonces de coup (CombatHitClaim) pendant la fenêtre active,
 -- annulation sur IntentResult, rendu des événements serveur (CombatEvent, CombatFx). Le serveur décide tout.
 -- Entrées : Input/Actions (boutons tactiles T-012) ; clavier et souris liés ici par ContextActionService.
+-- Filtre M1 local (buffer de 0,2 s, chronologie nominale, abandon silencieux) : Combat/M1Gate (T-018).
 -- API : CombatController.getLockTarget() -> Model? (utilisée par DashController, référence du dash §4.1).
 
 local CollectionService = game:GetService("CollectionService")
@@ -20,20 +21,19 @@ local Client = script.Parent.Parent.Parent
 local Actions = require(Client:WaitForChild("Input"):WaitForChild("Actions")) :: any
 local Runtime = require(Client:WaitForChild("Animation"):WaitForChild("Runtime")) :: any
 local CombatFx = require(script.Parent:WaitForChild("CombatFx")) :: any
+local M1Gate = require(script.Parent:WaitForChild("M1Gate")) :: any
 
 local Combat = Config.Combat
 local T = Combat.Tech
 local M1 = Combat.M1
 local Heavy = Combat.Heavy
+local M1_CADENCE = M1.Startup + M1.Active + M1.Recovery
 
 local CombatController = {}
 
 local localPlayer = Players.LocalPlayer
 local seq = 0
-local lastM1At = -math.huge
-local lastStep = 0
-local lastRecoveryEnd = -math.huge
-local endLagUntil = -math.huge
+local gate = M1Gate.new(Combat) -- chronologie M1 locale : coup en cours, appui mémorisé, chaîne, EndLag
 local current: any = nil -- attaque locale en cours : { remote, seq, anim, activeAt, activeEnd, hitbox, maxTargets, claimed }
 local lockTarget: Model? = nil
 local blocking = false
@@ -77,13 +77,16 @@ local function candidates(): { Model }
 	return list
 end
 
-local function cancelCurrent(name: string)
+-- Annulation par le serveur (refus de l'appui `id`, ou coup reçu si `id` est absent) : animation locale arrêtée.
+-- La chronologie M1 locale (chaîne, appui mémorisé) est mise à jour par l'appelant dans M1Gate.
+local function cancelCurrent(name: string, id: number?)
 	local humanoid = character() and (character() :: Model):FindFirstChildOfClass("Humanoid")
-	if current and humanoid then
-		Runtime.stop(humanoid, current.anim)
+	if current and (id == nil or current.seq == id) then
+		if humanoid then
+			Runtime.stop(humanoid, current.anim)
+		end
+		current = nil
 	end
-	current = nil
-	lastStep = 0
 	Actions.reject(name)
 end
 
@@ -102,18 +105,27 @@ local function faceLockTarget()
 	root.CFrame = CFrame.lookAt(root.Position, root.Position + Vector3.new(to.X, 0, to.Z))
 end
 
-local function startLocal(remote: string, anim: string, duration: number, startup: number, active: number, cfg: any)
+-- Attaque locale (animation et fenêtre d'annonce) de l'appui `id`, démarrée à `at` (horloge serveur estimée).
+local function startLocal(
+	remote: string,
+	anim: string,
+	duration: number,
+	startup: number,
+	active: number,
+	cfg: any,
+	id: number,
+	at: number
+)
 	local humanoid = character() and (character() :: Model):FindFirstChildOfClass("Humanoid")
 	if humanoid then
 		Runtime.play(humanoid, anim, { duration = duration })
 	end
-	local now = clock()
 	current = {
 		remote = remote,
-		seq = seq,
+		seq = id,
 		anim = anim,
-		activeAt = now + startup,
-		activeEnd = now + startup + active,
+		activeAt = at + startup,
+		activeEnd = at + startup + active,
 		hitbox = cfg.Hitbox,
 		maxTargets = cfg.MaxTargets,
 		claimed = {},
@@ -121,34 +133,41 @@ local function startLocal(remote: string, anim: string, duration: number, startu
 	}
 end
 
+local function playM1(started: any)
+	local anim = string.format(Combat.Fx.Anim.M1, fighterId(), started.step)
+	startLocal("CombatM1", anim, M1_CADENCE, M1.Startup, M1.Active, M1, started.seq, started.startAt)
+end
+
+-- Coup mémorisé : il démarre localement à la fin nominale du coup en cours (RG-CBT-03 : pivot au début du coup).
+local function playQueued(started: any?)
+	if started then
+		faceLockTarget()
+		playM1(started)
+	end
+end
+
 local function onM1()
 	local now = clock()
-	local state = myState()
-	local allowed = state == "Neutral" or state == "AttackRecovery" or state == "AttackActive" or state == "Dashing"
-	if not allowed or now < endLagUntil or now - lastM1At < M1.ServerMinInterval then
+	local plan, started = M1Gate.press(gate, now, myState())
+	playQueued(started)
+	if plan == nil then
 		Actions.reject("M1")
 		return
-	end
-	local step = 1
-	if lastStep > 0 and lastStep < M1.HitCount and now <= lastRecoveryEnd + M1.ChainWindow then
-		step = lastStep + 1
 	end
 	seq += 1
 	local root = rootOf(character())
 	local aim = if root then root.CFrame.LookVector else Vector3.zAxis
-	faceLockTarget()
-	if not NetClient.fire("CombatM1", { step = step, aim = aim, seq = seq }) then
+	if not plan.queued then
+		faceLockTarget()
+	end
+	if not NetClient.fire("CombatM1", { step = plan.step, aim = aim, seq = seq }) then
 		Actions.reject("M1")
 		return
 	end
-	local cadence = M1.Startup + M1.Active + M1.Recovery
-	lastM1At = now
-	lastStep = step
-	lastRecoveryEnd = now + cadence
-	if step >= M1.HitCount then
-		endLagUntil = lastRecoveryEnd + M1.EndLag
+	local startedNow = M1Gate.commit(gate, plan, seq)
+	if startedNow then
+		playM1(startedNow) -- appui immédiat : animation locale tout de suite (CA-CBT-001-3)
 	end
-	startLocal("CombatM1", string.format(Combat.Fx.Anim.M1, fighterId(), step), cadence, M1.Startup, M1.Active, M1)
 end
 
 local function onHeavy()
@@ -177,7 +196,9 @@ local function onHeavy()
 		duration,
 		Heavy.Startup,
 		Heavy.Active,
-		Heavy
+		Heavy,
+		seq,
+		clock()
 	)
 end
 
@@ -259,13 +280,31 @@ local function claimStep()
 	end
 end
 
+-- Image client : démarrage local d'un coup mémorisé, puis annonces de coup.
+local function onHeartbeat()
+	playQueued(M1Gate.update(gate, clock()))
+	claimStep()
+end
+
 local function onIntentResult(payload: any)
 	if type(payload) ~= "table" then
 		return
 	end
-	if payload.remote == "CombatM1" or payload.remote == "CombatHeavy" then
+	if payload.remote == "CombatM1" then
+		if type(payload.seq) ~= "number" then
+			return
+		end
+		local refused, promoted = M1Gate.refused(gate, payload.seq, clock())
+		if refused == "pending" then
+			Actions.reject("M1") -- appui mémorisé refusé : le coup suivant ne démarre pas localement
+		elseif refused == "current" then
+			cancelCurrent("M1", payload.seq)
+			playQueued(promoted) -- appui mémorisé déjà envoyé : le serveur le reçoit comme un appui immédiat
+		end
+	elseif payload.remote == "CombatHeavy" then
 		if current and current.remote == payload.remote and current.seq == payload.seq then
-			cancelCurrent(if payload.remote == "CombatM1" then "M1" else "Heavy")
+			M1Gate.cancel(gate, clock()) -- chaîne M1 remise à 1, comme avant T-018
+			cancelCurrent("Heavy", payload.seq)
 		end
 	elseif payload.remote == "CombatBlock" then
 		blocking = false
@@ -280,16 +319,15 @@ local function onCombatEvent(payload: any)
 	local mine = character()
 	if payload.type == "AttackStarted" then
 		if payload.source == mine then
-			if payload.kind == "M1" and type(payload.step) == "number" then
-				lastStep = payload.step -- le serveur fait foi pour le numéro de coup
+			if payload.kind == "M1" and type(payload.step) == "number" and type(payload.seq) == "number" then
+				M1Gate.serverStarted(gate, payload.seq, payload.step) -- le serveur fait foi pour le numéro de coup
 			end
 			return
 		end
 		local humanoid = payload.source and payload.source:FindFirstChildOfClass("Humanoid")
 		local id = if type(payload.fighterId) == "string" then payload.fighterId else Config.Fighters.DefaultFighterId
 		if humanoid and payload.kind == "M1" then
-			local cadence = M1.Startup + M1.Active + M1.Recovery
-			Runtime.play(humanoid, string.format(Combat.Fx.Anim.M1, id, payload.step or 1), { duration = cadence })
+			Runtime.play(humanoid, string.format(Combat.Fx.Anim.M1, id, payload.step or 1), { duration = M1_CADENCE })
 		elseif humanoid and payload.kind == "Heavy" then
 			local duration = Heavy.Startup + Heavy.Active + Heavy.Recovery
 			Runtime.play(humanoid, string.format(Combat.Fx.Anim.Heavy, id), { duration = duration })
@@ -297,8 +335,12 @@ local function onCombatEvent(payload: any)
 	elseif payload.type == "Impact" then
 		CombatFx.hitStop({ payload.source, payload.target }, payload.hitStop or 0)
 		CombatFx.react(payload.target, payload.kind, payload.fromFront)
-		if payload.target == mine and current and payload.kind ~= "Blocked" and payload.kind ~= "Parry" then
-			cancelCurrent(if current.remote == "CombatM1" then "M1" else "Heavy") -- interruption (A5)
+		if payload.target == mine and payload.kind ~= "Blocked" and payload.kind ~= "Parry" then
+			M1Gate.abandon(gate, clock()) -- V-02 : un coup reçu efface l'appui mémorisé, sans refus
+			if current then
+				M1Gate.cancel(gate, clock()) -- interruption (A5) : chaîne M1 remise à 1
+				cancelCurrent(if current.remote == "CombatM1" then "M1" else "Heavy")
+			end
 		end
 	elseif payload.type == "Motion" and payload.kind == "Knockback" then
 		local humanoid = payload.target and payload.target:FindFirstChildOfClass("Humanoid")
@@ -318,6 +360,9 @@ local function watchState(owner: Instance, getModel: () -> Model?)
 		end
 		if owner == localPlayer and state ~= "Blocking" and not Actions.isHeld("Block") then
 			blocking = false
+		end
+		if owner == localPlayer and type(state) == "string" then
+			M1Gate.onState(gate, state, clock()) -- V-02 : l'état quitte l'attaque, l'appui mémorisé est abandonné
 		end
 	end)
 end
@@ -384,7 +429,7 @@ function CombatController.Start(_self: any)
 	NetClient.on("IntentResult", onIntentResult)
 	NetClient.on("CombatEvent", onCombatEvent)
 	NetClient.on("CombatFx", CombatFx.onFx)
-	RunService.Heartbeat:Connect(claimStep)
+	RunService.Heartbeat:Connect(onHeartbeat)
 	local function watchPlayer(player: Player)
 		watchState(player, function()
 			return player.Character

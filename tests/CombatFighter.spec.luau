@@ -2,6 +2,7 @@
 -- T-009 : machine d'états et règles du combat de base (alpha-gameplay.md §2, §3, §10), logique pure.
 -- Couvre TA-ETAT-1/2, FON-CBT-001 à 008 et 010 (critères automatisables), en simulation à 60 FPS.
 local Combat = require("../src/shared/Config/Combat")
+local Dash = require("../src/shared/Config/Dash")
 local Fighter = require("../src/shared/Combat/Fighter")
 local FighterState = require("../src/shared/FighterState")
 
@@ -40,6 +41,65 @@ local function strike(a: any, d: any, t: number, front: boolean?): any
 	local hit = Fighter.hitSpecFor(a.attack, 1)
 	hit.fromFront = front ~= false
 	return Fighter.receiveHit(a, d, hit, t)
+end
+
+-- Scénario de garde (IC-11, T-018) : un défenseur et un attaquant neufs. `actions` : { at, kind, latency? } avec
+-- kind = "down" (intention de garde), "up" (relâchement) ou une fonction(d, at). Elles sont jouées dans l'ordre
+-- chronologique jusqu'à l'impact (exclu), puis un M1 de face de l'attaquant touche le défenseur à `impact`.
+local function guardScenario(actions: { any }, impact: number): (any, any)
+	local a, d = new("A"), new("D")
+	local list = table.clone(actions)
+	for index, action in list do
+		action.index = index
+	end
+	table.sort(list, function(x, y)
+		return x.at < y.at or (x.at == y.at and x.index < y.index)
+	end)
+	Fighter.tryM1(a, impact - Combat.M1.Startup, 1) -- impact au début de la fenêtre active
+	for _, action in list do
+		if action.at < impact then
+			if action.kind == "down" then
+				Fighter.setBlock(d, action.at, true, action.latency or 0)
+			elseif action.kind == "up" then
+				Fighter.setBlock(d, action.at, false, 0)
+			else
+				action.kind(d, action.at)
+			end
+		end
+	end
+	Fighter.update(a, impact)
+	Fighter.update(d, impact)
+	return strike(a, d, impact, true), d
+end
+
+-- Appuis de garde aux instants `presses`, chacun tenu `hold` secondes (relâchement omis s'il tombe après `cut`).
+local function held(presses: { number }, hold: number, cut: number?): { any }
+	local actions = {}
+	for _, at in presses do
+		table.insert(actions, { at = at, kind = "down" })
+		if cut == nil or at + hold < cut then
+			table.insert(actions, { at = at + hold, kind = "up" })
+		end
+	end
+	return actions
+end
+
+-- Série (b) de CA-CBT-004-1 (réglage d'essai de T-018) : 10 appuis aux instants k × 0,32 s, maintien de 0,305 s,
+-- relâchement de 0,015 s (0,305 s évite une égalité en virgule flottante avec AntiSpamMinHold = 0,3).
+local SERIES_B_CYCLE = 0.32
+local SERIES_B_HOLD = 0.305
+local function seriesB(): { number }
+	local presses = {}
+	for k = 0, 9 do
+		table.insert(presses, k * SERIES_B_CYCLE)
+	end
+	return presses
+end
+
+local function isBlockedHit(r: any): boolean
+	return r ~= nil
+		and r.outcome == "blocked"
+		and math.abs(r.final - Combat.M1.Damage[1] * Combat.Guard.DamageMultiplier) < EPS
 end
 
 -- Combo M1 « client optimal » : le client envoie le M1 suivant 0,35 s après le début du précédent
@@ -119,13 +179,91 @@ return function(t)
 		t.eq(a.attack.step, 1)
 	end)
 
-	t.test("TA-CBT-001-3 : deux M1 à 0,2 s d'intervalle : le second est refusé (suspicion)", function()
+	-- T-018 (critère 8) : ce test attendait le refus « m1_interval » d'un appui à 0,2 s (règle appliquée à l'arrivée).
+	-- HYP-T006-02 : l'intervalle s'applique au début du coup ; l'appui à 0,2 s est mémorisé (alpha-gameplay.md §2.3).
+	t.test("TA-CBT-001-3 (a) : M1 à 0 puis à 0,20 s : mémorisé, 2e coup à 0,35 s, jamais avant 0,30 s", function()
 		local a = new("A")
 		t.ok(Fighter.tryM1(a, 0, 1))
 		local ok, reason = Fighter.tryM1(a, 0.2, 2)
-		t.eq(ok, false)
-		t.eq(reason, "m1_interval")
+		t.eq(ok, true)
+		t.eq(reason, "queued")
+		local cadence = Combat.M1.Startup + Combat.M1.Active + Combat.M1.Recovery
+		local startedAt
+		run({ a }, 0.2, 0.6, function(time)
+			if startedAt == nil and a.attack and a.attack.step == 2 then
+				startedAt = time
+				t.ok(time >= Combat.M1.ServerMinInterval, "jamais avant 0,30 s")
+			end
+		end)
+		t.ok(startedAt ~= nil, "2e coup démarré")
+		t.ok(near(a.attack.startAt, cadence), "démarre à 0,35 s : " .. tostring(a.attack.startAt))
+		t.ok(startedAt - cadence <= DT + EPS, "observé au pas de simulation suivant")
+		t.eq(a.attack.seq, 2)
 	end)
+
+	t.test(
+		"TA-CBT-001-6 (V-04) : fenêtre du buffer sur la fin nominale, exécution à la fin réelle (hit-stop)",
+		function()
+			local a, d = new("A"), new("D", 0, true)
+			local cadence = Combat.M1.Startup + Combat.M1.Active + Combat.M1.Recovery
+			local stop = Combat.M1.HitStop
+			t.ok(Fighter.tryM1(a, 0, 1))
+			local impact1 = Combat.M1.Startup
+			Fighter.update(a, impact1)
+			Fighter.update(d, impact1)
+			t.eq(strike(a, d, impact1).outcome, "hit", "le coup 1 touche")
+			t.ok(near(a.attack.recoveryEnd, cadence + stop), "fin réelle à 0,40 s")
+			t.ok(near(a.attack.nominalRecoveryEnd, cadence), "fin nominale à 0,35 s, non prolongée")
+			local ok, reason = Fighter.tryM1(a, 0.16, 2)
+			t.ok(ok and reason == "queued", "0,16 s : mémorisé (fenêtre ouverte à 0,15 s) : " .. tostring(reason))
+			run({ a, d }, 0.16, cadence + stop)
+			t.eq(a.attack.step, 2)
+			t.ok(near(a.attack.startAt, cadence + stop), "2e coup démarré à 0,40 s : " .. tostring(a.attack.startAt))
+			t.ok(near(a.attack.nominalRecoveryEnd, 2 * cadence), "début nominal 0,35 s, fin nominale 0,70 s")
+			-- Le 2e coup touche aussi : sa fin réelle passe à 0,80 s.
+			local impact2 = a.attack.activeAt
+			Fighter.update(a, impact2)
+			Fighter.update(d, impact2)
+			t.eq(strike(a, d, impact2).outcome, "hit", "le coup 2 touche")
+			local realEnd2 = a.attack.recoveryEnd
+			t.ok(near(realEnd2, 2 * (cadence + stop)), "fin réelle du 2e à 0,80 s")
+			local ok2, reason2 = Fighter.tryM1(a, 0.51, 3)
+			t.ok(
+				ok2 and reason2 == "queued",
+				"0,51 s : mémorisé (fenêtre nominale ouverte à 0,50 s) : " .. tostring(reason2)
+			)
+			run({ a, d }, 0.51, realEnd2 + DT)
+			t.eq(a.attack.step, 3)
+			t.ok(near(a.attack.startAt, realEnd2), "3e coup à la fin réelle du 2e")
+			t.ok(near(a.attack.nominalRecoveryEnd, 3 * cadence), "fin nominale du 3e : 1,05 s")
+		end
+	)
+
+	-- Garantie AG-10 (fiche T-018, risques) : jamais moins de ServerMinInterval entre deux débuts de coup, y compris
+	-- après une frappe d'élan (démarrage nul, récupération finie 0,25 s après le début) : l'appui mémorisé est abandonné.
+	t.test(
+		"Exécution d'un appui mémorisé : ServerMinInterval vérifié au début du coup (frappe d'élan)",
+		function()
+			local f = new("F")
+			Fighter.startDash(f, 0, "Offensive", Dash.Offensive.Duration, 0, false)
+			Fighter.update(f, Dash.Offensive.Duration)
+			local t0 = Dash.Offensive.Duration
+			t.ok((Fighter.tryM1(f, t0, 1, true)), "frappe d'élan acceptée")
+			t.eq(f.attack.momentum, true)
+			local length = Dash.Offensive.MomentumStrikeStartup + Combat.M1.Active + Combat.M1.Recovery
+			t.ok(length < Combat.M1.ServerMinInterval, "précondition : coup plus court que l'intervalle minimal")
+			t.ok(near(f.attack.nominalRecoveryEnd, t0 + length), "fin nominale de la frappe d'élan")
+			local ok, reason = Fighter.tryM1(f, t0 + length - Combat.M1.InputBuffer + 0.01, 2)
+			t.ok(ok and reason == "queued", "mémorisé : " .. tostring(reason))
+			local events = run({ f }, t0 + length - Combat.M1.InputBuffer + 0.01, t0 + 1)
+			for _, e in events do
+				t.ok(e.type ~= "AttackStarted", "aucun coup démarré à " .. tostring(e.at))
+			end
+			t.eq(f.attack, nil)
+			t.eq(f.pendingM1, nil, "abandon silencieux (V-02)")
+			t.eq(f.state, "Neutral")
+		end
+	)
 
 	t.test("Buffer M1 : un appui pendant la récupération démarre à la fin de celle-ci (pas avant)", function()
 		local a = new("A")
@@ -345,6 +483,109 @@ return function(t)
 			time += 0.25 -- 4 appuis par seconde
 		end
 		t.eq(parries, 0)
+	end)
+
+	t.test("CA-CBT-004-1 série (b) et TA-CBT-004-4 : maintien 0,305 s, relâchement 0,015 s (IC-11)", function()
+		local presses = seriesB()
+		for k = 0, 9 do
+			local impact = k * SERIES_B_CYCLE + Combat.M1.Startup
+			local r, d = guardScenario(held(presses, SERIES_B_HOLD), impact)
+			t.ok(r ~= nil, "impact k = " .. k)
+			if k <= 2 then
+				t.eq(r.outcome, "parried", "k = " .. k .. " : paré")
+			else
+				t.ok(isBlockedHit(r), "k = " .. k .. " : bloqué (dégâts × 0,2) et non paré : " .. r.outcome)
+				t.eq(d.state, "Blocking", "k = " .. k .. " : la garde protège pendant le verrou")
+			end
+		end
+		local late = guardScenario(held(presses, SERIES_B_HOLD), 1.96)
+		t.ok(isBlockedHit(late), "impact à 1,96 s : bloqué, non paré : " .. late.outcome)
+	end)
+
+	t.test("CA-CBT-004-1 série (b), témoin : sans la règle du nombre d'appuis, la parade revient", function()
+		local saved = Combat.Parry.AntiSpamMaxPresses
+		Combat.Parry.AntiSpamMaxPresses = math.huge
+		local ok, err = pcall(function()
+			local parriedLate = 0
+			for k = 3, 9 do
+				local r = guardScenario(held(seriesB(), SERIES_B_HOLD), k * SERIES_B_CYCLE + Combat.M1.Startup)
+				if r and r.outcome == "parried" then
+					parriedLate += 1
+				end
+			end
+			local late = guardScenario(held(seriesB(), SERIES_B_HOLD), 1.96)
+			if late and late.outcome == "parried" then
+				parriedLate += 1
+			end
+			t.ok(parriedLate >= 1, "au moins une parade après 0,96 s sans la règle : " .. parriedLate)
+		end)
+		Combat.Parry.AntiSpamMaxPresses = saved
+		t.eq(Combat.Parry.AntiSpamMaxPresses, saved, "valeur restaurée")
+		if not ok then
+			error(err, 0)
+		end
+	end)
+
+	t.test("TA-CBT-004-5 (V-01) : fenêtre glissante ]t − 1,0 s ; t], appuis tenus 0,31 s", function()
+		local hold = 0.31
+		local a = guardScenario(held({ 0.00, 0.33, 0.66, 1.00 }, hold), 1.10)
+		t.eq(a.outcome, "parried", "(a) 4e appui à 1,00 s pile du 1er : aucun verrou, paré")
+		local b = guardScenario(held({ 0.00, 0.33, 0.66, 0.99 }, hold), 1.09)
+		t.ok(isBlockedHit(b), "(b) 4 appuis en moins de 1,0 s : bloqué, non paré : " .. b.outcome)
+	end)
+
+	t.test("IC-11 : définition et datation de l'appui de garde ; début de round", function()
+		local hold = 0.31
+		-- (c) Garde déjà tenue : les intentions répétées ne comptent pas.
+		local c = held({ 0.00, 0.33, 0.66 }, hold)
+		table.insert(c, { at = 0.70, kind = "down" })
+		table.insert(c, { at = 0.72, kind = "down" })
+		t.eq(guardScenario(c, 0.76).outcome, "parried", "(c) intentions reçues garde tenue : non comptées")
+		-- (d) Intention refusée (« disabled ») : non comptée. Elle est relâchée à 0,74 s, pendant la désactivation.
+		local refusedReason
+		local dCase = held({ 0.00, 0.33, 0.99 }, hold)
+		table.insert(dCase, {
+			at = 0.65,
+			kind = function(f, at)
+				Fighter.setEnabled(f, false, at)
+			end,
+		})
+		table.insert(dCase, {
+			at = 0.70,
+			kind = function(f, at)
+				local _, why = Fighter.setBlock(f, at, true, 0)
+				refusedReason = why
+			end,
+		})
+		table.insert(dCase, { at = 0.74, kind = "up" })
+		table.insert(dCase, {
+			at = 0.75,
+			kind = function(f, at)
+				Fighter.setEnabled(f, true, at)
+			end,
+		})
+		t.eq(guardScenario(dCase, 1.09).outcome, "parried", "(d) intention refusée : non comptée")
+		t.eq(refusedReason, "disabled")
+		-- (e) Début de round : Fighter.reset vide l'historique des appuis (et le verrou).
+		local resetAt = 3.00
+		local eCase = held(seriesB(), SERIES_B_HOLD, resetAt)
+		local cleared
+		table.insert(eCase, {
+			at = resetAt,
+			kind = function(f, at)
+				Fighter.reset(f, at, true)
+				cleared = #f.guardPresses
+			end,
+		})
+		table.insert(eCase, { at = 3.10, kind = "down" })
+		t.eq(guardScenario(eCase, 3.20).outcome, "parried", "(e) appui après le début de round : paré")
+		t.eq(cleared, 0, "(e) historique vidé par Fighter.reset")
+		-- (f) Datation : l'appui compte à son arrivée (1,05 s), pas à t_g compensé de la latence (0,95 s).
+		local fCase = held({ 0.00, 0.33, 0.66 }, hold)
+		table.insert(fCase, { at = 1.05, kind = "down", latency = 0.10 })
+		local r, d = guardScenario(fCase, 1.10)
+		t.ok(near(d.blockStart, 0.95), "t_g compensé : " .. tostring(d.blockStart))
+		t.eq(r.outcome, "parried", "(f) appui daté à son arrivée : hors fenêtre de l'appui de 0,00 s")
 	end)
 
 	t.test("Parade : compensation de latence bornée à LatencyCompensationMax", function()
