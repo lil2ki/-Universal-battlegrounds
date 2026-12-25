@@ -4,6 +4,8 @@
 -- RG-NAV-03 : menu ouvert => Input/Actions bloqué (motif "Menu").
 -- RG-NAV-12 : motifs de masquage du bloc tactile ("Menu", "Cinematic", "Mvp", "End", "TrainingPanel") ;
 -- le HUD est masqué pour "Cinematic", "Mvp" et "End".
+-- Drapeaux (sans masquage) : états d'affichage partagés entre couches, par exemple "Prep" (préparation d'un round :
+-- bloc tactile à 0,5 et sans effet, alpha-ux.md §3.8), posé par OverlayController et lu par TouchController.
 -- Toasts (§1.8) : UIState.toast(key, args) ; ToastController les affiche. Contexte : attribut UB_Context.
 
 local Actions = require("../../Input/Actions")
@@ -22,6 +24,8 @@ local menuListeners: { (name: string?) -> () } = {}
 local reasonListeners: { () -> () } = {}
 local toastListeners: { (key: string, args: { [string]: any }?) -> () } = {}
 local contextListeners: { (context: string?) -> () } = {}
+local flags: { [string]: boolean } = {}
+local flagListeners: { () -> () } = {}
 
 local function emit(list: { any }, ...: any)
 	for _, listener in table.clone(list) do
@@ -58,6 +62,24 @@ end
 
 function UIState.hasReason(reason: string): boolean
 	return reasons[reason] == true
+end
+
+-- Drapeau sans masquage (ne change ni touchHidden ni hudHidden).
+function UIState.setFlag(name: string, active: boolean)
+	local before = flags[name] == true
+	if before == active then
+		return
+	end
+	flags[name] = if active then true else nil
+	emit(flagListeners)
+end
+
+function UIState.hasFlag(name: string): boolean
+	return flags[name] == true
+end
+
+function UIState.onFlagsChanged(listener: () -> ()): () -> ()
+	return subscribe(flagListeners, listener)
 end
 
 function UIState.touchHidden(): boolean
@@ -152,6 +174,8 @@ function UIState._reset()
 	table.clear(reasonListeners)
 	table.clear(toastListeners)
 	table.clear(contextListeners)
+	table.clear(flags)
+	table.clear(flagListeners)
 	current = nil
 	context = nil
 end

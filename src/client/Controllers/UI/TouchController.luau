@@ -13,6 +13,8 @@
 -- Saut : Humanoid.Jump = true (et action « Jump ») ; bouton de saut Roblox masqué avec repli (PO-08).
 -- Masquage (RG-NAV-12) : menu ouvert, cinématique, MVP, fin de partie, profil non tactile, personnage absent ;
 -- à chaque masquage, toutes les actions maintenues ou basculées sont relâchées.
+-- Préparation d'un round (drapeau UIState Arena.PrepFlag, posé par OverlayController ; §3.8, CA-PVP-003-2) : bloc
+-- visible à opacité 0,5 au plus et sans effet (appuis ignorés, actions maintenues relâchées à l'entrée).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -68,6 +70,7 @@ local tooltipShown: { [string]: boolean } = {}
 local robloxJumpConnection: RBXScriptConnection? = nil
 local jumpToken = 0
 local jumpWarned = false
+local prep = false
 
 local function dispatch(events: { any })
 	for _, event in events do
@@ -170,7 +173,7 @@ local function wire(entry: Entry)
 		end
 	end
 	entry.button.InputBegan:Connect(function(input: InputObject)
-		if not isPress(input) or entry.input ~= nil then
+		if not isPress(input) or entry.input ~= nil or not TouchModel.acceptsPress(prep) then
 			return
 		end
 		entry.input = input
@@ -202,7 +205,8 @@ local function applyButtons()
 end
 
 local function applyOpacity()
-	local transparency = TouchModel.transparency(Preferences.get("touchOpacity"), C)
+	local base = TouchModel.transparency(Preferences.get("touchOpacity"), C)
+	local transparency = TouchModel.prepTransparency(base, prep, C)
 	for _, entry in entries do
 		entry.button.ImageTransparency = transparency
 		entry.button.BackgroundTransparency = transparency
@@ -430,6 +434,17 @@ function TouchController.Start()
 	Preferences.onChanged("touchOpacity", applyOpacity)
 	UIState.onContextChanged(refreshEnabled)
 	UIState.onReasonsChanged(refreshEnabled)
+	UIState.onFlagsChanged(function()
+		local active = UIState.hasFlag(C.Arena.PrepFlag)
+		if active == prep then
+			return
+		end
+		prep = active
+		if active then
+			releaseAll()
+		end
+		applyOpacity()
+	end)
 	Kit.onProfile(function()
 		refreshEnabled()
 		scheduleJumpPlan()

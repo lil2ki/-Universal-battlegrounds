@@ -16,6 +16,7 @@ local UIConfig = require(Shared:WaitForChild("Config"):WaitForChild("UI")) :: an
 local Strings = require(Shared:WaitForChild("Strings")) :: any
 local Formats = require(Shared:WaitForChild("Strings"):WaitForChild("Formats")) :: any
 local InputProfile = require("../../Input/Profile")
+local HudModel = require("./HudModel")
 
 local Kit = {}
 
@@ -207,6 +208,22 @@ end
 function Kit.clearText(instance: any)
 	bindings[instance] = nil
 	instance.Text = ""
+end
+
+-- Comme setText (ou clearText si key = nil), mais seulement si la clé ou les arguments ont changé : sert aux
+-- décomptes rafraîchis à chaque image (aucune réécriture inutile). Signature : HudModel.textSignature.
+local signatures: { [Instance]: string } = setmetatable({}, { __mode = "k" }) :: any
+function Kit.setTextIfChanged(instance: Instance, key: string?, args: { [string]: any }?)
+	local signature = HudModel.textSignature(key, args)
+	if signatures[instance] == signature then
+		return
+	end
+	signatures[instance] = signature
+	if key == nil then
+		Kit.clearText(instance)
+	else
+		Kit.setText(instance, key, args)
+	end
 end
 
 Strings.onChanged(function()

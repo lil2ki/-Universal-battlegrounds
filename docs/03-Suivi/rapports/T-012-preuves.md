@@ -8,6 +8,7 @@
 | Base | branche `dev`, commit `beb1994`, arbre de travail **non commité** |
 | Périmètre de cette livraison | Consigne AG-00 du 20/12/2026, priorités 1 (E-10 bloc tactile, PO-08), 2 (E-09 HUD PC et HUD mobile) et 4 (textes). Priorités 3, 5 et 6 **non traitées** |
 | Statut proposé | NON TESTÉ en Studio ; logique pure testée sous Lune ; contrôle AG-09 à faire |
+| Mise à jour | 25/12/2026 : priorité 3 (E-07, E-08, E-12, E-13), base `d97cf4b`, non commitée : §10 |
 
 ## 1. Fichiers
 

@@ -64,6 +64,20 @@ function TouchModel.transparency(opacity: any, ui: any): number
 	return 1 - value / ui.Percent
 end
 
+-- §3.8 (CA-PVP-003-2) : pendant la préparation d'un round, le bloc reste visible à opacité 0,5 au plus
+-- (Transparency.PrepTouch) ; une opacité réglée plus basse est conservée.
+function TouchModel.prepTransparency(base: number, prep: boolean, ui: any): number
+	if not prep then
+		return base
+	end
+	return math.max(base, ui.Transparency.PrepTouch)
+end
+
+-- §3.8 : pendant la préparation, un appui est sans effet (aucune action publiée ; le serveur refuse de toute façon).
+function TouchModel.acceptsPress(prep: boolean): boolean
+	return not prep
+end
+
 -- PO-08 : bouton de saut Roblox trouvé => masqué, notre bouton Saut affiché.
 -- Introuvable (chemin d'instance non garanti) => repli : le bouton Roblox n'est pas touché ;
 -- notre Saut reste affiché si Touch.JumpFallbackKeepOurs (le joueur peut toujours sauter), sinon masqué.

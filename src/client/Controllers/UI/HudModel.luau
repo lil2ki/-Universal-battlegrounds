@@ -286,18 +286,6 @@ function HudModel.flashKey(kind: string?, ui: any): string?
 	return nil
 end
 
--- §3.8 : annonce de fin de round (MatchEvent RoundEnd { round, winnerUserId?, reason }).
-function HudModel.roundBanner(payload: any, winnerName: string?, ui: any): (string, { [string]: any })
-	local data = if type(payload) == "table" then payload else {}
-	if data.winnerUserId == nil then
-		return "match.round_draw", { n = data.round }
-	end
-	if type(data.reason) == "string" and table.find(ui.RoundEndTimeUp, data.reason) ~= nil then
-		return "match.time_up", {}
-	end
-	return "match.round_winner", { n = data.round, name = winnerName or "" }
-end
-
 -- §3.9 RoundInfo : victoires (joueur local, meilleur adversaire) depuis MatchEvent Score.
 function HudModel.scoreLine(scores: any, localUserId: number): (number, number)
 	local mine, other = 0, 0
@@ -314,6 +302,26 @@ function HudModel.scoreLine(scores: any, localUserId: number): (number, number)
 		end
 	end
 	return mine, other
+end
+
+-- Signature d'un texte (clé + arguments triés) : Kit.setTextIfChanged ne réécrit un libellé que si elle change
+-- (décomptes rafraîchis à chaque image). Clé absente => "" (texte vide).
+function HudModel.textSignature(key: string?, args: { [string]: any }?): string
+	if key == nil then
+		return ""
+	end
+	local parts = { key }
+	if args ~= nil then
+		local names = {}
+		for name in args do
+			table.insert(names, tostring(name))
+		end
+		table.sort(names)
+		for _, name in names do
+			table.insert(parts, name .. "=" .. tostring((args :: any)[name]))
+		end
+	end
+	return table.concat(parts, "\0")
 end
 
 -- §3.13 : clé du bandeau de résultat ; inconnu => nil.

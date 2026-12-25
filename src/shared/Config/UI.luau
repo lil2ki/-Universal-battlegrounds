@@ -381,10 +381,16 @@ local UI = {
 			Ranked = "disc.mode_ranked",
 		},
 		Banner = { AP = { 0.5, 0 }, Pos = { 0.5, 0.02 }, Size = { 0.40, 0.08 }, Z = 2, Min = { 0, 40 }, MaxText = 24 },
+		-- Texte dans la bannière (non chiffré par §3.7 : cadre plein, marges internes).
+		BannerText = { AP = { 0.5, 0.5 }, Pos = { 0.5, 0.5 }, Size = { 0.96, 0.9 }, Z = 3, MaxText = 24 },
 		Hint = { AP = { 0.5, 0 }, Pos = { 0.5, 1.05 }, Size = { 1, 0.6 }, Z = 3, MaxText = 18 },
 		Countdown = { AP = { 0.5, 0.5 }, Pos = { 0.5, 0.40 }, Size = { 0.20, 0.20 }, YY = true, Z = 4, MaxText = 120 },
 		PulseScale = 1.2,
 		PulseTween = 0.25,
+		PanelMaxText = 40, -- textes du BillboardGui (studs) : TextScaled borné
+		PanelName = "UB_DiscPanel_", -- préfixe des BillboardGui créés par le client dans PlayerGui (+ nom du disque)
+		CountdownState = "Countdown", -- état dont le texte se rafraîchit chaque seconde (disc.state.countdown)
+		ArenaWaitState = "ArenaWait", -- état qui fait passer la bannière à queue.arena_wait
 	},
 
 	-- §3.8 E-08
@@ -393,8 +399,18 @@ local UI = {
 		Prep = { AP = { 0.5, 0.5 }, Pos = { 0.5, 0.40 }, Size = { 0.22, 0.22 }, YY = true, Z = 4, MaxText = 120 },
 		RoundBanner = { AP = { 0.5, 0.5 }, Pos = { 0.5, 0.30 }, Size = { 0.7, 0.12 }, Z = 4, MaxText = 48 },
 		ForfeitBanner = { AP = { 0.5, 0.5 }, Pos = { 0.5, 0.30 }, Size = { 0.7, 0.10 }, Z = 4, MaxText = 36 },
+		-- Contenu d'ArenaLoading (non chiffré par §3.8) : spinner à gauche, texte à droite.
+		LoadingSpinner = { AP = { 0, 0.5 }, Pos = { 0.03, 0.5 }, Size = { 0.7, 0.7 }, YY = true, Z = 4 },
+		LoadingText = { AP = { 0, 0.5 }, Pos = { 0.22, 0.5 }, Size = { 0.74, 0.8 }, Z = 4, MaxText = 28 },
 		FightShow = 0.6,
-		BannerDuration = 2,
+		BannerDuration = 2, -- = Config.Pvp.Modes.Duel.RoundEndAnnounce (contrôlé par tests/UIOverlay)
+		-- [proposé] « TEMPS ! » affiché avant le gagnant (§3.8 « match.time_up puis gagnant ») ; le gagnant occupe le
+		-- reste de BannerDuration.
+		TimeUpShow = 0.8,
+		-- [proposé] RG-PVP-08 : sans préparation reçue à LoadKickAfter + LoadingGrace après Launch (match non créé ou
+		-- joueur retiré sans message), le spinner est retiré et common.error_generic est affiché.
+		LoadingGrace = 2,
+		PrepFlag = "Prep", -- drapeau UIState posé pendant la préparation (bloc tactile à 0,5 et sans effet, §3.8)
 	},
 
 	-- §3.9 E-09 (PC) et §3.10 E-10 (mobile)
@@ -613,7 +629,12 @@ local UI = {
 		LetterboxBottom = { AP = { 0, 1 }, Pos = { 0, 1 }, Size = { 1, 0.12 }, Z = 1 },
 		Banner = { AP = { 0.5, 1 }, Pos = { 0.5, 0.86 }, Size = { 0.6, 0.10 }, Z = 2, MaxText = 36 },
 		Skip = { AP = { 1, 1 }, Pos = { 0.97, 0.97 }, Size = { 0.14, 0.08 }, Z = 3, Min = { 120, 44 }, MaxText = 24 },
+		-- Contenu de MvpBanner (non chiffré par §3.12) : fond UB_UI_Banner_Mvp, couronne à gauche, texte.
+		BannerImage = { AP = { 0.5, 0.5 }, Pos = { 0.5, 0.5 }, Size = { 1, 1 }, Z = 2 },
+		BannerCrown = { AP = { 0, 0.5 }, Pos = { 0.02, 0.5 }, Size = { 0.8, 0.8 }, YY = true, Z = 3 },
+		BannerText = { AP = { 0.5, 0.5 }, Pos = { 0.55, 0.5 }, Size = { 0.82, 0.8 }, Z = 3, MaxText = 36 },
 		LetterboxTween = 0.3,
+		Reason = "Mvp", -- motif UIState (RG-NAV-12 : HUD et bloc tactile masqués)
 	},
 
 	-- §3.13 E-13
@@ -650,6 +671,23 @@ local UI = {
 		BannerFirst = 1.5, -- bandeau seul, puis tableau
 		ResultsTimeout = 5,
 		CellMaxText = 22,
+		-- Contenus non chiffrés par §3.13 (cellule du nom, gains, chargement), en échelle du parent.
+		NameCrown = { AP = { 0, 0.5 }, Pos = { 0.01, 0.5 }, Size = { 0.7, 0.7 }, YY = true, Z = 4 },
+		NameText = { AP = { 0, 0.5 }, Pos = { 0.16, 0.5 }, Size = { 0.82, 0.9 }, Z = 4 },
+		NameTop = { AP = { 0, 0 }, Pos = { 0.16, 0 }, Size = { 0.82, 0.55 }, Z = 4 }, -- variante étroite : 2 niveaux
+		NameSub = { AP = { 0, 1 }, Pos = { 0.16, 1 }, Size = { 0.82, 0.45 }, Z = 4 },
+		RewardsTitle = { AP = { 0, 0 }, Pos = { 0.02, 0.05 }, Size = { 0.2, 0.55 }, Z = 3, MaxText = 24 },
+		RewardsXp = { AP = { 0, 0 }, Pos = { 0.24, 0.05 }, Size = { 0.3, 0.55 }, Z = 3, MaxText = 24 },
+		RewardsShards = { AP = { 0, 0 }, Pos = { 0.56, 0.05 }, Size = { 0.3, 0.55 }, Z = 3, MaxText = 24 },
+		MvpDetailText = { AP = { 0, 0.5 }, Pos = { 0.02, 0.5 }, Size = { 0.96, 0.9 }, Z = 4, MaxText = 20 },
+		LoadingSpinner = { AP = { 0.5, 0.5 }, Pos = { 0.5, 0.45 }, Size = { 0.08, 0.08 }, YY = true, Z = 4 },
+		LoadingText = { AP = { 0.5, 0 }, Pos = { 0.5, 0.52 }, Size = { 0.6, 0.06 }, Z = 4, MaxText = 24 },
+		SkeletonRows = 2, -- §3.13 « Chargement » : lignes squelettes (1v1)
+		-- [proposé] Fin anticipée (S-02 de T-011 : fin forcée, Results et ReturnToHub dans le même pas) : un retour au
+		-- hub reçu moins de EarlyReturnBelow s après l'affichage laisse l'écran ouvert jusqu'au retour automatique
+		-- (ou au bouton). Doit rester < Config.Pvp.Flow.EndScreenDuration (contrôlé par tests/UIEnd).
+		EarlyReturnBelow = 2,
+		Reason = "End", -- motif UIState (RG-NAV-12)
 		RewardReasons = { -- Match/Rewards (T-011) : motif -> clé (« none » et « abandon » : pas de note)
 			antifarm = "end.no_rewards_short",
 			halved = "end.rewards_halved",
@@ -689,6 +727,7 @@ local UI = {
 		DiscMax = "UB_Max",
 		DiscCountdownEnd = "UB_CountdownEnd",
 		DiscQueuePos = "UB_QueuePos",
+		DiscId = "UB_DiscId", -- Player : disque où le joueur est inscrit (même valeur que Config.Pvp.Tech, I-1 de T-011)
 		TrainingPrefix = "UB_Training_", -- I-4 : état des options Training (attribut serveur, à fixer par AG-03)
 	},
 	Contexts = { Hub = "Hub", Training = "Training", Pit = "Pit", Queue = "Queue", Match = "Match" },
