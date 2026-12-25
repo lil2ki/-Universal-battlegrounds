@@ -92,7 +92,12 @@ local function report(self: any, message: string)
 	end
 end
 
+-- N-03 : une action terminée (annulée par une ré-entrance, par exemple clearFor appelé pendant un applyHit)
+-- n'épingle plus personne : sa demande ne serait jamais rendue.
 local function pin(self: any, cast: any, key: any)
+	if cast.done then
+		return
+	end
 	if not cast.pins[key] then
 		self.pinSeq += 1
 		cast.pins[key] = self.pinSeq
@@ -337,6 +342,26 @@ Behaviors.ExtendingStrike = function(self: any, cast: any, now: number)
 	end
 end
 
+-- N-01 (revue AG-10 du 22/12/2026, §3.6 règle 4) : destination de la traction du Grappin. Elle part du point figé
+-- `origin` (cast.origin pour une saisie), jamais de la position courante du lanceur, que le client propriétaire
+-- contrôle. La cible s'arrête devant le premier obstacle du segment, à une demi-largeur de corps, comme le pas
+-- d'attraction de l'Orbe (S-07) : elle n'est jamais tirée à travers un mur.
+local function pullDestination(self: any, origin: Vec, aim: Vec, from: Vec, ability: any): Vec
+	local to = withHeight(Shapes.add(origin, Shapes.scale(aim, ability.PullEndDistance)), from.Y)
+	local delta = Geometry.sub(to, from)
+	local dist = Geometry.length(delta)
+	if dist <= 0 then
+		return to
+	end
+	local dir = Shapes.scale(delta, 1 / dist)
+	local clearance = CombatConfig.Tech.HurtboxBodyRadius
+	local blocked = self.world.obstacle(from, Shapes.add(from, Shapes.scale(dir, dist + clearance)))
+	if blocked == nil then
+		return to
+	end
+	return Shapes.add(from, Shapes.scale(dir, math.max(0, math.min(dist, blocked - clearance))))
+end
+
 -- Grappin Élastique (GrabLine) : saisie imblocable de la 1re cible, traction, coup de tête.
 Behaviors.GrabLine = function(self: any, cast: any, now: number)
 	local ability = cast.ability
@@ -352,7 +377,6 @@ Behaviors.GrabLine = function(self: any, cast: any, now: number)
 	end
 	if d.grabbed == nil then
 		local reach = math.min(d.reachMax, d.speed * (now - cast.activeAt))
-		local casterPos = self.world.position(cast.key) or d.origin
 		for _, candidate in lineCandidates(self, cast, reach) do
 			-- S-01 : portée validée depuis le point figé au lancement (une dérive du client ne l'allonge pas).
 			local inRange = Shapes.flatDistance(cast.origin, candidate.position)
@@ -365,14 +389,14 @@ Behaviors.GrabLine = function(self: any, cast: any, now: number)
 				local spec =
 					Rules.catchSpec(ability.Id .. self.tech.GrabSuffix, d.grabActivation, d.origin, hold, true, false)
 				local result = hit(self, cast, candidate.key, spec)
+				if cast.done then
+					return -- N-03 : action terminée pendant l'applyHit (ré-entrance) : ni saisie ni épinglage
+				end
 				if result.outcome ~= "ignored" then
 					d.grabbed = candidate.key
 					d.grabAt = now
 					d.from = candidate.position
-					d.to = withHeight(
-						Shapes.add(casterPos, Shapes.scale(cast.aim, ability.PullEndDistance)),
-						candidate.position.Y
-					)
+					d.to = pullDestination(self, d.origin, cast.aim, candidate.position, ability) -- N-01
 					pin(self, cast, candidate.key)
 					emit(
 						self,
@@ -418,6 +442,9 @@ Behaviors.GrabLine = function(self: any, cast: any, now: number)
 		unpin(self, cast, target)
 		local source = self.world.position(cast.key) or d.origin
 		hit(self, cast, target, Rules.hitSpec(ability, d.headActivation, source, { isGrab = false }))
+		if cast.done then
+			return -- N-03 : action terminée pendant l'applyHit (ré-entrance)
+		end
 		emit(self, cast, "Headbutt", { target = target })
 		finish(self, cast)
 	end
@@ -881,11 +908,16 @@ local function startCinematic(self: any, cast: any, target: any, now: number)
 	local ult = cast.ability
 	local d = cast.data
 	cast.attackLive = false -- la cinématique termine l'action (setCinematic) : ce n'est pas une interruption
+	-- AN-09 : la cible est notée AVANT le premier setCinematic(true). Une panne ensuite (épinglage, par exemple)
+	-- passe par abortCast, dont releaseCinematic sort alors les DEUX participants de la cinématique.
+	d.target = target
 	self.api.setCinematic(cast.key, true, target)
 	self.api.setCinematic(target, true, cast.key)
 	pin(self, cast, cast.key)
 	pin(self, cast, target)
-	d.target = target
+	if cast.done then
+		return -- N-03 : action terminée pendant un épinglage (ré-entrance) : ni minuterie ni annonce
+	end
 	d.cinematicEnd = now + Rules.cinematicDuration(ult)
 	d.finalActivation = {}
 	emit(self, cast, "UltCinematic", {
@@ -907,14 +939,20 @@ local function endCinematic(self: any, cast: any, now: number)
 		local place = d.center
 		local casterPos = self.world.position(cast.key)
 		if ult.Behavior == "ConeCinematic" and casterPos then
-			local front = Shapes.add(casterPos, Shapes.scale(d.dir, ult.VictimEndOffsetForward))
-			place = (snapToGround(self, front, self.tech.GroundSearchDepth))
+			-- N-01 (revue AG-10 du 22/12/2026, §3.6 règle 4) : la victime est posée devant le point figé au lancement
+			-- (cast.origin), jamais devant la position courante du lanceur ; le point s'arrête au premier obstacle,
+			-- reculé de AimWallMargin, puis il est posé au sol (aimPoint). Elle n'est jamais posée derrière un mur.
+			local front = Shapes.add(cast.origin, Shapes.scale(d.dir, ult.VictimEndOffsetForward))
+			place = self:aimPoint(cast.origin, d.dir, front, ult.VictimEndOffsetForward)
 		end
 		if place then
 			move(self, cast, target, place, nil)
 		end
 		local source = casterPos or place
 		if casterIn then
+			-- N-02 (b) : la jauge du lanceur est consommée AVANT les dégâts finaux. Une panne après eux (sortie de
+			-- cinématique de la cible, par exemple) ne laisse plus une jauge pleine ni un nouvel ultime possible.
+			self.api.setAwakening(cast.key, Rules.gaugeAfter("hit"))
 			self.api.applyHit(cast.key, target, Rules.finalUltSpec(ult, d.finalActivation, source))
 			self.api.setCinematic(target, false, nil, "GettingUp")
 		else
@@ -923,10 +961,11 @@ local function endCinematic(self: any, cast: any, now: number)
 			self.api.applyHit(nil, target, Rules.finalUltSpec(ult, d.finalActivation, source))
 			self.api.setInvulnerable(target, now + CombatConfig.Ultimate.VictimWakeUpInvulnerability)
 		end
+	elseif casterIn then
+		self.api.setAwakening(cast.key, Rules.gaugeAfter("hit")) -- cible partie : l'ultime est consommé
 	end
 	if casterIn then
 		self.api.setCinematic(cast.key, false, nil, "Neutral")
-		self.api.setAwakening(cast.key, Rules.gaugeAfter("hit"))
 	end
 	emit(self, cast, "UltEnd", { target = target, completed = casterIn and targetIn })
 	finish(self, cast)
@@ -972,6 +1011,9 @@ local function evaluateUlt(self: any, cast: any, now: number)
 			end
 			local spec = Rules.catchSpec(ult.Id .. self.tech.CatchSuffix, catchActivation, center, nil, false, true)
 			local result = self.api.applyHit(cast.key, candidate.key, spec)
+			if cast.done then
+				return -- N-03 : action terminée pendant l'applyHit (ré-entrance) : aucune cinématique
+			end
 			if result.outcome ~= "ignored" then
 				caught = candidate.key
 				if rival and origin and ultContains(self, rival, origin) then
@@ -984,6 +1026,9 @@ local function evaluateUlt(self: any, cast: any, now: number)
 				candidate.key,
 				Rules.secondarySpec(ult, secondaryActivation, center, self.tech.SecondarySuffix)
 			)
+			if cast.done then
+				return -- N-03 : idem pour les cibles secondaires
+			end
 		end
 	end
 	if caught == nil then

@@ -14,10 +14,12 @@
 --   Pin.isPinned(key): boolean        au moins une demande en cours
 --   Pin.count(key, reason?): number   demandes en cours (toutes, ou d'un motif)
 --   Pin.refresh(key): boolean         réapplique l'ancrage au personnage courant s'il reste des demandes
---                                     (à appeler à CharacterAdded, une fois la HumanoidRootPart présente)
+--                                     (à appeler à CharacterAdded, une fois la HumanoidRootPart présente) ;
+--                                     true seulement si réappliqué (demandes en cours ET racine présente)
 --   Pin.clear(key): boolean           oublie toutes les demandes et désancre (appelé au départ du joueur)
--- `key` : Player (son personnage courant) ou Model d'un mannequin, comme CombatService. Un motif inconnu lève une
--- erreur. Appels sans attente (aucun yield), réservés au serveur.
+-- `key` : Player (son personnage courant) ou Model d'un mannequin, comme CombatService. N-04 : le Model du
+-- personnage COURANT d'un joueur est converti en son Player avant tout comptage (une seule entrée par personne).
+-- Un motif inconnu lève une erreur. Appels sans attente (aucun yield), réservés au serveur.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -48,15 +50,29 @@ local function ownerOf(key: any): Player?
 	return Players:GetPlayerFromCharacter(key)
 end
 
--- Effet réel, appelé par le compteur aux seules transitions (0 -> 1 : ancrage ; retour à 0 : désancrage).
-local function apply(key: any, pinned: boolean)
+-- N-04 : clé canonique. Le Model du personnage courant d'un joueur devient son Player, pour qu'une demande faite
+-- avec le Model et une autre avec le Player tiennent le même compteur. Un mannequin (Model sans joueur) reste tel
+-- quel.
+local function normalize(key: any): any
+	if typeof(key) == "Instance" and key:IsA("Model") then
+		local player = Players:GetPlayerFromCharacter(key)
+		if player ~= nil then
+			return player
+		end
+	end
+	return key
+end
+
+-- Effet réel, appelé par le compteur aux seules transitions (0 -> 1 : ancrage ; retour à 0 : désancrage) et par
+-- refresh. N-04 : true s'il a réellement agi, false sans HumanoidRootPart (refresh renvoie cette valeur).
+local function apply(key: any, pinned: boolean): boolean
 	local root = rootOf(key)
 	if root == nil then
-		return
+		return false
 	end
 	if pinned then
 		root.Anchored = true
-		return
+		return true
 	end
 	root.Anchored = false
 	root.AssemblyLinearVelocity = Vector3.zero
@@ -68,9 +84,10 @@ local function apply(key: any, pinned: boolean)
 	if not ok then
 		warn("[Pin] propriété réseau non rendue : " .. tostring(err))
 	end
+	return true
 end
 
-local counter = PinCounter.new({ apply = apply, reasons = Tech.PinReasons })
+local counter = PinCounter.new({ apply = apply, reasons = Tech.PinReasons, normalize = normalize })
 
 function Pin.acquire(key: any, reason: string): number
 	return counter:acquire(key, reason)

@@ -262,3 +262,67 @@ Preuves : cette section ; copies de travail et journaux dans le dossier temporai
 Statut proposé : prêt pour validation des lots 1 et 2 par AG-00, sous réserve de la revue ciblée AG-10 (S-01 à S-07), du scénario Studio du propriétaire (S-03) et de la décision d'AG-00 sur AN-09 (correctif conseillé, non bloquant)
 Risques / points ouverts : AN-07 à AN-10 ; lot 3 à faire après T-018 ; `Pin.refresh` à brancher par T-011 ; `MatchService` écrit encore `Anchored` ; S-03 non vérifiable sous Lune
 Prochaine action : AG-10 revue ciblée S-01 à S-07 ; AG-04 corrige AN-09 et ajoute les tests d'AN-07 et AN-08 (avec le lot 3) ; AG-00 décide ; le propriétaire joue le scénario du §6 (étapes 4, 6, 11, 12)
+
+## Recontrôle du 25/12/2026 (lot 2 bis)
+
+Périmètre : N-01, AN-09, N-02 (b), N-03, N-04, sur la copie `agent-aec019dfb0c256867` (HEAD `d97cf4b`, travail non commité). Contrôle par lecture du diff, rejeu de `run.sh` et mutations de mon cru (copie dans le dossier temporaire de session, jamais dans la copie contrôlée).
+
+### L1. Commandes rejouées
+
+- `bash tools/check/run.sh` : **code 0**, « toutes les vérifications passent » (StyLua, Selene, `check_source`, Rojo build compris). Lune **518 réussis, 0 échec**, conforme au chiffre annoncé par AG-04.
+- Le diff des tests ne retire qu'une ligne : la signature de la doublure `newCounter` de `FighterPins`, remplacée par une version à options. Aucune assertion retirée ni modifiée : **aucun test affaibli**.
+
+### L2. Contrôle par point de la consigne
+
+| Point | Constat par lecture | Cas | Résultat |
+|---|---|---|---|
+| N-01 Grappin | `pullDestination(origin = d.origin, aim, from = candidate.position)` : destination à `PullEndDistance` du point figé, sondée de la victime jusqu'à `to + HurtboxBodyRadius`, arrêt à une demi-largeur de corps. `casterPos` n'est plus lu. | P1, traction contre un obstacle forcé | PASSÉ |
+| N-01 Poing Colosse | `front` depuis `cast.origin`, puis `aimPoint(cast.origin, d.dir, front, VictimEndOffsetForward)` : coupe au mur, recule de `AimWallMargin` (1,5 ≥ `HurtboxBodyRadius` 1), pose au sol | P2, P2b | PASSÉ |
+| AN-09 | `d.target` posé avant le premier `setCinematic(true)` | AN-09 | PASSÉ |
+| N-02 (b) | jauge posée avant l'`applyHit` final ; branche « cible partie » consomme aussi la jauge | N-02 (b) | PASSÉ ; branche « cible partie » non couverte (voir M-B) |
+| N-03 | garde `cast.done` dans `pin`, `evaluateUlt` (capture, cible secondaire), `GrabLine` (saisie, coup de tête), `startCinematic` | N-03 (5 scénarios) | PASSÉ |
+| N-04 | `PinCounter.normalize` appliqué à `acquire`, `release`, `isPinned`, `count`, `refresh`, `clear` ; `Pin` convertit un `Model` de joueur par `GetPlayerFromCharacter` ; `apply` renvoie un booléen, `refresh` le relaie | 2 tests de logique, 1 contrôle statique | PASSÉ |
+
+Compatibilité T-011 (contrat 3) : la clé `Player` passe inchangée par `normalize` (seul un `Model` est converti), les signatures `acquire`, `release`, `isPinned`, `count`, `refresh`, `clear` sont inchangées ; `refresh` ne renvoie plus `true` à tort sans racine, ce que le §9.9 demandait. **Compatible.**
+
+### L3. Recherche d'un cas sans triche (N-01)
+
+Cas examinés par lecture :
+- Grappin, mur entre le lanceur et le point de destination : la sonde part de la victime, donc la victime s'arrête du côté où elle se trouve. Pas de franchissement.
+- Grappin, mur à moins d'une demi-largeur de la victime : `math.max(0, ...)` la laisse sur place, sans traversée.
+- Poing Colosse, mur plus proche que `AimWallMargin` : victime posée au point figé, jamais derrière le mur. Dérive du lanceur de 40 studs : la pose ne dépend plus de `casterPos` (sauf pour l'existence du lanceur, qui n'agit que sur la condition d'entrée de la branche).
+- Poing Colosse, lanceur absent (`casterPos` nil) : branche cône sautée, `place = d.center` (nil pour un cône), victime non déplacée. Pas de pose derrière un mur.
+
+**Aucun cas sans triche trouvé où une victime est posée derrière un mur ou dans un obstacle.** Limite : la sonde de traction suppose la ligne droite `from` vers `to` ; le pas intermédiaire (`lerp`) suit ce même segment, donc couvert. Pas de test en jeu (Studio), donc pas de preuve sur la géométrie réelle des obstacles (même réserve que S-03).
+
+### L4. Mutations de mon cru (suite Lune complète, témoin de la copie = 1 échec hors sujet : fichier d'ajouts d'Effects absent de ma copie réduite ; un échec de plus = mutation tuée)
+
+| ID | Mutation | Résultat |
+|---|---|---|
+| X1 | Grappin : sonde sans marge `+ clearance` (longueur du segment sondé = `dist`) | **SURVIVANTE** |
+| X2 | Poing Colosse : `aimPoint` depuis `casterPos` au lieu de `cast.origin` | tuée |
+| X3 | Grappin : garde `cast.done` retirée après le coup de tête | tuée |
+| X4 | `refresh` renvoie toujours `true` | tuée |
+| X5 | Grappin : sonde partant de `origin` au lieu de `from` | tuée |
+| X6 | `endCinematic` : consommation de la jauge retirée dans la branche « cible partie » | **SURVIVANTE** |
+
+Rappel : AG-04 annonce 30 mutations sur 30 détectées ; je ne les ai pas rejouées une à une, 6 mutations indépendantes jouées par moi (4 tuées, 2 survivantes). Les deux survivantes :
+
+- **M-A (X1, mineur)** : un obstacle situé entre `dist` et `dist + HurtboxBodyRadius` après la destination n'est pas détecté par les tests ; sans la marge dans la sonde, la victime est posée à moins d'un rayon de corps de l'obstacle, sans le traverser. Aucune traversée de mur : l'effet est un chevauchement possible du corps et d'un obstacle très proche de `to`. À couvrir par un test à obstacle forcé juste après `to`.
+- **M-B (X6, mineur)** : la branche « cible partie » de `endCinematic` (ajoutée par N-02 (b) pour garder la consommation de jauge quand la cible a disparu) n'a aucun test. Comportement identique à l'ancien, mais non protégé.
+
+### L5. Anomalies
+
+| ID | Gravité | Description | Preuve |
+|---|---|---|---|
+| AN-11 | mineur | Sonde de traction du Grappin non verrouillée sur la marge (M-A) : mutation X1 survit | ci-dessus |
+| AN-12 | mineur | Branche « cible partie » de `endCinematic` sans test (M-B) : mutation X6 survit | ci-dessus |
+
+Maintenus, hors périmètre (non rejoués) : N-02 (a), N-05, AN-07, AN-08, AN-10, E-5 (lot 3 ou T-011). Rappel signalé par AG-04, à confirmer par AG-02 : `UltDamageGivesCasterGauge` a désormais un effet s'il passe à `true`.
+
+### L6. Bilan
+
+- Cas passés : 6 points de la consigne sur 6 (N-01 Grappin, N-01 Poing Colosse, AN-09, N-02 (b), N-03, N-04), `run.sh` code 0, 518/518.
+- Cas échoués : 0. Bugs ouverts : 0 bloquant, 0 critique, 0 majeur, 2 mineurs nouveaux (AN-11, AN-12).
+- NON TESTÉS : `Pin.apply` et `SetNetworkOwner` en jeu (S-03), `GetPlayerFromCharacter` ailleurs que par contrôle statique, géométrie réelle des obstacles pour N-01 (Studio), relecture AG-10 de N-01 (faite en parallèle par AG-10, hors de ce rapport), mutations d'AG-04 non rejouées une à une.
+- Avis proposé : **prêt pour validation du lot 2 bis par AG-00**, sous réserve de la relecture AG-10 de N-01, du scénario Studio du propriétaire (S-03, critère 7) et de la décision d'AG-00 sur AN-11 et AN-12 (correctifs conseillés, non bloquants).

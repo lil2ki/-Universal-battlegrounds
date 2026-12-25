@@ -351,6 +351,8 @@ end
 -- onCharacterAdded, après placeInArena : if frozen[player] then Pin.refresh(player) end
 ```
 
+Mise à jour du 22/12/2026 (lot 2 bis, N-04) : clé normalisée et retour de `refresh`, voir le §10.5. Les noms, les motifs et les règles 1 à 5 ne changent pas.
+
 ### 9.10 Bilan du 22/12/2026
 
 **Commandes**
@@ -412,3 +414,201 @@ end
 2. S-03 et l'absence d'à-coups au désancrage (réserve 2) : à vérifier en jeu par le propriétaire (§6, étapes 4, 6, 11 et 12).
 3. `Pin.refresh` n'est pas branché automatiquement sur `CharacterAdded` : c'est un choix du contrat (§9.9, règle 3), à confirmer par AG-03 lors du lot 2 de T-011.
 4. Hors de cette passe : S-01 partie 2, S-02 (contrat d'exemption pour l'anti-mouvement), S-08 à S-14, et le lot 3 (après T-018).
+
+## 10. Lot 2 bis (décision AG-00 du 22/12/2026)
+
+Agent : AG-04. Consigne : fiche T-010, section « Décision AG-00 du 22/12/2026 (lots 1 et 2) », lot 2 bis, points 1 à 5. Sources : `T-010-revue-AG-10.md` §5.2 (N-01 à N-04), `T-010-controle-AG-09.md` §R6 (AN-09). Le lot 3 et les points mis en réserve (N-02 a, N-05, AN-07, AN-08, AN-10, E-5) ne sont pas traités.
+
+État de départ : commit `d97cf4b` de `dev`, dans une copie isolée du dépôt. `run.sh` code 0, Lune 508/508, dont T-010 80/80 (FighterKits 56, FighterRegistry 11, FighterShapes 7, FighterPins 6). Travail **sans commit** : AG-15 intègre.
+
+Mutations : uniquement dans des copies temporaires hors du dépôt (`src`, `tests`, `assets/manifest.json` et `T-015-manifest-ajouts.json`, que lit `Effects.spec`). La suite Lune complète est relancée à chaque fois. Témoin sans mutation : 518/518.
+
+Fichiers touchés (tous dans la liste autorisée de la fiche) :
+
+| Fichier | Nature |
+|---|---|
+| `src/shared/Fighters/Runtime.luau` | N-01 (`pullDestination`, pose de fin du Poing Colosse), AN-09, N-02 (b), N-03 |
+| `src/shared/Fighters/PinCounter.luau` | N-04 : option `normalize` ; `refresh` renvoie le résultat d'`apply` |
+| `src/server/Services/Fighters/Pin.luau` | N-04 : `normalize` par `GetPlayerFromCharacter` ; `apply` renvoie un booléen |
+| `tests/FighterKits.spec.luau` | 7 tests ajoutés (56 → 63), aucun test existant modifié |
+| `tests/FighterPins.spec.luau` | 3 tests ajoutés (6 → 9). La doublure `newCounter` accepte des options ; son `apply` renvoie `true` (racine présente), ou `false` pour une racine absente simulée. Aucune assertion retirée |
+| `docs/03-Suivi/rapports/T-010-preuves.md` | ce §10, et un renvoi à la fin du §9.9 |
+
+Aucune nouvelle clé de configuration, aucune valeur `[EQ]` modifiée. Aucun fichier de T-009, de T-011 (`Services/Match/**`, `shared/Match/**`), de `Net/**` ni de `docs/05-Design/` n'a été modifié.
+
+### 10.1 N-01 (majeur) : victime déplacée à travers un mur
+
+- **Constat** (revue AG-10 §5.2, recoupé par AG-00) :
+  - Grappin : `d.to` valait la position courante du lanceur plus `aim × PullEndDistance`, et la traction (`PivotTo`, sans collision) ne sondait aucun obstacle.
+  - Poing Colosse : la victime était posée à `position courante du lanceur + dir × VictimEndOffsetForward`, seulement posée au sol. Le cas P2 se produit sans triche : victime à 2,5 studs, mur à 3,5 studs, victime posée à 6 studs, derrière le mur.
+- **Correctif** (`Runtime.luau`) :
+  1. Grappin : nouvelle fonction locale `pullDestination(self, origin, aim, from, ability)`, appelée à la saisie avec `d.origin`, qui vaut `cast.origin` pour une saisie. La destination vaut le point figé plus `aim × PullEndDistance`, à la hauteur de la cible. Le segment est sondé par `world.obstacle(from, from + dir × (distance + HurtboxBodyRadius))`. En cas d'obstacle, la destination recule à `obstacle − HurtboxBodyRadius`, bornée entre 0 et la distance. C'est la règle du pas d'attraction de l'Orbe (S-07). La variable `casterPos` de `GrabLine`, devenue inutile, est retirée.
+  2. Poing Colosse (`endCinematic`) : `front = cast.origin + d.dir × VictimEndOffsetForward`, puis `place = self:aimPoint(cast.origin, d.dir, front, VictimEndOffsetForward)`. Le point est coupé au premier obstacle, reculé de `AimWallMargin`, puis posé au sol.
+- **Joueur honnête** : son `WalkSpeed` vaut 0 pendant l'action, et il est ancré pendant la cinématique. Hors des murs, rien ne change pour lui. Les tests existants passent sans modification : CA-CHR-002-3 (cible tirée à 2,5 studs), TA-ULT-001-2 (cible posée à 6 studs) et S-04 (c) (maintien à `PullEndDistance`).
+- **Tests ajoutés** (`tests/FighterKits.spec.luau`) :
+  - « N-01 P2 » : mur en z = −3,5, victime en z = −2,5. La victime n'est jamais derrière le mur (contrôle à chaque frame). Elle est posée au sol, à au plus 3,5 − `AimWallMargin` (soit 2,0) du point figé, et subit les 30 dégâts.
+  - « N-01 P2b » : la racine du lanceur dérive en (40 ; 0) pendant l'activation, avec un mur en x = 20. La victime est prise (cône évalué depuis le point figé) et ne passe jamais x = 20. Elle est posée exactement en (0 ; −6), soit `VictimEndOffsetForward` devant le point figé, et subit les 30 dégâts.
+  - « N-01 P1 » : la racine du lanceur passe en (30 ; 0), derrière un mur en x = 10, pendant l'activation ; la cible est à 10 studs. La saisie est validée depuis le point figé, et la cible n'atteint jamais x = 10. La destination diffusée (`Grab.to`) est à `PullEndDistance` du point figé, dans l'axe. La cible est tirée en (0 ; −2,5), et le coup de tête est porté (7 dégâts).
+  - « N-01 : traction du Grappin contre un obstacle forcé sur le segment » : un muret bas en z = −6, que le bras et la vue franchissent. Le rayon du lancement (qui part du point figé) et la ligne de vue sont forcés, comme dans le test S-07 « ligne de vue forcée ». La destination est raccourcie à −6 − `HurtboxBodyRadius` = −7, et la cible s'y arrête sans jamais passer l'obstacle.
+- **Mutations** (§10.6) : N01-1 à N01-4, plus les variantes N01-2b et N01-3b. Toutes sont détectées.
+- **Remarques** :
+  - La garde `casterPos` (lanceur positionné) est conservée pour la pose du Poing Colosse. Si le personnage du lanceur a disparu, la victime reste où elle est, comme avant (E1).
+  - Si un mur se trouve à moins de `AimWallMargin` devant le point figé, la victime est posée sur le point figé lui-même (recul borné à 0), donc contre le lanceur. C'est un cas limite : pour être prise, la victime doit alors se trouver entre le lanceur et ce mur.
+  - **Inchangé, hors consigne** : la `sourcePosition` du coup de tête et des dégâts finaux reste la position courante du lanceur. Dans `Session.applyHit`, elle ne sert qu'au sens d'un recul et au contrôle de face d'une garde. Aujourd'hui, ces deux coups n'ont pas de recul (étourdissement pour l'un, aucune réaction pour l'autre) et ne sont pas blocables : aucun déplacement n'en découle. À reprendre si un recul y est ajouté. Signalé à AG-10 pour la relecture de N-01.
+
+### 10.2 AN-09 : panne au début d'une cinématique
+
+- **Constat** (recontrôle AG-09 §R6, recoupé par AG-00) : `startCinematic` affectait `d.target` après les deux `setCinematic(true)` et les deux épinglages. Or `releaseCinematic` sort aussitôt quand `d.target` est nil. Une panne entre les deux laissait donc les deux participants en `Cinematic`, sans minuterie, alors que `inCinematic` était faux.
+- **Correctif** : `d.target = target` est affecté en tête de `startCinematic`, avant le premier `setCinematic(true)`. Une panne ultérieure passe par `abortCast`, dont `releaseCinematic` libère alors les deux participants. `inCinematic` devient vrai dès l'entrée dans `startCinematic` : sans effet observable, la fonction s'exécute sans rendre la main.
+- **Test** « AN-09 : panne d'épinglage au début de la cinématique de l'Implosion » : c'est la sonde d'AG-09. La doublure `setPinned` lève une erreur pour le lanceur dès que la cible est en `Cinematic`. Après `Activation + CinematicDuration + 1` s :
+  - la panne est journalisée ;
+  - A et D sont `Neutral`, désépinglés, sans aucune demande en cours ;
+  - `inCinematic` est faux, l'action est retirée et aucun dégât n'est infligé.
+- **Mutation AN09-1** (affectation remise après les épinglages) : détectée, par ce test et par le scénario « épinglage » de N-03.
+
+### 10.3 N-02 (b) : jauge réconciliée malgré une panne
+
+- **Constat** (revue AG-10, sonde P3) : une erreur survenue après les dégâts finaux faisait passer la main à `abortCast`. La cible avait perdu 30 PV, mais la jauge du lanceur restait à 100, et un nouvel ultime était accepté aussitôt.
+- **Correctif** (`endCinematic`) : si le lanceur est présent, `setAwakening(gaugeAfter("hit"))` est appelé juste avant l'`applyHit` final, et non plus à la fin. Si la cible est partie, la jauge est posée comme avant (branche `elseif casterIn`). La sortie de cinématique du lanceur reste à la fin.
+- **Effet de bord à signaler** : la clé `Config.Combat.Awakening.UltDamageGivesCasterGauge` (`[EQ-proposé]`) vaut `false` aujourd'hui.
+  - Avant, un éventuel gain dû à l'`applyHit` final était écrasé par la pose de la jauge qui suivait.
+  - Désormais, si la clé passait à `true`, ce gain s'ajouterait à `AfterHit`.
+  - Avec la valeur actuelle, le résultat est identique (0). C'est un point pour AG-02 si cette clé doit un jour changer.
+- **Test** « N-02 (b) : panne après les dégâts finaux de l'ultime » : deux pannes sont jouées.
+  1. La consigne : `setCinematic(cible, false, "GettingUp")` lève une erreur.
+  2. L'`applyHit` final lève une erreur après avoir appliqué les dégâts, comme le ferait un abonné en erreur.
+
+  Dans les deux cas : la panne est journalisée, les 30 dégâts sont appliqués, la jauge du lanceur vaut `AfterHit` (0), les participants sont sortis de `Cinematic` et un nouvel ultime est refusé (motif `awakening`).
+- **Mutations** : N02-1 (jauge posée juste après l'`applyHit`) est détectée par la panne 2. N02-2 (jauge posée à la fin, l'ordre d'avant le correctif) est détectée dès la panne 1.
+
+### 10.4 N-03 : aucun épinglage par une action terminée
+
+- **Constat** (revue AG-10, sonde P5) : `pin` ne regardait pas `cast.done`. Si `clearFor` était appelé pendant un `applyHit` (signaux synchrones), l'action terminée ré-épinglait ses participants, qui restaient bloqués.
+- **Correctif** (`Runtime.luau`) :
+  1. `pin` ne fait rien si `cast.done`.
+  2. `evaluateUlt` s'arrête si `cast.done` après l'`applyHit` de capture, et après celui de chaque cible secondaire.
+  3. `GrabLine` s'arrête si `cast.done` après le coup de saisie : ni saisie, ni épinglage, ni annonce `Grab`. Même chose après le coup de tête : pas d'annonce `Headbutt` après l'annulation.
+  4. Complément, pour la ré-entrance pendant un épinglage : `startCinematic` s'arrête si `cast.done` après les épinglages, sans minuterie ni annonce `UltCinematic`.
+- **Contrat de T-011** (rappel de la décision AG-00) : ne jamais appeler `clearFor` depuis un abonné d'un signal de `CombatApi`. T-011 le respecte (`T-011-preuves.md` §7.4, contrat 2). Ces gardes sont une défense en profondeur.
+- **Test** « N-03 : clearFor appelé pendant un applyHit ou un épinglage (ré-entrance) » : cinq scénarios, où une doublure appelle `clearFor("A")` :
+  1. pendant la capture du Poing Colosse (consigne : doublure d'`api.applyHit`) ;
+  2. pendant le coup d'une cible secondaire ;
+  3. pendant l'épinglage du lanceur au début de la cinématique de l'Implosion (doublure de `setPinned`) ;
+  4. pendant le coup de saisie du Grappin ;
+  5. pendant le coup de tête.
+
+  Pour chaque scénario, à la fin :
+  - aucune demande d'épinglage ne reste, et personne n'est ancré ni en `Cinematic` ;
+  - `inCinematic` est faux et aucune action n'est en cours ;
+  - aucune annonce `UltCinematic` ni `Headbutt` n'a été diffusée, ni `Grab` pour les scénarios 1 à 4 ;
+  - l'annulation est diffusée (`reset`).
+- **Mutations** : N03-1 à N03-6 sont détectées. À la première passe, N03-2 (arrêt après la capture retiré) survivait : la cible secondaire du scénario 1 déclenchait la garde suivante, qui arrêtait l'action à sa place. La cible secondaire est désormais réservée au scénario 2, et N03-2 est détectée.
+
+### 10.5 N-04 : contrat de `Pin`
+
+- **Constat** (revue AG-10 §5.2, recoupé par AG-00) :
+  - `Pin` passait la clé telle quelle au compteur : le `Model` d'un joueur et son `Player` créaient deux compteurs pour la même racine.
+  - `refresh` renvoyait `true` dès qu'il restait des demandes, même sans racine.
+- **Correctif** :
+  1. `PinCounter.new` accepte une option `normalize(key)`, l'identité par défaut. Toutes les opérations (`acquire`, `release`, `isPinned`, `count`, `refresh`, `clear`) passent la clé par `normalize` avant le compteur, et `apply` reçoit la clé normalisée.
+  2. `Pin` fournit `normalize` : un `Model` pour lequel `Players:GetPlayerFromCharacter` renvoie un joueur devient ce `Player`. Le `Model` d'un mannequin reste tel quel.
+  3. L'`apply` de `Pin` renvoie `false` sans `HumanoidRootPart`, et `true` après l'ancrage ou le désancrage. `PinCounter.refresh` renvoie `true` seulement si `apply` a renvoyé `true`. `acquire`, `release` et `clear` ignorent ce retour (comportement inchangé).
+- **API publique du §9.9** : noms, motifs, signatures et règles 1 à 5 sont inchangés. Deux précisions :
+
+| Élément | Précision du 22/12/2026 (N-04) |
+|---|---|
+| `Pin.refresh(key)` | `true` seulement si l'ancrage a été réappliqué : demandes en cours **et** `HumanoidRootPart` présente. Sinon `false` |
+| `key` | Le `Model` du personnage **courant** d'un joueur et son `Player` désignent la même entrée. Un ancien personnage, dont le `Model` n'est plus `player.Character`, n'est pas converti. La forme conseillée reste le `Player` |
+
+- **Compatibilité avec T-011** :
+  - `MatchService` utilise la clé `Player` et le motif `MatchFreeze`. Il appelle `Pin.refresh(player)` sans lire le retour (l. 182 et 695) : comportement inchangé.
+  - `FighterService` utilise un `Player` ou le `Model` d'un mannequin : inchangé.
+  - Les tests `Match*.spec.luau` passent, 107/107. Cela comprend `MatchExecutor`, qui utilise le vrai `PinCounter` sans `normalize` avec un `apply` sans retour, et `MatchServiceContracts`.
+- **Tests ajoutés** (`tests/FighterPins.spec.luau`) :
+  - « N-04 : deux clés de la même personne (normalisation) ». Normalisation factice : « P_model » devient « P ». Le gel est demandé sous « P », la capacité sous « P_model ». Résultats :
+    - un seul compteur (total 2) et un seul ancrage, sur la clé canonique ;
+    - la première libération ne désancre pas ;
+    - le dégel demandé sous l'autre clé désancre ;
+    - `refresh` et `clear` fonctionnent aussi sous la clé `Model`.
+
+    Témoin sans normalisation : deux compteurs.
+  - « N-04 : refresh renvoie false sans racine ». Le test enchaîne trois cas :
+    1. sans demande : `false` ;
+    2. demande en cours mais racine absente : `false`, sans effet réel, et la demande reste comptée ;
+    3. racine revenue : `true`, ancrage réappliqué.
+  - « N-04 : Pin normalise par GetPlayerFromCharacter ; apply renvoie false sans racine ». C'est un contrôle statique du source, parce que `Pin` demande Roblox et ne s'exécute pas sous Lune. Il vérifie que :
+    - `normalize` est transmise au compteur, convertit un `Model` par `Players:GetPlayerFromCharacter(key)` et rend la clé sinon ;
+    - `apply` est typé `boolean`, renvoie `false` sans racine, et `true` après l'ancrage et après le désancrage ;
+    - `Pin.refresh` renvoie le résultat du compteur.
+- **Mutations** : N04-1 à N04-11 sont détectées.
+- **Non fait** (facultatif dans la revue, absent de la consigne) : ne pas rendre la propriété réseau quand `player.Parent == nil`, au départ du joueur.
+
+### 10.6 Bilan du 22/12/2026 (lot 2 bis)
+
+**Commandes**
+
+| Commande (racine de la copie) | Résultat |
+|---|---|
+| `bash tools/check/run.sh` | **code 0** : « toutes les vérifications passent ». Manifeste validé, `Assets.luau` régénéré, tests Python OK, `check_source` (110 fichiers conformes : aucun nombre en dur hors Config, aucun `rbxassetid`), StyLua, Selene (0 erreur, 0 avertissement), Rojo build |
+| Tests Lune (dans `run.sh`) | **518 réussis, 0 échec** (508 au départ, plus 10 tests ajoutés) |
+| Suites T-010 | FighterKits **63/63**, FighterRegistry **11/11**, FighterShapes **7/7**, FighterPins **9/9** : **90/90** |
+| Suites T-011 et T-009 (non modifiées) | `Match*` 107/107, `FighterState` 5/5 |
+
+**Témoin inverse R0** : le code des lots 1 et 2 (`Runtime`, `PinCounter` et `Pin` de `d97cf4b`), joué avec les nouveaux tests, donne **508 réussis et 10 échecs**. Ce sont exactement les 10 tests ajoutés : chacun détecte le défaut qu'il couvre.
+
+**Mutations** (état final, suite Lune complète à chaque fois, témoin 518/518) : **30 jouées, 30 détectées.**
+
+| ID | Mutation | Détectée par (premier test en échec) |
+|---|---|---|
+| N01-1 | Grappin : `d.to` depuis la position courante | N-01 P1 : « destination à PullEndDistance du point figé » (9,03 ; −7,74) |
+| N01-2 | Grappin : sonde de traction retirée | Traction contre un obstacle forcé : « jamais de l'autre côté de l'obstacle » |
+| N01-2b | Grappin : sonde sans demi-largeur de corps | Traction contre un obstacle forcé : « destination raccourcie » (−6 au lieu de −7) |
+| N01-3 | Poing Colosse : `front` depuis la position courante, borne conservée | N-01 P2b : « posée à VictimEndOffsetForward devant le point figé » (5,93 ; −0,89) |
+| N01-3b | Poing Colosse : `front` et borne depuis la position courante | N-01 P2b : « jamais derrière le mur » (x = 40) |
+| N01-4 | Poing Colosse : borne au mur retirée | N-01 P2 : « jamais derrière le mur » (−6) |
+| AN09-1 | `d.target` remis après les épinglages | AN-09 : « lanceur sorti de la cinématique » ; N-03, scénario « épinglage » |
+| N02-1 | Jauge posée juste après l'`applyHit` final | N-02 (b), panne 2 : « jauge réconciliée » (100 au lieu de 0) |
+| N02-2 | Jauge posée à la fin (ordre d'avant le correctif) | N-02 (b), panne 1 : « jauge réconciliée » (100 au lieu de 0) |
+| N03-1 | Contrôle de `cast.done` retiré de `pin` | N-03, scénario « épinglage » : demande restante pour D (1 au lieu de 0) |
+| N03-2 | `evaluateUlt` : arrêt après la capture retiré | N-03, scénario « capture » : A en `Cinematic` |
+| N03-3 | `evaluateUlt` : arrêt après une cible secondaire retiré | N-03, scénario « cible secondaire » : A en `Cinematic` |
+| N03-4 | `GrabLine` : arrêt après le coup de saisie retiré | N-03, scénario « saisie » : « aucune saisie annoncée » |
+| N03-5 | `GrabLine` : arrêt après le coup de tête retiré | N-03, scénario « coup de tête » : « aucun coup de tête annoncé après l'annulation » |
+| N03-6 | `startCinematic` : arrêt après les épinglages retiré | N-03, scénario « épinglage » : « aucune cinématique annoncée » |
+| N04-1 | `acquire` sans normalisation | N-04 normalisation : « même compteur » (1 au lieu de 2) |
+| N04-2 | `release` sans normalisation | N-04 normalisation : « première libération » (0 au lieu de 1) |
+| N04-3 | `isPinned` sans normalisation | N-04 normalisation : « toujours ancré » |
+| N04-4 | `count` sans normalisation | N-04 normalisation : `count("P_model")` (0 au lieu de 2) |
+| N04-5 | `refresh` sans normalisation | N-04 normalisation : « refresh sous la clé Model » |
+| N04-6 | `clear` sans normalisation | N-04 normalisation : « clear sous la clé Model » |
+| N04-7 | `refresh` renvoie `true` sans regarder `apply` (retour d'avant le correctif) | N-04 refresh : « aucune racine : rien de réappliqué » |
+| N04-8 | `Pin` : normalisation non transmise au compteur | N-04 contrôle statique : « la normalisation est passée au compteur » |
+| N04-9 | `Pin` : `apply` renvoie `true` sans racine | N-04 contrôle statique : « apply renvoie false sans HumanoidRootPart » |
+| N04-10 | `Pin` : normalisation sans `GetPlayerFromCharacter` | N-04 contrôle statique : « Model d'un joueur -> Player » |
+| N04-11 | `Pin` : `apply` ne renvoie rien après le désancrage | N-04 contrôle statique : « true après l'ancrage et après le désancrage » |
+| M4 | Rappel : conflit A3 inversé | A3 ; S-01 conflit |
+| S01-2 | Rappel : ligne du Grappin depuis la position courante | S-01 Grappin (dérive) ; S-01 Grappin (recul) |
+| S04-4 | Rappel : Grappin poursuivi sur une cible en cinématique | S-04 (a) : « pas de coup de tête » |
+| S06-4 | Rappel : `abortCast` ne sort pas de la cinématique | S-06 fin de cinématique ; AN-09 |
+
+Les quatre mutations de la consigne pour N-01 (`d.to` depuis la position courante, sonde retirée, `front` depuis la position courante, borne au mur retirée) sont N01-1, N01-2, N01-3 et N01-4. Celle d'AN-09 est AN09-1, celle de N-02 (b) est N02-1 (et N02-2), et celle de N-03 est N03-1.
+
+**Tests existants** : aucun n'a été affaibli. Le diff des tests ne retire qu'une ligne : la signature de la doublure `newCounter` de `FighterPins`, remplacée par une version à options. Aucune assertion n'a été retirée ni modifiée.
+
+**État par point de la consigne**
+
+| Point | État le 22/12/2026 |
+|---|---|
+| 1. N-01 (majeur) | Codé (Grappin et Poing Colosse, depuis le point figé, bornés au mur). Testé : P2, P2b, P1 et la traction contre un obstacle forcé. 6 mutations détectées, dont les 4 de la consigne. Relecture AG-10 de N-01 attendue |
+| 2. AN-09 | Codé, testé (sonde d'AG-09), mutation détectée |
+| 3. N-02 (b) | Codé, testé (deux pannes), 2 mutations détectées. Effet de bord sur `UltDamageGivesCasterGauge` signalé (§10.3) |
+| 4. N-03 | Codé (`pin`, `evaluateUlt`, `GrabLine`, plus `startCinematic`), testé (5 scénarios), 6 mutations détectées |
+| 5. N-04 | Codé (`PinCounter.normalize`, `Pin.normalize`, retour d'`apply` et de `refresh`), testé (2 tests de logique, 1 contrôle statique), 11 mutations détectées. API du §9.9 compatible avec T-011 |
+
+**Points ouverts** :
+
+1. `sourcePosition` du coup de tête du Grappin et des dégâts finaux du Poing Colosse : elle reste la position courante du lanceur. Elle n'a aucun effet de déplacement aujourd'hui (§10.1). À regarder par AG-10 à la relecture de N-01.
+2. `UltDamageGivesCasterGauge` : ce booléen a maintenant un effet s'il passe à `true` (§10.3). Point pour AG-02.
+3. N-04, facultatif : propriété réseau rendue à un joueur qui part (`player.Parent == nil`), sans effet en jeu. Non fait.
+4. `Pin.apply` et `SetNetworkOwner` restent NON TESTÉS en jeu (S-03, scénario §6 au propriétaire). La normalisation par `GetPlayerFromCharacter` n'est vérifiée que de façon statique sous Lune.
+5. Hors de cette passe, inchangés : N-02 (a), N-05, AN-07, AN-08, E-5 (lot 3, après T-018), AN-10 (T-011), S-01 partie 2, S-02, S-08 à S-14.
