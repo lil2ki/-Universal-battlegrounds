@@ -250,6 +250,33 @@ return function(t)
 		end
 	)
 
+	-- Tech.M1GateMargin : aux bornes comparées par le client et le serveur, le client est plus strict d'une marge, pour
+	-- qu'une égalité d'instants arrondie différemment de part et d'autre ne produise aucun refus serveur.
+	t.test(
+		"Bornes : le client est plus strict que le serveur de Tech.M1GateMargin (ouverture, ServerMinInterval)",
+		function()
+			local margin = Combat.Tech.M1GateMargin
+			local g = fresh()
+			send(g, 0, 1)
+			local open = CADENCE - M1.InputBuffer
+			t.eq(
+				(M1Gate.press(g, open, "AttackActive")),
+				nil,
+				"ouverture exacte (acceptée par le serveur) : refus local"
+			)
+			t.eq((M1Gate.press(g, open + margin * 0.5, "AttackActive")), nil, "dans la marge : refus local")
+			t.ok((M1Gate.press(g, open + margin * 2, "AttackActive")) ~= nil, "au-delà de la marge : envoyé")
+			local h = fresh()
+			send(h, 0, 1)
+			M1Gate.cancel(h, 0.05)
+			t.eq((M1Gate.press(h, M1.ServerMinInterval, "Neutral")), nil, "ServerMinInterval exact : refus local")
+			t.ok(
+				(M1Gate.press(h, M1.ServerMinInterval + margin * 2, "Neutral")) ~= nil,
+				"au-delà de la marge : envoyé"
+			)
+		end
+	)
+
 	t.test(
 		"TA-CBT-001-3 (c) côté client : appuis 0,00 / 0,10 / 0,20 / 0,30 / 0,40 s : 0,00 et 0,20 s envoyés",
 		function()
