@@ -247,3 +247,162 @@ Correctif proposé :
 - **Statut proposé : À CORRIGER, limité à N-01.** C'est un correctif local à `Runtime`, avec 2 tests. Les mineurs N-02 à N-05 peuvent suivre au lot 3 ou avant SM-4.
 - Si AG-00 retient N-01 en réserve, la revue ciblée ne relève rien d'autre de bloquant pour le critère 6.
 - Après correction de N-01 : contrôle AG-09 (tests P1 et P2), puis relecture AG-10 limitée à N-01.
+
+## 6. Revue ciblée du 25/12/2026 (lot 2 bis)
+
+| Champ | Valeur |
+|---|---|
+| Date | 25/12/2026 |
+| Demande | Fiche T-010, décision AG-00 du 22/12/2026, « Ensuite », point 2 : relecture de N-01, étendue par la demande du 25/12/2026 à N-02 (b), N-03, N-04, AN-09, au point ouvert 1 d'AG-04 et à l'inventaire du contrat d'exemption de T-022 |
+| Code relu | Copie `agent-aec019dfb0c256867`, HEAD `d97cf4b` plus le travail non commité d'AG-04 (`Runtime.luau`, `PinCounter.luau`, `Pin.luau`, tests `FighterKits` et `FighterPins`, preuves §10). En lecture : `Combat/Session.applyHit`, `Combat/Fighter` (`receiveHit`, `setCinematic`), `CombatService` (abonnés, `runMotion`), `FighterService` (monde), `MatchService` (abonnés, `Pin`), `World/GreyMap`. Dans la copie principale : `architecture-v1.md` §8, `T-011.md`, `T-011-preuves.md` §7.4 |
+| Exécution | Sur des copies dans le dossier temporaire, jamais dans la copie relue. Lune **518/518**. 10 sondes AG-10 (Q1 à Q7, dont Q5 à quatre instants), non versées au dépôt. 2 mutations de la consigne rejouées (N01-1, N01-4), détectées. 1 essai des correctifs proposés ci-dessous (N-06, N-08) : 518/518 |
+| Limites | Revue statique et Lune. `Pin.apply`, `SetNetworkOwner` et `GetPlayerFromCharacter` sont NON TESTÉS en jeu (pas de Studio). La doublure de `FighterKits` modélise les murs par des plans infinis ; les sondes Q2, Q4 et Q5 utilisent des boîtes finies (échantillonnage à 0,01 stud) |
+
+### 6.1 N-01 : chemin sans triche et chemins avec un client modifié (point 1)
+
+**Code relu.**
+- Grappin : `pullDestination` (`Runtime.luau` l. 349-363) part de `d.origin`, qui vaut `cast.origin` pour une saisie (`launchLine`, l. 273). La destination est `origine + aim × PullEndDistance`, à la hauteur de la cible. Le segment `from → to` est sondé, prolongé de `HurtboxBodyRadius`, et la destination recule à `obstacle − HurtboxBodyRadius`. Elle est calculée une seule fois, à la saisie (l. 399). La traction suit ensuite `lerp(from, to)` : elle ne relit ni la position du lanceur ni celle de la victime.
+- Poing Colosse : la pose part de `cast.origin` (l. 945-946), par `aimPoint`, qui coupe au premier obstacle, recule de `AimWallMargin` et pose au sol. La position courante du lanceur ne sert plus qu'à la garde de présence (`casterPos`, E1) et à la `sourcePosition` (§6.2).
+
+**Chemin sans triche : fermé.**
+- Tests d'AG-04 : P2 (mur à 3,5, victime posée à 2,0 au plus), P2b, P1 et traction contre un obstacle forcé.
+- Mutations rejouées : N01-1 (`d.to` depuis la position courante) est détectée par le contrôle de destination de P1. La cible, elle, ne franchit toujours pas le mur : la sonde de traction l'arrête. Ce sont deux barrières indépendantes. N01-4 (borne au mur retirée) est détectée par P2 (victime en z = −6).
+- Sondes AG-10, toutes conformes :
+
+| Sonde | Situation | Résultat |
+|---|---|---|
+| Q2 | Poteau fin réel, hors de la ligne de vue (point figé → cible), mais sur le segment de traction : cible en (1,4 ; −10), poteau x ∈ [0,5 ; 0,75], z ∈ [−6,2 ; −5,8] | Destination raccourcie en (0,87 ; −7,18), à 1 stud du poteau dans l'axe de la traction ; jamais dans le poteau |
+| Q3 | Cible plus proche que `PullEndDistance` (1,5 stud), mur juste derrière elle (z = −2,8) : la traction la pousse vers le mur | Arrêt en z = −1,8, soit `HurtboxBodyRadius` devant le mur |
+| Q4 | Poing Colosse, poteau sur l'axe à 2 studs, victime au bord du cône (17 studs, 30°) | Victime posée en (0 ; −0,5), devant le poteau ; 30 dégâts. Voir N-07 et le §6.5 (M-12) |
+
+**Client modifié : aucun chemin restant pour les deux déplacements visés.**
+- *Position du lanceur falsifiée pendant l'activation* : sans effet, puisque tout part du point figé (P1, P2b).
+- *Position du lanceur falsifiée après la saisie, pendant la traction* : le lanceur n'est pas épinglé pendant le Grappin. La sonde Q1 le déplace en (30 ; −5), derrière un mur en x = 10, juste après la saisie. La cible arrive quand même en (0 ; −2,5), devant le point figé, sans franchir le mur.
+- *Position du lanceur pendant la cinématique* : il est épinglé, donc ancré. Sa position n'entre de toute façon plus dans la pose.
+- *Position de la victime falsifiée* :
+  - elle n'est lue qu'une fois, à la saisie (`from`) ; la sonde part de ce point, et le seul effet porte sur sa propre trajectoire ;
+  - pendant l'épinglage, aucune relecture : la trajectoire est calculée par le serveur ;
+  - en jeu, une pièce ancrée appartient au serveur, et le client ne peut plus répliquer sa position. C'est NON TESTÉ en jeu (S-03), voir l'essai 2 du §6.7.
+- *Cible non épinglée* (racine absente au moment de `Pin.acquire`, ou victime qui résiste à `PivotTo`) : les poses du serveur restent sur le segment sondé. Une victime qui se déplace elle-même à travers un mur relève de S-02, pas de T-010.
+
+**Résidus, connus, aucun n'est une régression :**
+- **R-1 (lié à S-02) : origine dans un obstacle.**
+  - Un rayon qui part de l'intérieur d'une pièce ne la détecte pas.
+  - Un client qui place sa racine dans un mur épais avant de lancer (le mur de bordure fait 4 studs, `Pvp.World.Hub.WallThickness`) obtient un `cast.origin` dans ce mur. La pose du Poing Colosse (6 studs le long de `d.dir`) peut alors rester dans le mur, et la physique éjecte la victime d'un côté ou de l'autre.
+  - Il faut d'abord traverser un mur, ce qui est S-02. La règle 6 du §8.11 de l'architecture prévoit déjà qu'aucun point `arena_bounds` ne soit compté à la victime (contrat, code sous T-023).
+  - Correctif possible avant T-023, facultatif : refuser une intention dont l'origine est dans une pièce solide (`GetPartBoundsInRadius`).
+- **R-2 : un seul rayon, à la hauteur de la racine.** Un obstacle plus bas que la racine, ou une fente plus étroite que le corps, n'arrête pas la traction. C'est le résidu déjà noté pour S-07 et S-10. Aucun changement de zone n'en résulte : un muret à hauteur de genou se franchit à pied.
+
+**Conclusion N-01 : levé**, sans triche comme avec un client modifié, pour la traction du Grappin et pour la pose du Poing Colosse. Réserve : l'ancrage en jeu (S-03) reste NON TESTÉ.
+
+### 6.2 `sourcePosition` du coup de tête et des dégâts finaux (point 2)
+
+- **Usage** : dans `Session.applyHit`, `sourcePosition` ne sert qu'à deux choses :
+  - la garde de face, `fromFront` (l. 286-294), lue par la parade (`Fighter` l. 954) et par le blocage (l. 979) ;
+  - la direction `away`, pour le recul de garde et le knockback (l. 308, 322, 336-346).
+
+  Il n'y a **aucun contrôle de portée** dans `applyHit`.
+- **Aujourd'hui, sans effet** :
+  - Coup de tête : `Unblockable = true`, `Parryable = false`, `Reaction = Stun`. Ni garde, ni parade, ni recul.
+  - Dégâts finaux du Poing Colosse : `finalUltSpec` fixe dans le code `blockable = false`, `parryable = false`, `reaction = nil`.
+
+  La sonde Q7 (config actuelle) le confirme : aucun recul n'est émis. Il n'y a ni déplacement ni contrôle de portée en jeu. **C'est acceptable aujourd'hui.**
+- **Risque latent, pour le coup de tête seulement.** Sa `Reaction` est une valeur `[EQ]`. Si elle devient un knockback, sa direction suit la position courante du lanceur, que le client contrôle. La sonde Q7, avec `Reaction = Knockback` en hypothèse et le lanceur déplacé sur le côté, donne un recul de direction (1 ; 0) au lieu de (0 ; −1). Ce risque est reporté en **N-08**. Le correctif ne coûte rien.
+
+### 6.3 N-04 : normalisation `Model` → `Player` (point 3)
+
+- **Code conforme à la consigne** :
+  - `PinCounter` passe la clé par `normalize` dans les six opérations, et `apply` reçoit la clé normalisée ;
+  - `Pin.normalize` convertit un `Model` par `Players:GetPlayerFromCharacter`, et un mannequin reste tel quel ;
+  - `apply` renvoie `false` sans racine ; `refresh` renvoie ce résultat.
+- **Compatibilité avec T-011 : aucune incidence.**
+  - `MatchService` n'utilise que la clé `Player` et le motif `MatchFreeze` (l. 182, 189, 192, 695). Il ignore le retour de `refresh`, ce qui laisse son comportement identique.
+  - Le Runtime ne passe jamais le `Model` d'un joueur : `combatants()` renvoie des `Player` et des `Model` de mannequins.
+  - Les suites `Match*` passent (518/518 au total).
+- **Résidu (information)** :
+  - Le `Model` d'un ancien personnage n'est pas converti.
+  - Une demande prise avec le `Model` courant (rangée sous le `Player`) puis rendue avec ce même `Model` après une réapparition serait ignorée. La demande resterait alors sous le `Player` : pas de désancrage final, et un ré-ancrage par `refresh`.
+  - Aucun appelant ne le fait aujourd'hui.
+  - Proposé : au §9.9 des preuves, passer de « forme conseillée » à la règle « `acquire` et `release` avec la même clé, le `Player` ou le `Model` d'un mannequin, jamais un `Model` de personnage de joueur ». La règle 1 de `MoveExempt` (architecture §8.3) a la même conversion et appelle la même remarque.
+- **NON TESTÉ en jeu** : `Pin.apply` (`Anchored`, `SetNetworkOwner`) et `GetPlayerFromCharacter`. Le contrôle sous Lune est statique. Voir les essais 1 à 3 du §6.7.
+
+### 6.4 N-03, N-02 (b) et AN-09 (point 4)
+
+- **N-03 : fermé.**
+  - Les trois appels à `pin` (l. 400, 490, 916-917) passent tous par la garde `cast.done` (l. 98).
+  - `evaluateUlt`, `GrabLine` et `startCinematic` s'arrêtent après une ré-entrance.
+- **Contrat « aucun `clearFor` depuis un abonné d'un signal de `CombatApi` » : respecté**, vérifié à la lecture :
+  - `MatchService` : abonnés `CombatLink` vers `registry:routeKO` et `routeDamage`, purs (compteurs et file d'événements) ; abonné `DamageDealt` du Training limité à un `SetAttribute` ; `Humanoid.Died` vers `Respawn.onDied`, pur ;
+  - `CombatService` : ses abonnés ne font que retransmettre, plus un `task.delay` pour les mannequins ;
+  - `clearFor` n'est appelé que depuis la primitive `clearAbilities` (`MatchService` l. 383, pas des matchs sur `Heartbeat`) et depuis le Remote `FighterSelect`.
+
+  Le contrat est écrit dans `T-011-preuves.md` §7.4 (contrôle statique et test `MatchRespawn`) et dans l'architecture §8.11 règle 3, qui l'étend à l'interdiction de céder la main.
+- **Résidu (information)** : après une annulation ré-entrante, les autres comportements (Poing Fronde, Rafale, effets d'orbe) finissent leur boucle du pas en cours. Ils n'épinglent rien, et l'effet est borné à ce pas. Acceptable tant que le contrat tient.
+- **N-02 (b) : fermé.** La jauge est posée avant l'`applyHit` final : plus d'ultime gratuit après une panne. Une panne de l'`applyHit` *avant* les dégâts consomme la jauge sans dégâts. C'est le sens préférable, puisqu'il n'y a pas de duplication, et la panne est journalisée. `UltDamageGivesCasterGauge` est sans enjeu de sécurité (point AG-02).
+- **AN-09 : fermé.** `d.target` est noté avant le premier `setCinematic(true)`. Effet de bord vérifié : si ce premier appel échoue, `releaseCinematic` appelle `setCinematic(cible, false)` sur une cible qui n'est pas en `Cinematic`. C'est sans effet (`Fighter.setCinematic`, l. 673-675).
+
+### 6.5 Inventaire du contrat d'exemption de T-022 (point 5)
+
+La forme des exemptions ne change pas (pose `Ability`, plus la règle d'épinglage), ni le point d'appel : `world.moveTo`, puis `placed(key, "Ability", p)`. Le §8.6 n'a donc pas à changer. Ce qui change, dans `docs/04-Architecture/architecture-v1.md` :
+
+| Ligne | Juste ? | Changement proposé |
+|---|---|---|
+| M-10, traction du Grappin | **Oui pour la distance** (≤ 22,6 : 25 le long de la ligne, moins 2,5) | « tirée jusqu'à `PullEndDistance` (2,5) **du point figé `cast.origin`**, raccourcie à `HurtboxBodyRadius` (1) du premier obstacle du segment ». La borne ne dépend plus du client : avant le lot 2 bis, la destination suivait le lanceur, et un client modifié la rendait non bornée. Lignes de la copie relue : `pullDestination` 349-363, `GrabLine` 366-451 |
+| M-12, pose de fin de cinématique | **Non pour le Poing Colosse** | « posée à `min(6, obstacle − AimWallMargin)` devant le point figé, au sol : ≤ 13,5 à l'horizontale sans obstacle, **jusqu'à 18** (portée du cône) quand un obstacle sur l'axe ramène la pose vers le point figé (sonde Q4 : 16,6). En vertical, la racine est posée entre −12 et +4 du point figé, pour une cible à ±6, soit 18 au plus ; en 3D, ≤ 25,5 ». Ce reste sous le contrôle de cohérence `Ability` (34). Implosion inchangée. Lignes : `endCinematic` 931-972, `aimPoint` 655-669 |
+| M-09, Ressort Météore | Oui, hors du cas composé N-06 | Tant que N-06 n'est pas corrigé : après la saisie d'un tiers, le saut repris fait une pose de 19 à 22 studs en une frame (Q5), environ 42 en théorie. Au-delà de 34, cela ne fait qu'une ligne de journal. Le lanceur reste épinglé : la règle 5 du §8.7 ne le juge pas, et il n'y a aucun point |
+| §8.12, point 6 | **Inexact** | « donc plus courts » est faux pour M-12 : c'est la borne qui passe de 13,5 à 18. M-10 garde sa borne |
+| §8.11, règle 8 | À mettre à jour à l'acceptation | La condition « N-01 de la revue de T-010 corrigé » sera remplie. Le Poing Colosse honnête ne pose plus sa victime au-delà du mur de bordure : `GreyMap`, l. 227, crée des pièces invisibles avec `CanQuery` par défaut, que `obstacle` détecte. La justification « 1 stud sous le seuil » de `BoundsMargin` = 6 disparaît ; la valeur reste à T-011 |
+| §8.11, règle 6 | Règle à garder | Son exemple, un Grappin de client modifié qui tire une victime hors du mur, est fermé. La règle reste utile en défense (R-1, R-2, N-06) |
+| Numéros de ligne | Décalés | `move` 131 → 136 ; `LeapSlam` 428 → 455 ; `Teleport` 597 → 624 ; `aimPoint` 628 → 655 ; `updateOrb` 737 → 764 ; `startCinematic` 880 → 907 ; `endCinematic` 899 → 931. À refaire après l'intégration par AG-15 (déjà prévu au §8.12, point 6) |
+
+Je ne modifie pas l'architecture (hors de mon périmètre) : à reporter par AG-03, sur décision d'AG-00.
+
+### 6.6 Nouveaux constats
+
+#### N-06 — MINEUR — Ressort Météore saisi en l'air : reprise du saut non sondée et impact « fantôme »
+
+- **Cause** : le saut (`CancelOnHit = "Activation"`, « non annulable en l'air ») n'est pas annulé quand un Grappin saisit le lanceur en l'air. La saisie prend la main (S-04) ; quand elle la rend, le saut reprend à partir de sa trajectoire précalculée. `LeapSlam` ignore le retour de `move` (l. 500 et 503).
+- **Reproduction** (sondes, sans client modifié, avec un tiers) :
+  - **Q5, saisie en début d'arc**. B saute de (0 ; −20) vers A ; C, derrière B, le saisit à 1 à 6 studs de haut. Après le coup de tête, B est téléporté de **19 à 22 studs en une frame** jusqu'à son arc, **à travers un muret** (sommet à 9) que l'arc survolait. Il atterrit ensuite, et l'impact touche A.
+  - **Q6, saisie en fin d'arc**. L'impact est appliqué au point d'arrivée (A, −10 PV) alors que B est encore tenu par C, en (3,2 ; 7,4 ; −3,2).
+- **Gravité** : MINEUR. Aucun client modifié n'est en jeu, et le saut finit où il devait atterrir : pas de nouvelle zone atteinte. Il faut un tiers (Duel à 8 en arène, FFA en vague B). Le défaut contredit la règle « aucun déplacement scripté à travers un mur » et la borne M-09.
+- **Correctif proposé** (`Runtime.luau`, aucune valeur `[EQ]`) : si `move` renvoie faux pour le lanceur, le saut s'arrête (`cancel(self, cast, "held")`), sans reprise ni impact. Je l'ai essayé sur une copie : 518/518, Q5 sans saut ni traversée, Q6 sans impact. Défaut réversible ; AG-02 confirme le sens voulu (saut annulé par une saisie, ou lanceur non saisissable en l'air). Test : Q5 et Q6, avec la mutation « retour de `move` ignoré ».
+
+#### N-07 — MINEUR (NON TESTÉ en jeu) — Victime du Poing Colosse posée contre le lanceur
+
+- **Constat** : quand un obstacle se trouve sur l'axe à moins d'environ 3,5 studs du point figé, `aimPoint` ramène la pose entre 0 et 2 studs du lanceur. La sonde Q4 donne 0,5 stud, alors que la victime était à 17 studs sur le côté. Les deux personnages se chevauchent quand ils sont désancrés au même pas : le moteur risque de les écarter brutalement (« fling »). C'est le cas limite que les preuves §10.1 signalent pour un mur.
+- **Correctif proposé** : si la distance bornée est inférieure à 2 × `HurtboxBodyRadius`, laisser la victime où elle est, posée au sol. Elle est en vue du point figé, donc pas derrière un mur. Autre solution : une valeur décidée par AG-02.
+- **Essai Studio** : 5 (§6.7).
+
+#### N-08 — MINEUR (latent) — `sourcePosition` lue chez le client pour deux coups
+
+- **Constat** : voir le §6.2. Aucun effet aujourd'hui. Si `Reaction` du coup de tête devient un knockback (`[EQ]`), sa direction sera choisie par un client modifié.
+- **Correctif proposé** :
+  - `source = d.origin` pour le coup de tête (l. 443) ;
+  - `source = cast.origin` pour les dégâts finaux quand le lanceur est présent (l. 951).
+
+  Essayé sur une copie : 518/518. Q7 donne alors (0 ; −1), dans l'axe de la visée.
+- **Test** : Q7 avec la réaction en hypothèse, plus la mutation « position courante ».
+
+#### Observation O-1 (pour AG-02)
+
+Quand la traction est raccourcie par un obstacle, le coup de tête est quand même porté, à distance : 7 studs dans le test d'AG-04 « obstacle forcé ». Il n'y a pas d'enjeu de sécurité, car la saisie a été validée depuis le point figé, à 25 studs au plus et en vue. C'est un point de lisibilité.
+
+### 6.7 Performance et essais Studio
+
+- **Performance** : coût négligeable. Le lot ajoute un rayon par saisie réussie et un rayon par fin de Poing Colosse. `normalize` n'appelle `GetPlayerFromCharacter` que pour une clé `Model`, aux seules opérations de `Pin`. N-05 est inchangé.
+- **Essais Studio proposés** (NON TESTÉ, à ajouter au scénario §6 du propriétaire ; serveur local à 2 joueurs) :
+  1. **S-03 et N-04.** A saisit B. Pendant la traction, la barre de commande du serveur doit lire `HumanoidRootPart.Anchored == true`. Après le coup de tête : `Anchored == false` et `GetNetworkOwner() == B`.
+  2. **Position falsifiée pendant l'épinglage.** Côté serveur, `Pin.acquire(B, "FighterPin")`. Dans la barre de commande du client B, `Character:PivotTo(CFrame.new(0, 50, 0))`. Côté serveur, la position de B ne doit pas changer. Puis `Pin.release(B, "FighterPin")` : B reprend la main, et le propriétaire réseau est B.
+  3. **N-04.** `Pin.acquire(B.Character, "FighterPin")`, puis `Pin.count(B)` doit valoir 1. Après `Pin.release(B, "FighterPin")` : 0, et B est désancré.
+  4. **N-01.** Poing Colosse, victime contre un bloc de couverture, puis contre le mur de bordure : la victime est posée devant, jamais dedans ni derrière. Grappin depuis un rebord, sur une cible plus bas : la cible s'arrête au pied du rebord.
+  5. **N-07.** Poing Colosse face à un bloc situé à 2 studs, la victime sur le côté : observer le désancrage (chevauchement, éjection).
+
+### 6.8 Verdict proposé à AG-00
+
+- **N-01 est levé.** Les deux chemins sont fermés sans triche, et aucun chemin ne reste avec un client modifié. Seuls subsistent R-1 (dépend de S-02) et R-2 (résidu connu de S-07 et S-10).
+- **AN-09, N-02 (b), N-03 et N-04 sont corrigés.** La partie Roblox de N-04 et S-03 reste NON TESTÉE en jeu : c'est le critère 7, au propriétaire.
+- **Point ouvert 1 d'AG-04 (`sourcePosition`) : acceptable aujourd'hui.** Le correctif de N-08 est conseillé avec le lot 3.
+- **Nouveaux constats** : N-06, N-07 et N-08 sont MINEURS et non bloquants. Proposition : les traiter au lot 3, après T-018, ou au plus tard avant SM-4. N-06 et N-07 passent d'abord par AG-02 pour le sens voulu.
+- **Critère 6, côté AG-10 : rien de bloquant.** Je propose « prêt pour validation » pour le lot 2 bis, sous la réserve des essais en jeu S-03 et N-04.
+- **Inventaire de T-022** : M-10 reste juste ; M-12, la formulation du §8.12 point 6, le §8.11 règle 8 et les numéros de ligne sont à mettre à jour (§6.5).
